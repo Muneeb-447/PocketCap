@@ -16,9 +16,9 @@ export function AnimatedWidget() {
     const percentLeft = Math.max((remaining / 45000) * 100, 0);
 
     return (
-        <Card className="w-full max-w-lg bg-white border-slate-200 shadow-xl overflow-hidden">
+        <Card className="w-full max-w-md h-90 rounded-none border-none  bg-white border-slate-200 shadow-xl overflow-hidden">
             {/* Top Section: Main Budget */}
-            <div className="p-6 bg-slate-50 border-b border-slate-100">
+            <div className="px-6 pb-6 bg-slate-50 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-slate-500 mb-2">
                     <Wallet className="w-4 h-4" />
                     <h3 className="text-xs font-bold uppercase tracking-wider">Semester Budget</h3>
@@ -43,7 +43,7 @@ export function AnimatedWidget() {
                 </div>
             </div>
 
-            <CardContent className="p-6">
+            <CardContent className="px-6">
                 {/* Middle Section: Categorized Expenses (Grid Layout) */}
                 <div className="grid grid-cols-3 gap-3 mb-6">
                     {/* Grocery */}
