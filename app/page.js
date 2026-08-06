@@ -12,10 +12,13 @@ import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import { Check } from "lucide-react";
 import { CurvyCheck } from "@/components/ui/curvy-check";
 
+import { AnimatedWidget } from "@/components/comp/AnimatedWidget";
 
 export default function Home() {
   return (
     <>
+    <div className="flex items-center ">
+
       <Card className="w-full max-w-xl">
         <CardHeader>
           <CardTitle className="text-5xl font-bold">Your finances,
@@ -56,6 +59,12 @@ export default function Home() {
               </div>
         </CardFooter>
       </Card>
+
+      <div>
+
+      <AnimatedWidget />
+      </div>
+    </div>
     </>
   )
 }
