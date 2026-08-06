@@ -2,10 +2,11 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight, Play } from "lucide-react";
 import { CurvyCheck } from "@/components/ui/curvy-check";
 import { AnimatedWidget } from "@/components/comp/AnimatedWidget";
+import { StatsBanner } from "@/components/comp/StatisticsBanner";
 
 export default function Home() {
   return (
-    <div className="flex flex-1  bg-slate-50">
+    <div className="flex flex-1 flex-col  bg-slate-50">
       
       {/* Container to center everything and set max width */}
       <div className="max-w-7xl mx-auto px-6 lg:px-20 flex flex-col lg:flex-row items-center w-full gap-10 py-20">
@@ -67,6 +68,11 @@ export default function Home() {
           <AnimatedWidget />
         </div>
 
+      </div>
+      <div>
+  
+    <StatsBanner />
+  
       </div>
     </div>
   )
