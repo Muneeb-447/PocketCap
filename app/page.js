@@ -7,6 +7,7 @@ import { StatsBanner } from "@/components/comp/StatisticsBanner";
 import { FeaturesGrid } from "@/components/comp/FeatureCards";
 import { BsArrowRight } from "react-icons/bs";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
+import { TestimonialsSection } from "@/components/comp/Reviews";
 
 export default function Home() {
   return (
@@ -144,6 +145,10 @@ export default function Home() {
             </Button>
               </div>
 
+      </div>
+
+      <div>
+        <TestimonialsSection />
       </div>
 
 
