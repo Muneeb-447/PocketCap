@@ -1,19 +1,21 @@
 import { Button } from "@/components/ui/button"
+import { Utensils, Sparkles, FileX } from "lucide-react";
 import { ArrowRight, Play } from "lucide-react";
 import { CurvyCheck } from "@/components/ui/curvy-check";
 import { AnimatedWidget } from "@/components/comp/AnimatedWidget";
 import { StatsBanner } from "@/components/comp/StatisticsBanner";
+import { FeaturesGrid } from "@/components/comp/FeatureCards";
 
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col  bg-slate-50">
-      
+
       {/* Container to center everything and set max width */}
       <div className="max-w-7xl mx-auto px-6 lg:px-20 flex flex-col lg:flex-row items-center w-full gap-10 py-20">
 
         {/* LEFT SIDE: Hero Text (No longer a Card) */}
         <div className="w-full lg:w-1/2 flex flex-col justify-center space-y-8">
-          
+
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Your finances, <br />
@@ -62,18 +64,26 @@ export default function Home() {
 
         {/* RIGHT SIDE: Animated Widget */}
         <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
-           {/* Make sure to update your AnimatedWidget component string to:
+          {/* Make sure to update your AnimatedWidget component string to:
               className="w-full max-w-md border-0 shadow-none bg-transparent overflow-hidden"
            */}
           <AnimatedWidget />
         </div>
 
       </div>
+
       <div>
-  
-    <StatsBanner />
-  
+        <StatsBanner />
       </div>
+
+<FeaturesGrid />
+
+
     </div>
+
+
+
+
+
   )
 }
