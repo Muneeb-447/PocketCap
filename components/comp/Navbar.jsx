@@ -20,12 +20,12 @@ const Navbar = () => {
             <div className="flex items-center gap-4">
                 {/* Mobile Hamburger Button */}
                 <Sheet>
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon" className="md:hidden">
+                    <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" />}>
+                        {/* <Button variant="ghost" size="icon" className="md:hidden"> */}
                             <Menu className="h-5 w-5" />
-                        </Button>
+                        {/* </Button> */}
                     </SheetTrigger>
-                    <SheetContent side="left">
+                    <SheetContent side="left" >
                         {/* Added Header for accessibility compliance */}
                         <SheetHeader className="mb-6 text-left">
                             <SheetTitle className="text-blue-600 font-bold text-xl">FinTrack</SheetTitle>
@@ -64,7 +64,7 @@ const Navbar = () => {
                                 variant="ghost"
                                 size="default"
                                 className="group flex items-center gap-2 text-slate-600 hover:text-blue-600 hover:bg-transparent"
-                                asChild
+                                
                             >
                                 <Link href={item.href} className='flex items-center justify-center gap-1'>
                                     <Icon className="h-4 w-4 text-slate-400 transition-colors group-hover:text-blue-600" />

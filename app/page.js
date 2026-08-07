@@ -8,6 +8,7 @@ import { FeaturesGrid } from "@/components/comp/FeatureCards";
 import { BsArrowRight } from "react-icons/bs";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { TestimonialsSection } from "@/components/comp/Reviews";
+import PaymentCard from "@/components/comp/PaymentCard";
 
 export default function Home() {
   return (
@@ -136,19 +137,17 @@ export default function Home() {
           </div>
           <div className="flex items-center justify-center">
 
-           <Button
-              variant="outline"
-              size="lg"
-              className="h-12 px-7 rounded-none border-blue-400 bg-transparent text-md font-medium text-blue-500 hover:border-blue-600  mt-10 hover:bg-blue-500 hover:text-white"
-              >
-              See the dashboard live <BsArrowRight className="w-5 h-5 ml-2 " strokeWidth={0.5} />
-            </Button>
+           
               </div>
 
       </div>
 
       <div>
         <TestimonialsSection />
+      </div>
+
+      <div>
+<PaymentCard />
       </div>
 
 
