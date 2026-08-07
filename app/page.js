@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button"
 import { Utensils, Sparkles, FileX } from "lucide-react";
 import { ArrowRight, Play } from "lucide-react";
-import { CurvyCheck } from "@/components/ui/curvy-check";
+import { CurvyCheck, Icon01 , Icon02 , Icon03 } from "@/components/ui/CustomSvg";
 import { AnimatedWidget } from "@/components/comp/AnimatedWidget";
 import { StatsBanner } from "@/components/comp/StatisticsBanner";
 import { FeaturesGrid } from "@/components/comp/FeatureCards";
+import { BsArrowRight } from "react-icons/bs";
+import { MdOutlineArrowRightAlt } from "react-icons/md";
 
 export default function Home() {
   return (
@@ -33,7 +35,7 @@ export default function Home() {
               size="lg"
               className="h-12 px-8 font-medium text-lg rounded-none bg-blue-600 hover:bg-blue-700 text-white"
             >
-              View Live Dashboard <ArrowRight className="w-5 h-5 ml-2" />
+              View Live Dashboard <BsArrowRight className="w-5 h-5 ml-2 " strokeWidth={0.5} />
             </Button>
 
             <Button
@@ -64,9 +66,6 @@ export default function Home() {
 
         {/* RIGHT SIDE: Animated Widget */}
         <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
-          {/* Make sure to update your AnimatedWidget component string to:
-              className="w-full max-w-md border-0 shadow-none bg-transparent overflow-hidden"
-           */}
           <AnimatedWidget />
         </div>
 
@@ -76,7 +75,76 @@ export default function Home() {
         <StatsBanner />
       </div>
 
-<FeaturesGrid />
+      <div>
+        <FeaturesGrid />
+      </div>
+
+      <div className="py-8 max-w-7xl mx-auto">
+{/* Your exact header code */}
+       <div className="flex flex-col items-center justify-center text-center mb-16">
+          <h4 className="text-sm font-bold text-blue-600 uppercase tracking-wide mb-2">
+            How it works
+          </h4>
+          <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Up and running in three minutes
+          </p>
+        </div>
+
+        {/* The 3-Step Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-8 relative">
+          
+          {/* Step 1 */}
+          <div className=" group">
+            <div className="w-15 h-15 text-slate-400 mb-6 ">
+              <Icon01 className="w-full h-full" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900 mb-3">Create your account</h3>
+            <p className="text-slate-600 leading-relaxed max-w-xs mx-auto">
+              Sign up securely in seconds. No credit card required to start tracking your finances.
+            </p>
+          </div>
+
+          {/* Step 2 */}
+          <div className=" group">
+            <div className="relative w-15 h-15 text-slate-400 mb-6 ">
+                        <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/6 right-20 w-9 h-9 text-slate-300 hidden md:block"  />    
+                        <Icon02 className="w-full h-full" />
+
+            </div>
+            <h3 className="text-xl font-bold text-slate-900 mb-3">Sync your bank</h3>
+            <p className="text-slate-600 leading-relaxed max-w-xs mx-auto">
+              Securely connect your accounts using our bank-grade encrypted API. We do the math for you.
+            </p>
+          </div>
+
+          {/* Step 3 */}
+          <div className=" group">
+            <div className="relative w-15 h-15 text-slate-400 mb-6 ">
+                        <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/6 right-20 w-9 h-9 text-slate-300 hidden md:block" />
+                            <Icon03 className="w-full h-full" />
+
+            </div>
+            <h3 className="text-xl font-bold text-slate-900 mb-3">Master your money</h3>
+            <p className="text-slate-600 leading-relaxed max-w-xs mx-auto">
+              Your customized dashboard is instantly generated. Spot trends, set goals, and save more.
+            </p>
+          </div>
+
+          
+
+          </div>
+          <div className="flex items-center justify-center">
+
+           <Button
+              variant="outline"
+              size="lg"
+              className="h-12 px-7 rounded-none border-blue-400 bg-transparent text-md font-medium text-blue-500 hover:border-blue-600  mt-10 hover:bg-blue-500 hover:text-white"
+              >
+              See the dashboard live <BsArrowRight className="w-5 h-5 ml-2 " strokeWidth={0.5} />
+            </Button>
+              </div>
+
+      </div>
 
 
     </div>

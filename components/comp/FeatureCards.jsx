@@ -14,6 +14,7 @@ export function FeaturesGrid() {
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
+            <h4 className="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">Capabilities</h4>
           <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl leading-normal tracking-tight">
             Everything you need to 
             <p className="text-blue-600">master your money.</p>
