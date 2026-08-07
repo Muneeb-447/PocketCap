@@ -9,6 +9,7 @@ import { BsArrowRight } from "react-icons/bs";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { TestimonialsSection } from "@/components/comp/Reviews";
 import PaymentCard from "@/components/comp/PaymentCard";
+import { Footer } from "@/components/comp/Footer";
 
 export default function Home() {
   return (
@@ -148,6 +149,10 @@ export default function Home() {
 
       <div>
 <PaymentCard />
+      </div>
+
+      <div>
+        <Footer />
       </div>
 
 
