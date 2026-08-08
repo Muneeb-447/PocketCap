@@ -81,9 +81,9 @@ const Navbar = () => {
                         variant="outline"
                         size="lg" // Changed from lg to sm/default so it fits better in a 14h navbar
                         // UI Change: Branded hover state instead of harsh black
-                        className="rounded-none border-zinc-300 font-semibold text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-600 transition-colors"
+                        className="rounded-none border-zinc-300 font-semibold text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-600 transition-colors "
                     >
-                        Sign Up
+                        <Link href="/login">Log In</Link>
                     </Button>
 
                     <Button
@@ -92,7 +92,9 @@ const Navbar = () => {
                         // UI Change: Deepened the emerald to 600 for better contrast/accessibility
                         className="rounded-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors shadow-sm shadow-emerald-600/20"
                     >
-                        Get Started Free
+                        <Link href="/signup">Get Started Free</Link>
+
+                        
                     </Button>
                 </div>
             </div>
