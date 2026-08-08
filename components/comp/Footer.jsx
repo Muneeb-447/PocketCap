@@ -33,7 +33,7 @@ export const Footer = () => {
                     {/* Brand & Newsletter (Spans 2 columns on large screens) */}
                     <div className="lg:col-span-2">
 
-                        <div className="font-bold text-2xl text-blue-600 mb-4">FinTrack</div>
+                        <div className="font-bold text-2xl text-emerald-600 mb-4">FinTrack</div>
                         <p className="text-slate-600 mb-6 max-w-sm leading-relaxed">
                             Take control of your financial future with smart budgeting, AI categorization, and actionable insights.
                         </p>
@@ -43,11 +43,11 @@ export const Footer = () => {
                             <input
                                 type="email"
                                 placeholder="Enter your email"
-                                className="flex-1 h-11 px-4 text-sm border border-r-0 border-slate-300 rounded-l-md focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                                className="flex-1 h-11 px-4 text-sm border border-r-0 border-slate-300 rounded-l-md focus:outline-none focus:ring-1 focus:ring-bg-emerald-600 focus:border-bg-emerald-600 transition-all"
                                 required
                             />
                             <Button
-                                className="h-11.25 rounded-l-none rounded-r-md bg-blue-600 hover:bg-blue-500 font-semibold px-6"
+                                className="h-11.25 rounded-l-none rounded-r-md bg-emerald-600 hover:bg-emerald-500 font-semibold px-6"
                             >
                                 Subscribe
                             </Button>
@@ -61,7 +61,7 @@ export const Footer = () => {
                         <ul className="space-y-4">
                             {footerLinks.product.map((link) => (
                                 <li key={link.name}>
-                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-blue-600 transition-colors">
+                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
                                         {link.name}
                                     </Link>
                                 </li>
@@ -74,7 +74,7 @@ export const Footer = () => {
                         <ul className="space-y-4">
                             {footerLinks.company.map((link) => (
                                 <li key={link.name}>
-                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-blue-600 transition-colors">
+                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
                                         {link.name}
                                     </Link>
                                 </li>
@@ -87,7 +87,7 @@ export const Footer = () => {
                         <ul className="space-y-4">
                             {footerLinks.legal.map((link) => (
                                 <li key={link.name}>
-                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-blue-600 transition-colors">
+                                    <Link href={link.href} className="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
                                         {link.name}
                                     </Link>
                                 </li>
@@ -107,7 +107,7 @@ export const Footer = () => {
                   
                     <div className="flex items-center justify-center gap-5">
 
-                        <Link href="#" className="text-slate-400 hover:text-blue-600 transition-colors" aria-label="Twitter">
+                        <Link href="#" className="text-slate-400 hover:text-emerald-600 transition-colors" aria-label="Twitter">
                             <FaTwitter className="w-5 h-5" />
                         </Link>
 
@@ -115,7 +115,7 @@ export const Footer = () => {
                             <FaGithub className="w-5 h-5" />
                         </Link>
 
-                        <Link href="#" className="text-slate-400 hover:text-blue-700 transition-colors" aria-label="LinkedIn">
+                        <Link href="#" className="text-slate-400 hover:text-emerald-700 transition-colors" aria-label="LinkedIn">
                             <FaLinkedin className="w-5 h-5" />
                         </Link>
 

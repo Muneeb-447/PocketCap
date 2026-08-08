@@ -25,7 +25,7 @@ const PaymentCard = () => {
 
                 {/* Section Header */}
                 <div className="text-center max-w-2xl mx-auto mb-16">
-                    <h4 className="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">
+                    <h4 className="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">
                         Pricing
                     </h4>
                     <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
@@ -66,7 +66,7 @@ const PaymentCard = () => {
                             {freeFeatures.map((feature, index) => (
                                 <li key={index} className='flex items-start gap-3 text-slate-700'>
                                     {/* shrink-0 ensures the icon never squishes if the text wraps */}
-                                    <CurvyCheck className="w-4.5 h-4.5  shrink-0 text-blue-600" />
+                                    <CurvyCheck className="w-4.5 h-4.5  shrink-0 text-emerald-600" />
                                     <span className='text-sm'>{feature}</span>
                                 </li>
                             ))}
@@ -77,11 +77,11 @@ const PaymentCard = () => {
                     {/* PRO TIER CARD (Highlighted) */}
                     <div className='w-full flex flex-col p-8 md:p-10 shadow-2xl border-2 border-slate-900 bg-slate-900 text-white relative'>
                         {/* Optional "Most Popular" Badge */}
-                        <div className="absolute top-0 right-8 -translate-y-1/2 bg-blue-600 text-white px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                        <div className="absolute top-0 right-8 -translate-y-1/2 bg-emerald-600 text-white px-3 py-1 text-xs font-bold uppercase tracking-wide">
                             Most Popular
                         </div>
 
-                        <span className='text-blue-400 font-semibold uppercase tracking-wider text-sm'>Pro</span>
+                        <span className='text-emerald-400 font-semibold uppercase tracking-wider text-sm'>Pro</span>
 
 
                             <div className='flex items-baseline gap-2 mt-4 mb-2'>
@@ -96,7 +96,7 @@ const PaymentCard = () => {
                             <Button
                                 variant="default"
                                 size="lg"
-                                className="w-full h-12 rounded-none bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors"
+                                className="w-full h-12 rounded-none bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors"
                             >
                                 Upgrade to Pro
                             </Button>
@@ -106,7 +106,7 @@ const PaymentCard = () => {
                         <ul className='flex-1 space-y-4 mt-6'>
                             {proFeatures.map((feature, index) => (
                                 <li key={index} className='flex items-start gap-3 text-slate-200'>
-                                    <CurvyCheck className="w-4.5 h-4.5 shrink-0 text-blue-400" />
+                                    <CurvyCheck className="w-4.5 h-4.5 shrink-0 text-emerald-400" />
                                     <span className='text-sm'>{feature}</span>
                                 </li>
                             ))}

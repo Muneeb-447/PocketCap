@@ -28,7 +28,7 @@ const Navbar = () => {
                     <SheetContent side="left" >
                         {/* Added Header for accessibility compliance */}
                         <SheetHeader className="mb-6 text-left">
-                            <SheetTitle className="text-blue-600 font-bold text-xl">FinTrack</SheetTitle>
+                            <SheetTitle className="text-emerald-600 font-bold text-xl">FinTrack</SheetTitle>
                         </SheetHeader>
                         
                         {/* Mobile Links */}
@@ -48,7 +48,7 @@ const Navbar = () => {
                     </SheetContent>
                 </Sheet>
 
-                <div className="font-bold text-xl text-blue-600">FinTrack</div>
+                <div className="font-bold text-xl text-emerald-600">FinTrack</div>
             </div>
 
             {/* Right Part  */}
@@ -63,11 +63,11 @@ const Navbar = () => {
                                 key={item.label}
                                 variant="ghost"
                                 size="default"
-                                className="group flex items-center gap-2 text-slate-600 hover:text-blue-600 hover:bg-transparent"
+                                className="group flex items-center gap-2 text-slate-600 hover:text-emerald-600 hover:bg-transparent"
                                 
                             >
                                 <Link href={item.href} className='flex items-center justify-center gap-1'>
-                                    <Icon className="h-4 w-4 text-slate-400 transition-colors group-hover:text-blue-600" />
+                                    <Icon className="h-4 w-4 text-slate-400 transition-colors group-hover:text-emerald-600" />
                                     <span>{item.label}</span>
                                 </Link>
                             </Button>
@@ -87,7 +87,7 @@ const Navbar = () => {
                     <Button
                         variant="default"
                         size="lg"
-                        className="  rounded-none bg-blue-400 hover:bg-blue-500 font-semibold cursor-pointer">
+                        className="  rounded-none bg-emerald-400 hover:bg-emerald-500 font-semibold cursor-pointer">
 
                         Get Started Free
                     </Button>

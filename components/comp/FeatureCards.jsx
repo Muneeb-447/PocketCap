@@ -14,10 +14,10 @@ export function FeaturesGrid() {
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-            <h4 className="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">Capabilities</h4>
+            <h4 className="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">Capabilities</h4>
           <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl leading-normal tracking-tight">
             Everything you need to 
-            <p className="text-blue-600">master your money.</p>
+            <p className="text-emerald-600">master your money.</p>
           </h2>
           <p className="mt-4 text-lg text-slate-600">
             Ditch the messy spreadsheets. Meridian gives you absolute clarity over your income, expenses, and savings goals in one powerful dashboard.
@@ -51,7 +51,7 @@ export function FeaturesGrid() {
 
           {/* Feature 3 */}
           <div className="group p-8 rounded-2xl bg-white shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-            <div className="w-12 h-12  flex items-center justify-center text-indigo-600 mb-6 group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12  flex items-center justify-center text-emerald-600 mb-6 group-hover:scale-110 transition-transform">
               <LineChart className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-3">Visual Spending Trends</h3>

@@ -9,7 +9,7 @@ const testimonials = [
         rating: 5,
         content: "Meridian finally got me to ditch my messy Excel sheets. Connecting my bank accounts took seconds, and seeing my true cash flow has completely changed how I run my freelance business.",
         initials: "SJ",
-        color: "bg-blue-100 text-blue-700"
+        color: "bg-emerald-100 text-emerald-700"
     },
     {
         id: 2,
@@ -38,9 +38,9 @@ export function TestimonialsSection() {
 
                 {/* Section Header */}
                 <div className="text-center max-w-2xl mx-auto mb-16">
-                    <h4 className="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">users</h4>
+                    <h4 className="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">users</h4>
 
-                    <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
+                    <h2 className="text-3xl font-extrabold text-zinc-900 sm:text-4xl tracking-tight">
                         Don't just take our word for it
                     </h2>
                     <p className="mt-4 text-lg text-slate-600">
