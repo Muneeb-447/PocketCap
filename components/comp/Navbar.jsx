@@ -14,7 +14,7 @@ const Navbar = () => {
     ];
     return (
         // Changed border-b color to zinc-200 for a cleaner line
-        <nav className='flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-6'>
+        <nav className='sticky top-0 z-50 flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white/80 backdrop-blur-md px-6'>
 
             {/* Left Part  */}
             <div className="flex items-center gap-4">
@@ -48,7 +48,7 @@ const Navbar = () => {
                     </SheetContent>
                 </Sheet>
 
-                <div className="font-bold text-xl text-emerald-600 tracking-tight">FinTrack</div>
+                <div className="font-bold text-xl text-emerald-600 tracking-tight ">FinTrack</div>
             </div>
 
             {/* Right Part  */}
