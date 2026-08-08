@@ -82,7 +82,7 @@ export default function Home() {
         <FeaturesGrid />
       </div>
 
-      <div className="py-8 max-w-7xl mx-auto">
+      <div className="py-16 max-w-7xl mx-auto border-t">
 {/* Your exact header code */}
        <div className="flex flex-col items-center justify-center text-center mb-16">
           <h4 className="text-sm font-bold text-blue-600 uppercase tracking-wide mb-2">

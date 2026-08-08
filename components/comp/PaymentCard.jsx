@@ -37,7 +37,7 @@ const PaymentCard = () => {
                 </div>
 
                 {/* Pricing Cards Container: flex-col on mobile, flex-row on desktop */}
-                <div className='flex flex-col md:flex-row gap-10 max-w-5xl mx-auto items-stretch'>
+                <div className='flex flex-col md:flex-row gap-20 max-w-5xl mx-auto items-stretch'>
 
                     {/* FREE TIER CARD */}
                     <div className='w-full flex flex-col p-8 md:p-10 shadow-sm border border-slate-200 bg-white'>

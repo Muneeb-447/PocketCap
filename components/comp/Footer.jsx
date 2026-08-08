@@ -10,12 +10,10 @@ export const Footer = () => {
             { name: "Features", href: "#features" },
             { name: "Pricing", href: "#pricing" },
             { name: "Security", href: "#security" },
-            { name: "Changelog", href: "#changelog" },
+            
         ],
         company: [
             { name: "About Us", href: "#about" },
-            { name: "Careers", href: "#careers" },
-            { name: "Blog", href: "#blog" },
             { name: "Contact", href: "#contact" },
         ],
         legal: [
@@ -26,7 +24,7 @@ export const Footer = () => {
     };
 
     return (
-        <footer className="bg-white border-t border-slate-200 pt-20 pb-10">
+        <footer className="bg-white border-t border-slate-200 pt-20 pb-8">
             <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
                 {/* Top Section: Grid Layout */}
@@ -34,6 +32,7 @@ export const Footer = () => {
 
                     {/* Brand & Newsletter (Spans 2 columns on large screens) */}
                     <div className="lg:col-span-2">
+
                         <div className="font-bold text-2xl text-blue-600 mb-4">FinTrack</div>
                         <p className="text-slate-600 mb-6 max-w-sm leading-relaxed">
                             Take control of your financial future with smart budgeting, AI categorization, and actionable insights.
@@ -48,11 +47,12 @@ export const Footer = () => {
                                 required
                             />
                             <Button
-                                className="h-11 rounded-l-none rounded-r-md bg-blue-600 hover:bg-blue-500 font-semibold px-6"
+                                className="h-11.25 rounded-l-none rounded-r-md bg-blue-600 hover:bg-blue-500 font-semibold px-6"
                             >
                                 Subscribe
                             </Button>
                         </div>
+
                     </div>
 
                     {/* Links Columns */}
@@ -97,15 +97,15 @@ export const Footer = () => {
                 </div>
 
                 {/* Bottom Section: Copyright & Socials */}
-                <div className="pt-5 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-sm text-slate-500">
                         {/* Dynamically grabs the current year so you never have to update it */}
                         © {new Date().getFullYear()} FinTrack Inc. All rights reserved.
                     </p>
 
                     {/* Social Icons */}
-                    {/* Social Icons */}
-                    <div className="flex items-center gap-5">
+                  
+                    <div className="flex items-center justify-center gap-5">
 
                         <Link href="#" className="text-slate-400 hover:text-blue-600 transition-colors" aria-label="Twitter">
                             <FaTwitter className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const Footer = () => {
                         <Link href="#" className="text-slate-400 hover:text-slate-900 transition-colors" aria-label="GitHub">
                             <FaGithub className="w-5 h-5" />
                         </Link>
-                        
+
                         <Link href="#" className="text-slate-400 hover:text-blue-700 transition-colors" aria-label="LinkedIn">
                             <FaLinkedin className="w-5 h-5" />
                         </Link>
