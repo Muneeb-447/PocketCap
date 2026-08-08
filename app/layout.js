@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/comp/Navbar";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 const geistSans = Geist({
@@ -30,7 +29,7 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable}  h-full antialiased`}
     >
       <body className="min-h-full bg-white flex flex-col">
-        <Navbar/>
+        
         {children}
         </body>
     </html>
