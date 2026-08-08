@@ -81,67 +81,60 @@ export default function Home() {
       <div>
         <FeaturesGrid />
       </div>
+<div className="py-24 max-w-7xl mx-auto  border-zinc-200">
+      
+      {/* Your exact header code */}
+      <div className="flex flex-col items-center justify-center text-center mb-16">
+        <h4 className="text-sm font-bold text-emerald-600 uppercase tracking-wide mb-2">
+          How it works
+        </h4>
+        <p className="text-3xl sm:text-4xl font-extrabold text-zinc-900 tracking-tight">
+          Up and running in three minutes
+        </p>
+      </div>
 
-      <div className="py-16 max-w-7xl mx-auto border-t">
-{/* Your exact header code */}
-       <div className="flex flex-col items-center justify-center text-center mb-16">
-          <h4 className="text-sm font-bold text-emerald-600 uppercase tracking-wide mb-2">
-            How it works
-          </h4>
-          <p className="text-3xl sm:text-4xl font-extrabold text-zinc-900 tracking-tight">
-            Up and running in three minutes
+      {/* The 3-Step Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-8 relative px-6 lg:px-8">
+        
+        {/* Step 1 */}
+        <div className="group">
+          <div className="relative w-16 h-16 text-zinc-400 mb-6">
+            <Icon01 className="w-full h-full" />
+            {/* Arrow pointing to Step 2 */}
+            <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/2 -right-12 lg:-right-20 w-10 h-10 text-zinc-300 hidden md:block" />
+          </div>
+          <h3 className="text-xl font-bold text-zinc-900 mb-3">Create your account</h3>
+          <p className="text-zinc-600 leading-relaxed max-w-xs">
+            Sign up securely in seconds. No credit card required to start tracking your finances.
           </p>
         </div>
 
-        {/* The 3-Step Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-8 relative">
-          
-          {/* Step 1 */}
-          <div className=" group">
-            <div className="w-15 h-15 text-zinc-400 mb-6 ">
-              <Icon01 className="w-full h-full" />
-            </div>
-            <h3 className="text-xl font-bold text-zinc-900 mb-3">Create your account</h3>
-            <p className="text-zinc-600 leading-relaxed max-w-xs mx-auto">
-              Sign up securely in seconds. No credit card required to start tracking your finances.
-            </p>
+        {/* Step 2 */}
+        <div className="group">
+          <div className="relative w-16 h-16 text-zinc-400 mb-6">
+            <Icon02 className="w-full h-full" />
+            {/* Arrow pointing to Step 3 */}
+            <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/2 -right-12 lg:-right-20 w-10 h-10 text-zinc-300 hidden md:block" />
           </div>
+          <h3 className="text-xl font-bold text-zinc-900 mb-3">Sync your bank</h3>
+          <p className="text-zinc-600 leading-relaxed max-w-xs">
+            Securely connect your accounts using our bank-grade encrypted API. We do the math for you.
+          </p>
+        </div>
 
-          {/* Step 2 */}
-          <div className=" group">
-            <div className="relative w-15 h-15 text-zinc-400 mb-6 ">
-                        <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/6 right-20 w-9 h-9 text-zinc-300 hidden md:block"  />    
-                        <Icon02 className="w-full h-full" />
-
-            </div>
-            <h3 className="text-xl font-bold text-zinc-900 mb-3">Sync your bank</h3>
-            <p className="text-zinc-600 leading-relaxed max-w-xs mx-auto">
-              Securely connect your accounts using our bank-grade encrypted API. We do the math for you.
-            </p>
+        {/* Step 3 (No arrow needed here!) */}
+        <div className="group">
+          <div className="relative w-16 h-16 text-zinc-400 mb-6">
+            <Icon03 className="w-full h-full" />
           </div>
-
-          {/* Step 3 */}
-          <div className=" group">
-            <div className="relative w-15 h-15 text-zinc-400 mb-6 ">
-                        <MdOutlineArrowRightAlt className="absolute top-1/2 -translate-y-1/6 right-20 w-9 h-9 text-zinc-300 hidden md:block" />
-                            <Icon03 className="w-full h-full" />
-
-            </div>
-            <h3 className="text-xl font-bold text-zinc-900 mb-3">Master your money</h3>
-            <p className="text-zinc-600 leading-relaxed max-w-xs mx-auto">
-              Your customized dashboard is instantly generated. Spot trends, set goals, and save more.
-            </p>
-          </div>
-
-          
-
-          </div>
-          <div className="flex items-center justify-center">
-
-           
-              </div>
+          <h3 className="text-xl font-bold text-zinc-900 mb-3">Master your money</h3>
+          <p className="text-zinc-600 leading-relaxed max-w-xs">
+            Your customized dashboard is instantly generated. Spot trends, set goals, and save more.
+          </p>
+        </div>
 
       </div>
+    </div>
 
       <div>
         <TestimonialsSection />
