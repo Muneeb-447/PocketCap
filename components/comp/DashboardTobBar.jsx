@@ -1,25 +1,21 @@
 import React from 'react';
 import Link from 'next/link';
-import { Search, Bell, Menu, LayoutDashboard, ArrowRightLeft, Target, Settings } from "lucide-react";
+import { Search, Bell,Menu  } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 
-export function Navbar() {
-    // We bring the nav items in here so the mobile sheet can render them
-    const navItems = [
-        { name: 'Overview', href: '/dashboard', icon: LayoutDashboard, current: true },
-        { name: 'Transactions', href: '/dashboard/transactions', icon: ArrowRightLeft, current: false },
-        { name: 'Savings Goals', href: '/dashboard/goals', icon: Target, current: false },
-        { name: 'Settings', href: '/dashboard/settings', icon: Settings, current: false },
-    ];
 
+export function Navbar() {
+   
     return (
         <nav className=' flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-6'>
 
             {/* Left Part  */}
+            
             <div className="flex items-center gap-4">
                 {/* Mobile Hamburger Button */}
                 <Sheet>
@@ -33,25 +29,30 @@ export function Navbar() {
                         </SheetHeader>
 
                         {/* Mobile Links */}
-                        <div className="flex flex-col gap-4">
-                            {navItems.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    // UI Change: text-slate-600 -> text-zinc-600
-                                    <Button key={item.name} variant="ghost" className="justify-start gap-3 text-zinc-600" >
-                                        <Link href={item.href} className='flex items-center gap-3'>
-                                            {/* UI Change: text-slate-400 -> text-zinc-400 */}
-                                            <Icon className="h-5 w-5 text-zinc-400" />
-                                            {item.label}
-                                        </Link>
-                                    </Button>
-                                )
-                            })}
-                        </div>
+                        <div className="flex flex-col  ">
+                    {sideItems.map((item) => {
+                        const Icon = item.icon;
+                        // 5. The magic check: Is the current URL exactly the same as this link's href?
+                const isActive = (pathname === item.href);
+                        return (
+                            <Button key={item.name} variant="ghost" className={`justify-start  text-zinc-600  group py-6 px-4 rounded-lg ${isActive? "bg-emerald-400 hover:bg-emerald-400 text-zinc-900" : "hover:bg-zinc-200"}`}
+                             >
+
+                                <Link href={item.href} className='flex items-center gap-3 group-hover:text-zinc-800 '>
+                                   
+                                    <Icon className={`h-5 w-5  group-hover:text-zinc-800 ${(!isActive)&& "text-zinc-400"} `} strokeWidth={2.5}/>
+                                    {item.name}
+
+                                </Link>
+
+                            </Button>
+                        )
+                    })}
+                </div>
                     </SheetContent>
                 </Sheet>
 
-                <div className="font-bold text-xl text-emerald-600 tracking-tight ">FinTrack</div>
+                <div className="font-bold px-1.5 pt-1 text-xl text-emerald-600 tracking-tight ">FinTrack</div>
             </div>
 
 
