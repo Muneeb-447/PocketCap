@@ -1,5 +1,6 @@
 import React from 'react';
 import { Wallet, TrendingUp, PiggyBank } from 'lucide-react';
+import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
 
 export default function DashboardPage() {
   return (
@@ -78,8 +79,8 @@ export default function DashboardPage() {
         <div className="lg:col-span-2 flex flex-col gap-8">
 
           {/* Placeholder: Working Capital Chart */}
-          <div className="h-96 bg-zinc-100 rounded-2xl border-2 border-zinc-200 border-dashed flex items-center justify-center text-zinc-500 font-medium">
-            Chart Container
+          <div className="h-100">
+            <WorkingCapitalChart />
           </div>
 
           {/* Placeholder: Recent Transactions Table */}
