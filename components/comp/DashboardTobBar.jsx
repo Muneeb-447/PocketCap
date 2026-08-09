@@ -60,7 +60,7 @@ export function Navbar() {
                 <Input
                     type="text"
                     placeholder="Search transactions..."
-                    className="pl-9 bg-zinc-50 border-zinc-200 focus-visible:ring-offset-0 focus-visible:ring-2 outline-none focus-visible:ring-emerald-600 rounded-xl h-10"
+                    className="pl-9 bg-zinc-50 border-zinc-300 focus-visible:ring-offset-0 focus-visible:ring-2 outline-none focus-visible:ring-emerald-600 rounded-xl h-10"
                 />
             </div>
 
