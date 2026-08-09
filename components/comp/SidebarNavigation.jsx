@@ -15,7 +15,7 @@ import {
 import { Button } from '../ui/button';
 import { Wallet } from "lucide-react";
 
-const SidebarNavigation = () => {
+const SidebarNavigation = ({onItemClick}) => {
 
     const pathname = usePathname(); // 2. Grab the current URL
         const sideItems = [
@@ -36,9 +36,10 @@ const SidebarNavigation = () => {
                         return (
                             
                             <Button key={item.name} variant="ghost" className={`justify-start  text-zinc-600  group py-6 px-4 rounded-lg ${isActive? "bg-emerald-400 hover:bg-emerald-400 text-zinc-900" : "hover:bg-zinc-200"}`}
-                             >
+                         >
 
-                                <Link href={item.href} className='flex items-center gap-3 group-hover:text-zinc-800 '>
+                                <Link href={item.href} className='flex items-center gap-3 group-hover:text-zinc-800 '
+                                onClick={onItemClick}>
                                    
                                     <Icon className={`h-5 w-5  group-hover:text-zinc-800 ${(!isActive)&& "text-zinc-400"} `} strokeWidth={2.5}/>
                                     {item.name}

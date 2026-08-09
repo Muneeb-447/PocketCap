@@ -1,9 +1,10 @@
-import React from 'react';
+"use client"
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Search, Bell, Menu } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-
+import { usePathname } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import SidebarNavigation from './SidebarNavigation';
@@ -12,6 +13,9 @@ import SidebarNavigation from './SidebarNavigation';
 
 export function Navbar() {
 
+    const [isOpen, setIsOpen] = useState(false);
+    const pathname = usePathname();
+    console.log(pathname)
     return (
         <nav className=' flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-6'>
 
@@ -19,7 +23,7 @@ export function Navbar() {
 
             <div className="md:hidden flex items-center gap-4">
                 {/* Mobile Hamburger Button */}
-                <Sheet>
+                <Sheet open={isOpen} onOpenChange={setIsOpen}>
                     {/* FUNCTIONAL: Do not change this render prop structure */}
                     <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" />}>
                         <Menu className="h-5 w-5" />
@@ -29,7 +33,7 @@ export function Navbar() {
                             <SheetTitle className="text-emerald-600 font-bold text-xl">FinTrack</SheetTitle>
                         </SheetHeader>
         {/* Links for navigation */}
-                        <SidebarNavigation />
+                        <SidebarNavigation onItemClick={() => setIsOpen(false)} />
 
                     </SheetContent>
                 </Sheet>
@@ -37,6 +41,9 @@ export function Navbar() {
                 <div className=" font-bold px-1.5 pt-1 text-xl text-emerald-600 tracking-tight ">FinTrack</div>
             </div>
 
+<div>
+    {pathname}
+</div>
 
             <div className="relative w-full max-w-md">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />

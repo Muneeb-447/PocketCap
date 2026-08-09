@@ -1,33 +1,11 @@
-"use client"
 
-import React, { useState } from 'react'
-import { usePathname } from 'next/navigation'; // 1. Import the URL hook
 import SidebarNavigation from './SidebarNavigation';
 
-import Link from 'next/link';
-import {
-    LayoutDashboard,
-    ArrowRightLeft,
-    Target,
-    Settings,
-    Bell,
-    Search,
-    Menu,
-    LogOut
-} from "lucide-react";
-import { Button } from '../ui/button';
-import { Wallet } from "lucide-react";
+
 const DashboardSidebar = () => {
 
-    const pathname = usePathname(); // 2. Grab the current URL
-    const sideItems = [
-        { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-        { name: 'Transactions', href: '/dashboard/#', icon: ArrowRightLeft },
-        { name: 'Savings Goals', href: '/dashboard/#', icon: Target },
-        { name: 'Settings', href: '/dashboard/#', icon: Settings },
-        { name: 'My Wallet', href: '/dashboard/#', icon: Wallet },
-    ];
-
+   
+   
 
 
     return (
