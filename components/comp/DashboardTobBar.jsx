@@ -1,22 +1,23 @@
 import React from 'react';
 import Link from 'next/link';
-import { Search, Bell,Menu  } from "lucide-react";
+import { Search, Bell, Menu } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import SidebarNavigation from './SidebarNavigation';
 
 
 
 export function Navbar() {
-   
+
     return (
         <nav className=' flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-6'>
 
             {/* Left Part  */}
-            
-            <div className="flex items-center gap-4">
+
+            <div className="md:hidden flex items-center gap-4">
                 {/* Mobile Hamburger Button */}
                 <Sheet>
                     {/* FUNCTIONAL: Do not change this render prop structure */}
@@ -27,32 +28,13 @@ export function Navbar() {
                         <SheetHeader className="mb-6 text-left">
                             <SheetTitle className="text-emerald-600 font-bold text-xl">FinTrack</SheetTitle>
                         </SheetHeader>
+        {/* Links for navigation */}
+                        <SidebarNavigation />
 
-                        {/* Mobile Links */}
-                        <div className="flex flex-col  ">
-                    {sideItems.map((item) => {
-                        const Icon = item.icon;
-                        // 5. The magic check: Is the current URL exactly the same as this link's href?
-                const isActive = (pathname === item.href);
-                        return (
-                            <Button key={item.name} variant="ghost" className={`justify-start  text-zinc-600  group py-6 px-4 rounded-lg ${isActive? "bg-emerald-400 hover:bg-emerald-400 text-zinc-900" : "hover:bg-zinc-200"}`}
-                             >
-
-                                <Link href={item.href} className='flex items-center gap-3 group-hover:text-zinc-800 '>
-                                   
-                                    <Icon className={`h-5 w-5  group-hover:text-zinc-800 ${(!isActive)&& "text-zinc-400"} `} strokeWidth={2.5}/>
-                                    {item.name}
-
-                                </Link>
-
-                            </Button>
-                        )
-                    })}
-                </div>
                     </SheetContent>
                 </Sheet>
 
-                <div className="font-bold px-1.5 pt-1 text-xl text-emerald-600 tracking-tight ">FinTrack</div>
+                <div className=" font-bold px-1.5 pt-1 text-xl text-emerald-600 tracking-tight ">FinTrack</div>
             </div>
 
 
@@ -66,25 +48,25 @@ export function Navbar() {
             </div>
 
             <div className='flex gap-5 items-center justify-center'>
-                    
-                    <div>
 
-                <button   className="relative  text-zinc-500 hover:text-zinc-900 transition-colors ">
-                <Bell className='h-5 w-5' />
-                <span className='absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full border border-white'></span>
-                </button>
-                    </div>
-           
+                <div>
+
+                    <button className="relative  text-zinc-500 hover:text-zinc-900 transition-colors ">
+                        <Bell className='h-5 w-5' />
+                        <span className='absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full border border-white'></span>
+                    </button>
+                </div>
+
                 <Avatar className="h-10 w-10 border border-zinc-200">
-      
-      {/* 1. It tries to load this first */}
-     <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" /> 
-      
-      <AvatarFallback className="bg-emerald-100 text-emerald-700 font-bold">
-        MR
-      </AvatarFallback> 
-      
-    </Avatar>
+
+                    {/* 1. It tries to load this first */}
+                    <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+
+                    <AvatarFallback className="bg-emerald-100 text-emerald-700 font-bold">
+                        MR
+                    </AvatarFallback>
+
+                </Avatar>
             </div>
 
         </nav>
