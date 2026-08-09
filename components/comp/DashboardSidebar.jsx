@@ -1,18 +1,22 @@
 
+
 import SidebarNavigation from './SidebarNavigation';
 
-
+import Link from 'next/link';
 const DashboardSidebar = () => {
 
-   
-   
+
+
 
 
     return (
         <aside className=' hidden md:flex md:flex-col flex-1 max-w-64 p-4 bg-zinc-50 w-full border-r border-zinc-300'>
 
-            <div className="font-bold px-4 pt-2 pb-6 text-xl text-emerald-600 tracking-tight">
-                FinTrack
+            <div className="px-4 pt-2 pb-6">
+                <Link href="/" className="inline-block  text-xl font-bold text-emerald-600 tracking-tight ">
+                    FinTrack
+                </Link>
+
             </div>
 
             <div>

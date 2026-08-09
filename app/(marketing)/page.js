@@ -10,6 +10,7 @@ import { MdOutlineArrowRightAlt } from "react-icons/md";
 import { TestimonialsSection } from "@/components/comp/Reviews";
 import PaymentCard from "@/components/comp/PaymentCard";
 import { Footer } from "@/components/comp/Footer";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -46,7 +47,9 @@ export default function Home() {
               size="lg"
               className="h-12 px-7 rounded-none border-zinc-300 bg-transparent text-lg font-medium text-zinc-900 hover:border-emerald-500 hover:text-emerald-700  hover:bg-transparent"
             >
+              <Link className="flex items-center justify-center" href={'/dashboard'}>
               Watch Demo <Play className="w-5 h-5 ml-2" fill="currentColor" />
+              </Link>
             </Button>
           </div>
 

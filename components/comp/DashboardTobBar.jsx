@@ -38,7 +38,13 @@ export function Navbar() {
                     </SheetContent>
                 </Sheet>
 
-                <div className=" font-bold px-1.5 pt-1 text-xl text-emerald-600 tracking-tight ">FinTrack</div>
+
+                <div className="px-2 ">
+                <Link href="/" className="inline-block  text-xl font-bold text-emerald-600 tracking-tight ">
+                    FinTrack
+                </Link>
+
+            </div>
             </div>
 
 <div>
