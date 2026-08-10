@@ -13,9 +13,18 @@ import SidebarNavigation from './SidebarNavigation';
 
 export function Navbar() {
 
+    // The Title Dictionary: Just map your exact hrefs to the titles!
+    const pageTitles = {
+        '/dashboard': 'Overview',
+        '/transaction': 'Transactions',
+        '/goals': 'Savings Goals',     // Update these to match whatever your hrefs are!
+        '/settings': 'Settings',
+        '/wallet': 'My Wallet',
+    };
+
     const [isOpen, setIsOpen] = useState(false);
     const pathname = usePathname();
-    console.log(pathname)
+    const currentPage = pageTitles[pathname] || 'Overview'
     return (
         <nav className=' flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-6'>
 
@@ -47,8 +56,8 @@ export function Navbar() {
             </div>
             </div>
 
-<div>
-    {pathname}
+<div className="text-2xl font-semibold tracking-tight text-zinc-800">
+    {currentPage}
 </div>
 
             <div className="relative w-full max-w-md">

@@ -44,7 +44,7 @@ export default function RecentTransactions() {
       {/* Header Area */}
       <CardHeader className="flex flex-row items-center justify-between pb-4">
         <CardTitle className="text-lg font-bold text-zinc-900">Recent Transactions</CardTitle>
-        <Button variant="ghost" className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50" asChild>
+        <Button variant="ghost" className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50">
           <Link href="/dashboard/transactions">View All</Link>
         </Button>
       </CardHeader>

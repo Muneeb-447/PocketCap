@@ -51,7 +51,7 @@ export default function UpcomingTransfers() {
           <CalendarClock className="w-5 h-5 text-zinc-400" />
           Upcoming
         </CardTitle>
-        <Button variant="ghost" className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50" asChild>
+        <Button variant="ghost" className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50">
           <Link href="/dashboard/upcoming">View All</Link>
         </Button>
       </CardHeader>

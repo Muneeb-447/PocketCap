@@ -20,11 +20,13 @@ const SidebarNavigation = ({onItemClick}) => {
     const pathname = usePathname(); // 2. Grab the current URL
         const sideItems = [
             { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-            { name: 'Transactions', href: '/dashboard/#', icon: ArrowRightLeft},
+            { name: 'Transactions', href: '/transaction', icon: ArrowRightLeft},
             { name: 'Savings Goals', href: '/dashboard/#', icon: Target},
             { name: 'Settings', href: '/dashboard/#', icon: Settings },
             { name: 'My Wallet', href: '/dashboard/#', icon: Wallet},
         ];
+
+        
     
   return (
     <div className=''>
