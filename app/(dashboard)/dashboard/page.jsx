@@ -1,6 +1,8 @@
 import React from 'react';
 import { Wallet, TrendingUp, PiggyBank } from 'lucide-react';
 import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
+import RecentTransactions from '@/components/comp/RecentTransactions';
+import MyWallet from '@/components/comp/MyWallet';
 
 export default function DashboardPage() {
   return (
@@ -84,16 +86,16 @@ export default function DashboardPage() {
           </div>
 
           {/* Placeholder: Recent Transactions Table */}
-          <div className="h-96 bg-zinc-100 rounded-2xl border-2 border-zinc-200 border-dashed flex items-center justify-center text-zinc-500 font-medium">
-            Transactions Container
+          <div className="">
+            <RecentTransactions />
           </div>
 
         </div>
 
         <div className='flex flex-col gap-8'>
 
-          <div className="h-66 bg-zinc-100 rounded-2xl border-2 border-zinc-200 border-dashed flex items-center justify-center text-zinc-500 font-medium">
-            Credit Card
+          <div className="h-96">
+            <MyWallet />
           </div>
 
           <div className="h-125 bg-zinc-100 rounded-2xl border-2 border-zinc-200 border-dashed flex items-center justify-center text-zinc-500 font-medium">
