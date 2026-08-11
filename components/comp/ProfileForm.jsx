@@ -132,7 +132,7 @@ export default function ProfileForm() {
 
             <PopoverTrigger
               className={cn(
-                "flex items-center w-full justify-start text-left font-normal py-2 px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors",
+                "flex items-center w-full justify-start text-left font-normal py-2 text-sm px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors",
                 !dob && "text-zinc-500"
               )}
             >
