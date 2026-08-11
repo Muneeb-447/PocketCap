@@ -3,9 +3,13 @@ import React, { useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pencil } from "lucide-react";
+import { Calendar as CalendarIcon, UploadCloud, Pencil } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { UploadCloud } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { useState } from 'react';
+import { format } from "date-fns";
 
 export default function ProfileForm() {
 
@@ -22,6 +26,7 @@ export default function ProfileForm() {
       // Here is where you would upload it to your database/server!
     }
   }
+  const [dob, setDob] = useState(new Date("2007-08-04"));
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
@@ -86,11 +91,21 @@ export default function ProfileForm() {
       <div className="h-px bg-zinc-100 w-full my-2"></div>
 
       {/* 2. Personal Information Form */}
-      <form className="flex flex-col gap-6">
+      <form className="grid grid-cols-2 gap-6">
 
         {/* Name Field */}
         <div className="grid gap-3">
-          <Label htmlFor="fullName" className="text-zinc-700 font-medium">Full Name</Label>
+          <Label htmlFor="fullName" className="text-zinc-700 font-medium">First Name</Label>
+          <Input
+            id="fullName"
+            defaultValue="Muneeb ur Rehman"
+            className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
+          />
+        </div>
+
+        {/*Last Name Field */}
+        <div className="grid gap-3">
+          <Label htmlFor="fullName" className="text-zinc-700 font-medium">Last Name</Label>
           <Input
             id="fullName"
             defaultValue="Muneeb ur Rehman"
@@ -107,6 +122,38 @@ export default function ProfileForm() {
             defaultValue="muneeb@example.com"
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
           />
+        </div>
+
+        {/* Date of Birth Field */}
+        <div className="grid gap-3">
+          <Label className="text-zinc-700 font-medium">Date of Birth</Label>
+          <Popover>
+
+
+            <PopoverTrigger
+              className={cn(
+                "flex items-center w-full justify-start text-left font-normal py-2 px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors",
+                !dob && "text-zinc-500"
+              )}
+            >
+              <CalendarIcon className="mr-3 h-4 w-4 text-zinc-500" />
+              {dob ? format(dob, "MMMM d, yyyy") : <span>Select a date</span>}
+            </PopoverTrigger>
+
+            <PopoverContent className="w-auto p-0 rounded-xl border-zinc-200 shadow-md" align="start">
+              <Calendar
+                mode="single"
+                selected={dob}
+                onSelect={setDob}
+                disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                initialFocus
+                className="p-3"
+                captionLayout="dropdown-buttons"
+                fromYear={1900}
+                toYear={new Date().getFullYear()}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Save Actions */}
