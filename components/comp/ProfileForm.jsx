@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import 'react-phone-number-input/style.css';
 import PhoneInput, { getCountryCallingCode } from 'react-phone-number-input';
+import { Mail } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -39,59 +40,59 @@ export default function ProfileForm() {
 
   // 1. Build the custom replacement
   const CustomCountrySelect = ({ value, onChange, options, iconComponent: Icon }) => {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      
-      {/* The Trigger: Compact, just the flag and the built-in Shadcn arrow */}
-      <SelectTrigger className="w-fit h-full border-none shadow-none focus:ring-0 bg-transparent px-2 gap-1 text-sm font-medium">
-        {value && Icon ? (
-         /* 🟢 FIX: Added this flex wrapper to put them side-by-side */
-          <div className="flex items-center gap-1.5">
-            
-            {/* The active flag inside its original tiny hidden-overflow box */}
-            <div className="w-5 h-3.5 overflow-hidden shrink-0">
-              <Icon country={value} label={value} />
+    return (
+      <Select value={value} onValueChange={onChange}>
+
+        {/* The Trigger: Compact, just the flag and the built-in Shadcn arrow */}
+        <SelectTrigger className="w-fit h-full border-none shadow-none focus:ring-0 bg-transparent px-2 gap-1 text-sm font-medium">
+          {value && Icon ? (
+            /* 🟢 FIX: Added this flex wrapper to put them side-by-side */
+            <div className="flex items-center gap-1.5">
+
+              {/* The active flag inside its original tiny hidden-overflow box */}
+              <div className="w-5 h-3.5 overflow-hidden shrink-0">
+                <Icon country={value} label={value} />
+              </div>
+
+              {/* 🟢 FIX: Moved the span OUTSIDE the flag's box! */}
+              <span className="text-zinc-600 font-medium">
+                +{getCountryCallingCode(value)}
+              </span>
+
             </div>
-            
-            {/* 🟢 FIX: Moved the span OUTSIDE the flag's box! */}
-            <span className="text-zinc-600 font-medium">
-              +{getCountryCallingCode(value)}
-            </span>
-            
-          </div>
-        ) : (
-          // A gray placeholder box if no country is selected yet
-          <div className="w-5 h-3.5 bg-zinc-200  shrink-0" /> 
-        )}
-      </SelectTrigger>
-      
-      {/* The Menu: Full width, showing flags and country names */}
-      <SelectContent className="rounded-xl border-zinc-200 shadow-md w-full max-h-110 p-1  max-w-76">
-        {options.map((option) => (
-          <SelectItem 
-            key={option.value || "XX"} 
-            value={option.value}
-            className="rounded-lg cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              {/* Renders the flag for this specific row */}
-              {option.value && Icon && (
-                <div className="w-4.5 h-3.25 overflow-hidden  shrink-0">
-                  <Icon country={option.value} label={option.label} />
-                </div>
-              )}
-              {/* Renders text like: "Pakistan +92" */}
-             <span className="text-zinc-600 font-medium">
-              +{getCountryCallingCode(value)}
-            </span>
-            </div>
-          </SelectItem>
-        ))}
-      </SelectContent>
-      
-    </Select>
-  );
-};
+          ) : (
+            // A gray placeholder box if no country is selected yet
+            <div className="w-5 h-3.5 bg-zinc-200  shrink-0" />
+          )}
+        </SelectTrigger>
+
+        {/* The Menu: Full width, showing flags and country names */}
+        <SelectContent className="rounded-xl border-zinc-200 shadow-md w-full max-h-110 p-1  max-w-76">
+          {options.map((option) => (
+            <SelectItem
+              key={option.value || "XX"}
+              value={option.value}
+              className="rounded-lg cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                {/* Renders the flag for this specific row */}
+                {option.value && Icon && (
+                  <div className="w-4.5 h-3.25 overflow-hidden  shrink-0">
+                    <Icon country={option.value} label={option.label} />
+                  </div>
+                )}
+                {/* Renders text like: "Pakistan +92" */}
+                <span className="text-zinc-600 font-medium">
+                  +{getCountryCallingCode(value)}
+                </span>
+              </div>
+            </SelectItem>
+          ))}
+        </SelectContent>
+
+      </Select>
+    );
+  };
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
 
@@ -239,17 +240,21 @@ export default function ProfileForm() {
         {/* Email Field */}
         <div className="grid gap-3 col-span-2">
           <Label htmlFor="email" className="text-zinc-700 font-medium">Email Address</Label>
-          <Input
-            id="email"
-            type="email"
-            defaultValue="muneeb@example.com"
-            className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
-          />
+
+          <div className='relative '>
+            <Mail className='absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500' />
+            <Input
+              id="email"
+              type="email"
+              defaultValue="muneeb@example.com"
+              className="border-zinc-200 pl-11 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
+            />
+          </div>
         </div>
 
         {/* Save Actions */}
-        <div className="flex items-center gap-4 mt-4 pt-4 border-t border-zinc-100 col-span-2">
-          <Button size='lg' disabled={true} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6">
+        <div className="flex items-center gap-4 mt-4 pt-4  border-t border-zinc-100 col-span-2">
+          <Button size='lg' disabled={true} className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
             Save Changes
           </Button>
           <Button type="button" size='lg' disabled={true} variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">

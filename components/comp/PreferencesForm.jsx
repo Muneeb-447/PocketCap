@@ -113,7 +113,7 @@ export default function PreferencesForm() {
 
                 {/* Save Actions */}
                 <div className="flex items-center gap-4 mt-2 pt-6 border-t border-zinc-200">
-                    <Button disabled className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-4.75">
+                    <Button disabled className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 h-10">
                         Save Preferences
                     </Button>
                 </div>
