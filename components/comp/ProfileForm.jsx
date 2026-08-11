@@ -1,5 +1,5 @@
 "use client"
-import React, { useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,8 +8,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { useState } from 'react';
 import { format } from "date-fns";
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 export default function ProfileForm() {
 
@@ -27,6 +28,7 @@ export default function ProfileForm() {
     }
   }
   const [dob, setDob] = useState(new Date("2007-08-04"));
+  const [phone, setPhone] = useState()
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
@@ -113,16 +115,6 @@ export default function ProfileForm() {
           />
         </div>
 
-        {/* Email Field */}
-        <div className="grid gap-3">
-          <Label htmlFor="email" className="text-zinc-700 font-medium">Email Address</Label>
-          <Input
-            id="email"
-            type="email"
-            defaultValue="muneeb@example.com"
-            className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
-          />
-        </div>
 
         {/* Date of Birth Field */}
         <div className="grid gap-3">
@@ -156,12 +148,48 @@ export default function ProfileForm() {
           </Popover>
         </div>
 
+        {/* 3. The New International Phone Field */}
+        <div className="grid gap-3 max-w-sm relative">
+          <Label htmlFor="mobile" className="text-zinc-700 font-medium">
+            Mobile Number
+          </Label>
+
+          {/* We use focus-within on this wrapper to give the whole box the Emerald ring when typing! */}
+          <div className="flex items-center justify-center border border-zinc-200 rounded-xl px-4 bg-white focus-within:ring-2 text-sm focus-within:ring-emerald-600 focus-within:border-emerald-600 transition-all">
+            <PhoneInput
+              id="mobile"
+              placeholder="300 1234567"
+              defaultCountry="PK" // Auto-selects Pakistan flag by default!
+              value={phone}
+              onChange={setPhone}
+              // We strip the default borders off the input so our wrapper handles the styling
+              className="w-full h-10 [&>input]:border-none [&>input]:px-3 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full"
+            />
+          </div>
+          
+          <p className="text-xs absolute text-zinc-500 translate-y-1 top-1/1">
+            We will send a verification code to this number.
+          </p>
+
+        </div>
+
+        {/* Email Field */}
+        <div className="grid gap-3 col-span-2">
+          <Label htmlFor="email" className="text-zinc-700 font-medium">Email Address</Label>
+          <Input
+            id="email"
+            type="email"
+            defaultValue="muneeb@example.com"
+            className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
+          />
+        </div>
+
         {/* Save Actions */}
-        <div className="flex items-center gap-4 mt-4 pt-4 border-t border-zinc-100">
-          <Button disabled={true} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6">
+        <div className="flex items-center gap-4 mt-4 pt-4 border-t border-zinc-100 col-span-2">
+          <Button size='lg' disabled={true} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6">
             Save Changes
           </Button>
-          <Button type="button" disabled={true} variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl">
+          <Button type="button" size='lg' disabled={true} variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
             Cancel
           </Button>
         </div>
