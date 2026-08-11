@@ -9,8 +9,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import PhoneInput, { getCountryCallingCode } from 'react-phone-number-input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function ProfileForm() {
 
@@ -30,6 +37,61 @@ export default function ProfileForm() {
   const [dob, setDob] = useState(new Date("2007-08-04"));
   const [phone, setPhone] = useState()
 
+  // 1. Build the custom replacement
+  const CustomCountrySelect = ({ value, onChange, options, iconComponent: Icon }) => {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      
+      {/* The Trigger: Compact, just the flag and the built-in Shadcn arrow */}
+      <SelectTrigger className="w-fit h-full border-none shadow-none focus:ring-0 bg-transparent px-2 gap-1 text-sm font-medium">
+        {value && Icon ? (
+         /* 🟢 FIX: Added this flex wrapper to put them side-by-side */
+          <div className="flex items-center gap-1.5">
+            
+            {/* The active flag inside its original tiny hidden-overflow box */}
+            <div className="w-5 h-3.5 overflow-hidden shrink-0">
+              <Icon country={value} label={value} />
+            </div>
+            
+            {/* 🟢 FIX: Moved the span OUTSIDE the flag's box! */}
+            <span className="text-zinc-600 font-medium">
+              +{getCountryCallingCode(value)}
+            </span>
+            
+          </div>
+        ) : (
+          // A gray placeholder box if no country is selected yet
+          <div className="w-5 h-3.5 bg-zinc-200  shrink-0" /> 
+        )}
+      </SelectTrigger>
+      
+      {/* The Menu: Full width, showing flags and country names */}
+      <SelectContent className="rounded-xl border-zinc-200 shadow-md w-full max-h-110 p-1  max-w-76">
+        {options.map((option) => (
+          <SelectItem 
+            key={option.value || "XX"} 
+            value={option.value}
+            className="rounded-lg cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              {/* Renders the flag for this specific row */}
+              {option.value && Icon && (
+                <div className="w-4.5 h-3.25 overflow-hidden  shrink-0">
+                  <Icon country={option.value} label={option.label} />
+                </div>
+              )}
+              {/* Renders text like: "Pakistan +92" */}
+             <span className="text-zinc-600 font-medium">
+              +{getCountryCallingCode(value)}
+            </span>
+            </div>
+          </SelectItem>
+        ))}
+      </SelectContent>
+      
+    </Select>
+  );
+};
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
 
@@ -155,18 +217,19 @@ export default function ProfileForm() {
           </Label>
 
           {/* We use focus-within on this wrapper to give the whole box the Emerald ring when typing! */}
-          <div className="flex items-center justify-center border border-zinc-200 rounded-xl px-4 bg-white focus-within:ring-2 text-sm focus-within:ring-emerald-600 focus-within:border-emerald-600 transition-all">
+          <div className="flex items-center justify-center border border-zinc-200 rounded-xl px-1 bg-white focus-within:ring-2 text-sm focus-within:ring-emerald-600 focus-within:border-emerald-600 transition-all">
             <PhoneInput
               id="mobile"
               placeholder="300 1234567"
               defaultCountry="PK" // Auto-selects Pakistan flag by default!
               value={phone}
               onChange={setPhone}
+              countrySelectComponent={CustomCountrySelect}
               // We strip the default borders off the input so our wrapper handles the styling
-              className="w-full h-10 [&>input]:border-none [&>input]:px-3 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full"
+              className="w-full h-10 [&>input]:border-none [&>input]:px-1 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full"
             />
           </div>
-          
+
           <p className="text-xs absolute text-zinc-500 translate-y-1 top-1/1">
             We will send a verification code to this number.
           </p>
