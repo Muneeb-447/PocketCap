@@ -1,6 +1,7 @@
 "use client"
 import React, { useState } from 'react';
 import { User, Bell, Shield, Settings2 } from "lucide-react";
+import ProfileForm from '@/components/comp/ProfileForm';
 
 export default function SettingsPage() {
   // We use state to track which tab is currently active
@@ -15,22 +16,16 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-8 max-w-5xl mx-auto w-full">
-      
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-900">Settings</h1>
-        <p className="text-sm text-zinc-500 mt-1">Manage your account settings and preferences.</p>
-      </div>
+    <div className="  gap-8 max-w-5xl mx-auto w-full px-12 py-6">
 
       {/* The Layout Grid: Sidebar on the left, Content on the right */}
-      <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-8 items-start">
+      <div className="flex flex-col gap-8 items-start w-full">
         
         {/* Left Side: Vertical Navigation */}
-        <nav className="flex flex-col gap-1">
+        <nav className="flex items-center justify-between  w-full">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.id;
+            const isActive = (activeTab === item.id);
             
             return (
               <button
@@ -51,12 +46,12 @@ export default function SettingsPage() {
         </nav>
 
         {/* Right Side: The Content Area */}
-        <div className="bg-white border border-zinc-200 rounded-2xl p-6 min-h-[400px]">
+        <div className="bg-white border border-zinc-200 rounded-2xl p-6 w-full min-h-100">
           
           {activeTab === "profile" && (
             <div>
-               <h2 className="text-lg font-bold text-zinc-900 border-b border-zinc-100 pb-4 mb-4">Profile Information</h2>
-               <p className="text-zinc-500">Profile form goes here...</p>
+
+               <ProfileForm />
             </div>
           )}
 
