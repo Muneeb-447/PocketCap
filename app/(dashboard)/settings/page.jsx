@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { User, Bell, Shield, Settings2 } from "lucide-react";
 import ProfileForm from '@/components/comp/ProfileForm';
 import PreferencesForm from '@/components/comp/PreferencesForm';
+import SecurityForm from '@/components/comp/SecurityForm';
 
 export default function SettingsPage() {
   // We use state to track which tab is currently active
@@ -59,6 +60,12 @@ export default function SettingsPage() {
           {activeTab === "preferences" && (
             <div>
                <PreferencesForm />
+            </div>
+          )}
+
+          {activeTab === "security" && (
+            <div>
+               <SecurityForm />
             </div>
           )}
           
