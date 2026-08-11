@@ -38,9 +38,9 @@ export default function SecurityForm() {
             <Input
               id="current_password"
               type= { showpasswordCurrent ? "text" : "password"}
-              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl"
+              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl pr-11"
             />
-            <button type='button' className={"absolute right-6 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
+            <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
               onClick={() => setShowpasswordCurrent(prev => !prev)}>
               {showpasswordCurrent ?
                 <Eye className=' h-4.5 w-4.5 ' /> :
@@ -59,9 +59,9 @@ export default function SecurityForm() {
             <Input
               id="new_password"
               type={ showpasswordNew ? "text" : "password"}
-              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl"
+              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl pr-11"
             />
-            <button type='button' className={"absolute right-6 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
+            <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
               onClick={() => setShowpasswordNew(prev => !prev)}>
               {showpasswordNew ?
                 <Eye className=' h-4.5 w-4.5 ' /> :
@@ -81,9 +81,9 @@ export default function SecurityForm() {
             <Input
               id="confirm_password"
               type={ showpasswordConfirm ? "text" : "password"}
-              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl"
+              className="border-zinc-200 focus-visible:ring-emerald-600 h-10 focus-visible:ring-2 rounded-xl pr-11"
             />
-            <button type='button' className={"absolute right-6 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
+            <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
               onClick={() => setShowpasswordConfirm(prev => !prev)}>
               {showpasswordConfirm ?
                 <Eye className=' h-4.5 w-4.5 ' /> :

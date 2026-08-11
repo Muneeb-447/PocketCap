@@ -83,7 +83,7 @@ export default function ProfileForm() {
                 )}
                 {/* Renders text like: "Pakistan +92" */}
                 <span className="text-zinc-600 font-medium">
-                  +{getCountryCallingCode(value)}
+                  {option.label} 
                 </span>
               </div>
             </SelectItem>

@@ -13,7 +13,6 @@ export default function SettingsPage() {
   const menuItems = [
     { id: "profile", label: "Profile", icon: User },
     { id: "preferences", label: "Preferences", icon: Settings2 },
-    { id: "notifications", label: "Notifications", icon: Bell },
     { id: "security", label: "Security", icon: Shield },
   ];
 
@@ -24,7 +23,7 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-8 items-start w-full">
         
         {/* Left Side: Vertical Navigation */}
-        <nav className="flex items-center justify-between  w-full">
+        <nav className="flex items-center justify-between max-w-3xl w-full">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = (activeTab === item.id);
@@ -69,7 +68,7 @@ export default function SettingsPage() {
             </div>
           )}
           
-          {/* Add the other tabs later! */}
+          
           
         </div>
       </div>
