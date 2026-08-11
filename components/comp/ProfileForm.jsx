@@ -24,9 +24,9 @@ export default function ProfileForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-4xl">
+    <div className="flex flex-col gap-6 max-w-3xl">
 
-      <div className='flex items-center justify-between border-b border-zinc-100 pb-4 mb-6'>
+      <div className='flex items-center justify-between border-b border-zinc-100 pb-4 '>
         <h2 className="text-lg font-bold text-zinc-900  ">Profile Information</h2>
 
         <Button variant='outline' className='w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2'>
@@ -37,7 +37,7 @@ export default function ProfileForm() {
       </div>
 
       {/* 1. Avatar Upload Section */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-6 my-5">
 
         <Avatar className="h-24 w-24 border-2 border-zinc-100">
           <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
@@ -111,10 +111,10 @@ export default function ProfileForm() {
 
         {/* Save Actions */}
         <div className="flex items-center gap-4 mt-4 pt-4 border-t border-zinc-100">
-          <Button disabled='true' className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6">
+          <Button disabled={true} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6">
             Save Changes
           </Button>
-          <Button type="button" disabled='true' variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl">
+          <Button type="button" disabled={true} variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl">
             Cancel
           </Button>
         </div>

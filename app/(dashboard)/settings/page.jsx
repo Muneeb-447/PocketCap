@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { User, Bell, Shield, Settings2 } from "lucide-react";
 import ProfileForm from '@/components/comp/ProfileForm';
+import PreferencesForm from '@/components/comp/PreferencesForm';
 
 export default function SettingsPage() {
   // We use state to track which tab is currently active
@@ -46,7 +47,7 @@ export default function SettingsPage() {
         </nav>
 
         {/* Right Side: The Content Area */}
-        <div className="bg-white border border-zinc-200 rounded-2xl p-6 w-full min-h-100">
+        <div className="bg-white  p-6 w-full min-h-100">
           
           {activeTab === "profile" && (
             <div>
@@ -57,8 +58,7 @@ export default function SettingsPage() {
 
           {activeTab === "preferences" && (
             <div>
-               <h2 className="text-lg font-bold text-zinc-900 border-b border-zinc-100 pb-4 mb-4">App Preferences</h2>
-               <p className="text-zinc-500">Currency and theme selectors go here...</p>
+               <PreferencesForm />
             </div>
           )}
           
