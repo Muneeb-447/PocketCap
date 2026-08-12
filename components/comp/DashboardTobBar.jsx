@@ -19,7 +19,7 @@ export function Navbar() {
         '/transaction': 'Transactions',
         '/goals': 'Savings Goals',     // Update these to match whatever your hrefs are!
         '/settings': 'Settings',
-        '/wallet': 'My Wallet',
+        '/mywallet': 'My Wallet',
     };
 
     const [isOpen, setIsOpen] = useState(false);

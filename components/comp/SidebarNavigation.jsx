@@ -23,7 +23,7 @@ const SidebarNavigation = ({onItemClick}) => {
             { name: 'Transactions', href: '/transaction', icon: ArrowRightLeft},
             { name: 'Savings Goals', href: '/dashboard/#', icon: Target},
             { name: 'Settings', href: '/settings', icon: Settings },
-            { name: 'My Wallet', href: '/dashboard/#', icon: Wallet},
+            { name: 'My Wallet', href: '/mywallet', icon: Wallet},
         ];
 
         
