@@ -21,7 +21,7 @@ const SidebarNavigation = ({onItemClick}) => {
         const sideItems = [
             { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
             { name: 'Transactions', href: '/transaction', icon: ArrowRightLeft},
-            { name: 'Savings Goals', href: '/dashboard/#', icon: Target},
+            { name: 'Savings Goals', href: '/savingsgoals', icon: Target},
             { name: 'Settings', href: '/settings', icon: Settings },
             { name: 'My Wallet', href: '/mywallet', icon: Wallet},
         ];
