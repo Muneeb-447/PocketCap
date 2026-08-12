@@ -4,7 +4,7 @@ import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
 import RecentTransactions from '@/components/comp/RecentTransactions';
 import MyWallet from '@/components/comp/MyWallet';
 import UpcomingTransfers from '@/components/comp/UpcomingTransfers';
-import UpcomingBills from '@/components/comp/testing';
+import UpcomingBills from '@/components/comp/ScheduledPayments';
 
 export default function DashboardPage() {
   return (
@@ -89,7 +89,8 @@ export default function DashboardPage() {
 
           {/* Placeholder: Recent Transactions Table */}
           <div className="">
-            <RecentTransactions />
+            <UpcomingBills />
+
           </div>
 
         </div>
@@ -103,7 +104,8 @@ export default function DashboardPage() {
             </div>
 
             <div className='h-95'>
-              <UpcomingTransfers />
+              <RecentTransactions />
+
             </div>
 
           </div>
@@ -112,7 +114,6 @@ export default function DashboardPage() {
 
       </div>
 
-     <UpcomingBills />
 
     </div>
   );
