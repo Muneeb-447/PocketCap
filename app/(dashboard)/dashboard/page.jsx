@@ -4,6 +4,7 @@ import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
 import RecentTransactions from '@/components/comp/RecentTransactions';
 import MyWallet from '@/components/comp/MyWallet';
 import UpcomingTransfers from '@/components/comp/UpcomingTransfers';
+import UpcomingBills from '@/components/comp/testing';
 
 export default function DashboardPage() {
   return (
@@ -110,6 +111,8 @@ export default function DashboardPage() {
         </div>
 
       </div>
+
+     <UpcomingBills />
 
     </div>
   );

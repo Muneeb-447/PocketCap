@@ -1,19 +1,19 @@
 "use client"
 import React, { useState } from "react";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { ArrowDownCircle, Receipt } from "lucide-react";
 export function AddExpenseModal() {
   const [amount, setAmount] = useState("");
   const [wallet, setWallet] = useState("");
+  const [category, setCategory] = useState("");
 
   return (
     <Dialog>
@@ -44,7 +45,7 @@ export function AddExpenseModal() {
         </DialogHeader>
 
         <div className="grid gap-5 py-4">
-          
+
           {/* Amount Input (Using our custom spinner-hidden CSS!) */}
           <div className="grid gap-2">
             <Label htmlFor="amount" className="text-zinc-700 font-medium">
@@ -63,6 +64,23 @@ export function AddExpenseModal() {
                 className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
               />
             </div>
+          </div>
+
+          {/* Category Dropdown */}
+          <div className="grid gap-2 relative">
+            <Label className="text-zinc-700 font-medium">Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl absolute -top-11 -translate-x-1/2 border-zinc-200 shadow-md">
+                <SelectItem value="food">🍔 Food & Dining</SelectItem>
+                <SelectItem value="shopping">🛍️ Shopping</SelectItem>
+                <SelectItem value="transport">🚗 Transportation</SelectItem>
+                <SelectItem value="health">💊 Health & Medical</SelectItem>
+                <SelectItem value="personal">✨ Personal Care</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Wallet Source Dropdown */}
