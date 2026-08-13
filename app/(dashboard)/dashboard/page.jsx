@@ -5,13 +5,14 @@ import RecentTransactions from '@/components/comp/RecentTransactions';
 import MyWallet from '@/components/comp/MyWallet';
 import UpcomingTransfers from '@/components/comp/UpcomingTransfers';
 import UpcomingBills from '@/components/comp/ScheduledPayments';
+import { DashboardFilterBar } from '@/components/comp/Filter';
 
 export default function DashboardPage() {
   return (
     // The Master Canvas Wrapper
     <div className="flex flex-col gap-8 px-6 lg:px-8 py-8">
 
-
+<DashboardFilterBar />
 
       {/* ROW 1: The KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-6">
@@ -20,7 +21,7 @@ export default function DashboardPage() {
         <div className="bg-zinc-800 text-white rounded-2xl p-6 shadow-sm border border-zinc-800">
 
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-medium text-zinc-400">Total Balance</h2>
+            <h2 className="text-sm font-medium text-zinc-400">Total Income</h2>
             <div className="p-2 bg-zinc-800 rounded-lg">
               <Wallet className="w-5 h-5 text-emerald-400" />
             </div>
