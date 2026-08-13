@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Laptop, Plane, Home, Plus, TrendingUp, AlertCircle } from "lucide-react";
 import AddGoalModal from "@/components/savings/AddGoalModel";
 import CashFlowChart from "@/components/savings/CashFlowChart";
+import AddFundsModal from "@/components/savings/AddFunds";
 
 // 1. Mock Data (Later fetched from your MongoDB 'Goals' collection)
 const initialGoals = [
@@ -43,12 +44,12 @@ export default function SavingsDashboard() {
   const [goals, setGoals] = useState(initialGoals);
 
   return (
-    <div className="w-full max-w-5xl mx-auto py-8">
+    <div className=" px-4 w-full max-w-5xl mx-auto py-8">
       
       {/* Header Row with our AddGoalModal */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h2 className="text-2xl font-semibold text-zinc-900">Savings Goals</h2>
+        
           <p className="text-sm text-zinc-500 mt-1">Track your progress toward your financial targets.</p>
         </div>
         <AddGoalModal />
@@ -91,12 +92,14 @@ export default function SavingsDashboard() {
                 {/* Middle Row: Name and Math */}
                 <div className="mb-4">
                   <h3 className="text-lg font-bold text-zinc-900">{goal.name}</h3>
+
                   <div className="flex items-end justify-between mt-2">
                     <div>
                       <span className="text-2xl font-bold text-zinc-900">${goal.currentAmount.toLocaleString()}</span>
                       <span className="text-sm text-zinc-500 font-medium"> / ${goal.targetAmount.toLocaleString()}</span>
                     </div>
                   </div>
+                  
                 </div>
 
                 {/* The Shadcn Progress Bar */}
@@ -108,15 +111,13 @@ export default function SavingsDashboard() {
                   {/* Tailwind trick to override default Shadcn color to Emerald */}
                   <Progress 
                     value={progressPercentage} 
-                    className="h-2.5 bg-zinc-100 [&>div]:bg-emerald-500" 
+                    className="h-1.75 bg-zinc-100 [&>div]:bg-emerald-500" 
                   />
                 </div>
 
-                {/* Bottom Row: The Action Button */}
-                <Button className="w-full bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-5 transition-all group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Funds
-                </Button>
+               
+                
+                  <AddFundsModal goalName={goal.name} amountRemaining={amountRemaining} />
 
               </CardContent>
             </Card>

@@ -37,14 +37,14 @@ export default function AddGoalModal() {
   return (
     <Dialog>
       {/* 1. The Trigger Button - Now Emerald */}
-      <DialogTrigger asChild>
+      <DialogTrigger >
         <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
           <Plus className="w-5 h-5" />
           <span className="font-medium text-base">New Goal</span>
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[425px] rounded-2xl border-zinc-200 shadow-xl">
+      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
           {/* Target Icon - Now Emerald */}
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
@@ -104,7 +104,7 @@ export default function AddGoalModal() {
           <div className="grid gap-2">
             <Label className="text-zinc-700 font-medium">Target Date</Label>
             <Popover>
-              <PopoverTrigger asChild>
+              <PopoverTrigger >
                 {/* Focus Ring - Now Emerald */}
                 <Button
                   variant={"outline"}

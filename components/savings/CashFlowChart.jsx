@@ -26,6 +26,7 @@ const chartData = [
   { month: "June", income: 4200, expenses: 2900 },
   { month: "July", income: 3800, expenses: 2400 },
   { month: "August", income: 4500, expenses: 2100 },
+  { month: "September", income: 4500, expenses: 2100 },
 ]
 
 // 2. The Chart Config: Telling Shadcn how to style our specific data
@@ -50,8 +51,8 @@ export default function CashFlowChart() {
       
       <CardContent>
         {/* 3. The Shadcn Wrapper */}
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <BarChart data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 0 }}>
+        <ChartContainer config={chartConfig} className="h-75 w-full">
+          <BarChart data={chartData} margin={{ top: 20, right: 0, left: -10, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="#f4f4f5" />
             
             <XAxis
@@ -72,7 +73,7 @@ export default function CashFlowChart() {
 
             <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent indicator="dashed" />}
+              content={<ChartTooltipContent indicator="dot" />}
             />
             
             {/* The Actual Bars */}
