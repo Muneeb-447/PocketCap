@@ -1,4 +1,4 @@
-import NextResponse from "next/server";
+import { NextResponse } from "next/server"; // Added curly braces
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
@@ -9,7 +9,7 @@ export async function POST(request) {
 
         const body = await request.json()
         
-        const {email , name , password} = body
+        const {email ,  password} = body
         
         if(!email || !password){
             return NextResponse.json({message : "Email or Password is missing"} , {status : 400})
@@ -17,7 +17,7 @@ export async function POST(request) {
 
         await dbConnect();
         
-    const existinguser = User.findOne({email: email})
+   const existinguser = await User.findOne({email: email})
 
     if(existinguser){
         return NextResponse.json({message : "A user with this email already exist"} , {status: 409})
@@ -30,11 +30,10 @@ export async function POST(request) {
     
     const newUser = await User.create({
         email : email ,
-        name : name ,
         password : hashedPassword
     })
     
-    return NextResponse.json( {message : 'User registered successfully' , User: { name , email , id : newUser._id}} ,{status : 201} ,)
+    return NextResponse.json( {message : 'User registered successfully' , User: {  email , id : newUser._id}} ,{status : 201} ,)
 }
 catch (error) {
     console.error("Registration Error:", error);

@@ -1,16 +1,61 @@
-import React from 'react';
+"use client"
+
+import React, {useState} from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FaGoogle, FaGithub } from "react-icons/fa";
+import { Loader2 } from "lucide-react";
+import { signIn } from "next-auth/react"; // The NextAuth magic function
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+    const router = useRouter();
+
+    const [form, setForm] = useState({ email: "", password: "" })
+
+    const [error, setError] = useState("")
+    const [isLoading, setIsLoading] = useState(false)
+
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value })
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setIsLoading(true)
+        setError("")
+        try {
+
+            const result = await signIn(" credentials", {
+                email: form.email,
+                password: form.password,
+                redirect: false // Critical: keeps us on the page to show errors if they fail
+            })
+            if (result?.error) {
+                // NextAuth sends back the exact error message from your backend
+                setError(result.error)
+            }
+            else {
+                // Success! Send them into the app and refresh the layout
+                router.push("/dashboard");
+                router.refresh();
+            }
+
+        } catch (error) {
+            setError("An unexpected Error occuredAn unexpected error occurred. Please try again.")
+        } finally {
+            setIsLoading(false)
+        }
+
+    }
+
     return (
         <div className="flex-1 flex items-center justify-center bg-zinc-100 py-12 px-4 sm:px-6 lg:px-8">
-            
+
             {/* The Auth Card */}
             <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-zinc-200/50 border border-zinc-200">
-                
+
                 {/* Header */}
                 <div className="text-center">
                     <Link href="/" className="inline-block  text-2xl font-bold text-emerald-600 tracking-tight mb-6">
@@ -24,18 +69,25 @@ export default function LoginPage() {
                     </p>
                 </div>
 
+{/* Display errors cleanly at the top */}
+        {error && (
+          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 border border-red-100 text-sm text-center">
+            {error}
+          </div>
+        )}
+
                 <div className="mt-8 space-y-6">
                     {/* OAuth Providers */}
                     <div className="grid grid-cols-2 gap-4">
-                        <Button 
-                            variant="outline" 
+                        <Button
+                            variant="outline"
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all cursor-pointer"
                         >
                             <FaGoogle className="w-4 h-4 mr-2 text-red-500" />
                             Google
                         </Button>
-                        <Button 
-                            variant="outline" 
+                        <Button
+                            variant="outline"
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all cursor-pointer"
                         >
                             <FaGithub className="w-4 h-4 mr-2" />
@@ -56,7 +108,7 @@ export default function LoginPage() {
                     </div>
 
                     {/* Standard Email Form */}
-                    <form className="space-y-5" action="#" method="POST">
+                    <form className="space-y-5" onSubmit={handleSubmit}>
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-zinc-700  mb-1.5">
                                 Email address
@@ -65,6 +117,8 @@ export default function LoginPage() {
                                 id="email"
                                 name="email"
                                 type="email"
+                                value={form.email}
+                                onChange={handleChange}
                                 autoComplete="email"
                                 required
                                 placeholder="john@example.com"
@@ -88,6 +142,8 @@ export default function LoginPage() {
                                 id="password"
                                 name="password"
                                 type="password"
+                                value={form.password}
+                                onChange={handleChange}
                                 autoComplete="current-password"
                                 required
                                 placeholder="••••••••"
@@ -95,11 +151,17 @@ export default function LoginPage() {
                             />
                         </div>
 
-                        <Button 
+                        <Button
                             type="submit"
                             className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors shadow-sm shadow-emerald-900/10 mt-6"
                         >
-                            Log in
+                                {isLoading ? (
+                                         <span className="flex items-center gap-2">
+                                           <Loader2 className="w-4 h-4 animate-spin" /> Verifying...
+                                         </span>
+                                       ) : (
+                                         "Log In"
+                                       )}
                         </Button>
                     </form>
                 </div>
