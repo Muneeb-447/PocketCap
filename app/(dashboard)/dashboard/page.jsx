@@ -10,7 +10,7 @@ import { DashboardFilterBar } from '@/components/comp/Filter';
 export default function DashboardPage() {
   return (
     // The Master Canvas Wrapper
-    <div className="flex flex-col gap-8 px-6 lg:px-8 py-8">
+    <div className="flex flex-col gap-8 px-6 lg:px-8 py-6">
 
 <DashboardFilterBar />
 

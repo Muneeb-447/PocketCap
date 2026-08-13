@@ -9,42 +9,38 @@ import {
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function AddIncomeModal() {
   const [amount, setAmount] = useState("");
-  const [wallet, setWallet] = useState("");
+  const [source, setSource] = useState("");
 
   return (
     <Dialog>
-      <DialogTrigger >
-        {/* Emerald Green for Income */}
+      {/* Added asChild to prevent HTML button-in-button errors */}
+      <DialogTrigger asChild>
         <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
           <ArrowUpCircle className="w-5 h-5" />
           <span className="font-medium text-base">Add Income</span>
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+      <DialogContent className="sm:max-w-[425px] rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <WalletCards className="w-5 h-5 text-emerald-500" />
-            Log Income
+            Log Monthly Income
           </DialogTitle>
         </DialogHeader>
 
         <div className="grid gap-5 py-4">
+          
           <div className="grid gap-2">
-            <Label htmlFor="income-amount" className="text-zinc-700 font-medium">Amount</Label>
+            <Label htmlFor="income-amount" className="text-zinc-700 font-medium">
+              Amount <span className="text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
+            </Label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
               <Input
@@ -59,27 +55,22 @@ export function AddIncomeModal() {
           </div>
 
           <div className="grid gap-2">
-            <Label className="text-zinc-700 font-medium">Deposit To</Label>
-            <Select value={wallet} onValueChange={setWallet}>
-              <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
-                <SelectValue placeholder="Select a wallet" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                <SelectItem value="checking">Main Checking</SelectItem>
-                <SelectItem value="savings">Emergency Fund</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor="income-source" className="text-zinc-700 font-medium">Source</Label>
+            <Input 
+              id="income-source" 
+              type="text" 
+              placeholder="e.g., Salary, Freelance Client" 
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl" 
+            />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="income-desc" className="text-zinc-700 font-medium">Source (e.g., Salary, Freelance)</Label>
-            <Input id="income-desc" type="text" placeholder="e.g., Web Dev Client" className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl" />
-          </div>
         </div>
 
         <DialogFooter>
           <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-            Save Income
+            Add to Monthly Pool
           </Button>
         </DialogFooter>
       </DialogContent>

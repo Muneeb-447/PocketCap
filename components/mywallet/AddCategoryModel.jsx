@@ -1,0 +1,98 @@
+"use client";
+import React, { useState } from "react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Plus, LayoutGrid } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+
+// We now pass the budget numbers as props to this component!
+export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
+
+  const [categoryName, setCategoryName] = useState("");
+  const [allocation, setAllocation] = useState("");
+
+  const unallocated = totalIncome - totalAllocated;
+  const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
+
+  return (
+    <Dialog>
+      <DialogTrigger className="min-w-[320px] h-48 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+  <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
+    <Plus className="w-6 h-6" />
+  </div>
+  <span className="font-semibold">Create New Category</span>
+</DialogTrigger>
+
+      <DialogContent className="sm:max-w-[425px] rounded-2xl border-zinc-200 shadow-xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+            <LayoutGrid className="w-5 h-5 text-emerald-600" />
+            New Budget Category
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* --- THE NEW BUDGET CONTEXT DISPLAY --- */}
+        <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 my-2 space-y-3">
+          <div className="flex justify-between items-end">
+            <div>
+              <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
+              <h4 className="text-2xl font-bold text-zinc-900">${unallocated.toFixed(2)}</h4>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-zinc-500 font-medium">Total Income: ${totalIncome.toFixed(2)}</p>
+              <p className="text-xs text-zinc-500 font-medium">Allocated: ${totalAllocated.toFixed(2)}</p>
+            </div>
+          </div>
+          {/* Progress Bar showing how much of the pie is eaten up */}
+          <Progress 
+            value={percentageAllocated} 
+            className="h-1.5 bg-zinc-200 [&>div]:bg-emerald-500" 
+          />
+        </div>
+        {/* -------------------------------------- */}
+
+        <div className="grid gap-5 py-2">
+          <div className="grid gap-2">
+            <Label htmlFor="cat-name" className="text-zinc-700 font-medium">Category Name</Label>
+            <Input
+              id="cat-name"
+              placeholder="e.g., Groceries, Car Maintenance"
+              value={categoryName}
+              onChange={(e) => setCategoryName(e.target.value)}
+              className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+              <Input
+                type="number"
+                placeholder="0.00"
+                value={allocation}
+                onChange={(e) => setAllocation(e.target.value)}
+                className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
+              />
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            Create Category
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

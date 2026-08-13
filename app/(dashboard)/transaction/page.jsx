@@ -6,6 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ArrowUpRight, ShoppingBag, Utensils, MonitorPlay, CalendarClock, Music, Home, Wifi, Search } from "lucide-react";
+import { DashboardFilterBar } from '@/components/comp/Filter';
+import { TransactionFilterBar } from '@/components/transactions/TransactionFilter';
 
 // --- DUMMY DATA ---
 const recentTransactions = [
@@ -38,7 +40,7 @@ export default function TransactionsPage() {
         <div className="flex flex-col px-5 py-7 gap-8">
 
 
-
+<TransactionFilterBar/>
 
             <Tabs defaultValue="recent" className="w-full">
 
