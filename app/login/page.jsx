@@ -96,14 +96,18 @@ export default function LoginPage() {
                     {/* OAuth Providers */}
                     <div className="grid grid-cols-2 gap-4">
                         <Button
+                            onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
                             variant="outline"
+                            type='button'
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all cursor-pointer"
                         >
                             <FaGoogle className="w-4 h-4 mr-2 text-red-500" />
                             Google
                         </Button>
                         <Button
+                            onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
                             variant="outline"
+                            type='button'
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all cursor-pointer"
                         >
                             <FaGithub className="w-4 h-4 mr-2" />

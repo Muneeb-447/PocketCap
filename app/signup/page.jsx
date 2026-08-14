@@ -94,6 +94,7 @@ export default function SignUpPage() {
                     {/* OAuth Providers */}
                     <div className="grid grid-cols-2 gap-4">
                         <Button
+                            onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
                             variant="outline"
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all cursor-pointer"
                         >
@@ -101,6 +102,7 @@ export default function SignUpPage() {
                             Google
                         </Button>
                         <Button
+                            onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
                             variant="outline"
                             className="w-full h-11 rounded-xl border-zinc-300 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 hover:border-zinc-400 transition-all  cursor-pointer"
                         >
@@ -169,10 +171,10 @@ export default function SignUpPage() {
                                 </button>
                             </div>
                             <p className={`mt-2 text-sm font-medium transition-colors ${form.password.length === 0
-                                    ? "text-zinc-500"
-                                    : isPasswordValid
-                                        ? "text-emerald-600"
-                                        : "text-amber-500"
+                                ? "text-zinc-500"
+                                : isPasswordValid
+                                    ? "text-emerald-600"
+                                    : "text-amber-500"
                                 }`}>
                                 {form.password.length === 0 && "Must be at least 8 characters"}
 

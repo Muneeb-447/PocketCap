@@ -17,7 +17,6 @@ const userSchema = new Schema({
   // 1. ADDED: Required for your Auth.js Credentials login
   password: {
     type: String,
-    required: [true, 'Password is required'],
     minlength: [8, 'Password must be at least 8 characters long'],
     // --- ADD THIS MATCH RULE ---
     match: [
