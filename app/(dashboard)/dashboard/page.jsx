@@ -1,22 +1,33 @@
+
 import React from 'react';
 import { Wallet, TrendingUp, PiggyBank } from 'lucide-react';
 import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
 import RecentTransactions from '@/components/comp/RecentTransactions';
 import MyWallet from '@/components/comp/MyWallet';
-import UpcomingTransfers from '@/components/comp/UpcomingTransfers';
+import { redirect } from "next/navigation";
+import { Button } from '@/components/ui/button';
+import { auth } from "@/auth";
 import UpcomingBills from '@/components/comp/ScheduledPayments';
 import { DashboardFilterBar } from '@/components/comp/Filter';
+import Logout from '@/components/dashboard/Logout';
+export default async function DashboardPage() {
 
-export default function DashboardPage() {
+  const session = await auth();
+
+  // The Bouncer: If no session exists, kick them out to the login page
+  if (!session) {
+    redirect("/login");
+  }
   return (
     // The Master Canvas Wrapper
     <div className="flex flex-col gap-8 px-6 lg:px-8 py-6">
 
 <DashboardFilterBar />
+<Logout />
 
+  
       {/* ROW 1: The KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-6">
-
         {/* Card 1: Total Balance (Dark Theme) */}
         <div className="bg-zinc-800 text-white rounded-2xl p-6 shadow-sm border border-zinc-800">
 

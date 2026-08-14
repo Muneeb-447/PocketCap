@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"; // Added curly braces
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
+import nodemailer from "nodemailer"; // <-- Add this new import
 
 
 export async function POST(request) {
@@ -41,8 +42,34 @@ export async function POST(request) {
       verifyCode: verifyCode,
       verifyCodeExpiry: verifyCodeExpiry
     });
-    
-    return NextResponse.json( {message : 'User registered successfully. Please verify your email.' , User: {  email , id : newUser._id}} ,{status : 201} ,)
+
+    // Configure the Mailman (Nodemailer Transporter)
+    const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS
+        }
+    });
+// Draft the email
+const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: "FinTrack - Verify Your Email",
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px; text-align: center;">
+          <h2>Welcome to FinTrack!</h2>
+          <p>Please use the verification code below to activate your account.</p>
+          <h1 style="font-size: 40px; letter-spacing: 5px; color: #059669;">${verifyCode}</h1>
+          <p>This code will expire in 15 minutes.</p>
+        </div>
+      `,
+    };
+
+    // Send the email!
+    await transporter.sendMail(mailOptions)
+
+    return NextResponse.json( {message : 'Verification email sent successfully! Please verify your email.' , User: {  email , id : newUser._id}} ,{status : 201} ,)
 }
 catch (error) {
     console.error("Registration Error:", error);
