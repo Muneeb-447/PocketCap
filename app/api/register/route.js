@@ -6,42 +6,58 @@ import nodemailer from "nodemailer"; // <-- Add this new import
 
 
 export async function POST(request) {
-    try{
+  try {
 
-        const body = await request.json()
-        
-        const {email ,  password} = body
-        
-        if(!email || !password){
-            return NextResponse.json({message : "Email or Password is missing"} , {status : 400})
-        }
+    const body = await request.json()
+    const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d)/;
 
-        if (!email.toLowerCase().endsWith("@gmail.com")) {
+    const { email, password } = body
+
+    if (!email || !password) {
+      return NextResponse.json({ message: "Email or Password is missing" }, { status: 400 })
+    }
+
+    if (!email.toLowerCase().endsWith("@gmail.com")) {
       return NextResponse.json(
         { message: "Only @gmail.com addresses are allowed." },
         { status: 400 }
       );
     }
 
-        await dbConnect();
-        
-   const existinguser = await User.findOne({email: email})
-
-    if(existinguser){
-        return NextResponse.json({message : "A user with this email already exist"} , {status: 409})
+    if (password.length < 8) {
+      return NextResponse.json(
+        { message: "Password must be at least 8 characters long." },
+        { status: 400 }
+      );
     }
-    
+    if (!passwordRegex.test(password)) {
+      return NextResponse.json(
+        { message: "Password must contain at least one letter and one number." },
+        { status: 400 }
+      );
+    }
+
+
+
+    await dbConnect();
+
+    const existinguser = await User.findOne({ email: email })
+
+    if (existinguser) {
+      return NextResponse.json({ message: "A user with this email already exist" }, { status: 409 })
+    }
+
     // salt add a random number  to the password to enhance its strenght 
     const salt = await bcrypt.genSalt(10)
     // this takes the password and salt to combine them and make a hashedPassword
-    const hashedPassword = await bcrypt.hash(password , salt)
+    const hashedPassword = await bcrypt.hash(password, salt)
 
     // 1. Generate a random 6-digit code (e.g., "492015")
     const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
-    
+
     // 2. Set the expiration time to 15 minutes from right now
     const verifyCodeExpiry = new Date(Date.now() + 15 * 60 * 1000);
-    
+
     const newUser = await User.create({
       email: email,
       password: hashedPassword,
@@ -52,14 +68,14 @@ export async function POST(request) {
 
     // Configure the Mailman (Nodemailer Transporter)
     const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-        }
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      }
     });
-// Draft the email
-const mailOptions = {
+    // Draft the email
+    const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
       subject: "FinTrack - Verify Your Email",
@@ -74,16 +90,16 @@ const mailOptions = {
     };
 
     // Send the email!
-  const info = await transporter.sendMail(mailOptions)
-  console.log("Email sent successfully! Message ID:", info);
+    const info = await transporter.sendMail(mailOptions)
+    console.log("Email sent successfully! Message ID:", info);
 
-    return NextResponse.json( {message : 'Verification email sent successfully! Please verify your email.' , User: {  email , id : newUser._id}} ,{status : 201} ,)
-}
-catch (error) {
+    return NextResponse.json({ message: 'Verification email sent successfully! Please verify your email.', User: { email, id: newUser._id } }, { status: 201 },)
+  }
+  catch (error) {
     console.error("Registration Error:", error);
     return NextResponse.json(
-        { message: "An error occurred during registration. Please try again." },
-        { status: 500 }
+      { message: "An error occurred during registration. Please try again." },
+      { status: 500 }
     );
-}
+  }
 }

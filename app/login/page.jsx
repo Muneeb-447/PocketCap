@@ -10,9 +10,15 @@ import { signIn } from "next-auth/react"; // The NextAuth magic function
 import { useRouter } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { Lock, KeyRound, Eye, EyeOff } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const isJustVerified = (searchParams.get("verified") === "true");
+
+    // ... down in your JSX, right above the form:
+
 
     const [form, setForm] = useState({ email: "", password: "" })
 
@@ -36,11 +42,11 @@ export default function LoginPage() {
                 password: form.password,
                 redirect: false // Critical: keeps us on the page to show errors if they fail
             })
-          if (result?.error) {
-            // Note: In NextAuth v5, this will almost always be "CredentialsSignin" 
-            // for any failed login, so we use a generic catch-all message.
-            setError("Invalid email or password. Please try again.");
-        }
+            if (result?.error) {
+                // Note: In NextAuth v5, this will almost always be "CredentialsSignin" 
+                // for any failed login, so we use a generic catch-all message.
+                setError("Invalid email or password. Please try again.");
+            }
             else {
                 // Success! Send them into the app and refresh the layout
                 router.push("/dashboard");
@@ -75,11 +81,16 @@ export default function LoginPage() {
                 </div>
 
                 {/* Display errors cleanly at the top */}
-                {error && (
+                {error ? (
                     <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 border border-red-100 text-sm text-center">
                         {error}
                     </div>
-                )}
+                ) :
+                    isJustVerified && (
+                        <div className="bg-emerald-50 text-emerald-700 p-4 rounded-xl border border-emerald-200 mb-6 text-sm font-medium text-center">
+                            🎉 Email verified successfully! Please log in to access your dashboard.
+                        </div>
+                    )}
 
                 <div className="mt-8 space-y-6">
                     {/* OAuth Providers */}
@@ -136,9 +147,9 @@ export default function LoginPage() {
 
 
                             <div className="flex items-center justify-between mb-1.5">
-                              
-                                    <Label htmlFor="password" className="text-zinc-700 font-medium">Password</Label>
-                               
+
+                                <Label htmlFor="password" className="text-zinc-700 font-medium">Password</Label>
+
                                 <div className="text-sm">
                                     <Link href="/forgot-password" className="font-medium text-emerald-600 hover:text-emerald-500 transition-colors">
                                         Forgot password?
@@ -148,26 +159,26 @@ export default function LoginPage() {
 
                             <div className='relative'>
 
-                            <Input
-                                id="password"
-                                name="password"
-                                type={showpassword ? "text" : "password"}
-                                value={form.password}
-                                onChange={handleChange}
-                                autoComplete="current-password"
-                                required
-                                placeholder="••••••••"
-                                className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
+                                <Input
+                                    id="password"
+                                    name="password"
+                                    type={showpassword ? "text" : "password"}
+                                    value={form.password}
+                                    onChange={handleChange}
+                                    autoComplete="current-password"
+                                    required
+                                    placeholder="••••••••"
+                                    className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
                                 />
 
                                 <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
-                                        onClick={() => setShowpassword(prev => !prev)}>
-                                        {showpassword ?
-                                            <Eye className=' h-4.5 w-4.5 ' /> :
-                                            <EyeOff className=' h-4.5 w-4.5 ' />
-                                        }
-                                    </button>
-                                </div>
+                                    onClick={() => setShowpassword(prev => !prev)}>
+                                    {showpassword ?
+                                        <Eye className=' h-4.5 w-4.5 ' /> :
+                                        <EyeOff className=' h-4.5 w-4.5 ' />
+                                    }
+                                </button>
+                            </div>
                         </div>
 
                         <Button

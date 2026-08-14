@@ -25,7 +25,10 @@ export default function SignUpPage() {
         setForm({ ...form, [e.target.name]: e.target.value })
     }
 
-
+    // Put this right before your return statement
+    const isLongEnough = (form.password.length >= 8);
+    const hasLetterAndNumber = /^(?=.*[a-zA-Z])(?=.*\d)/.test(form.password);
+    const isPasswordValid = isLongEnough && hasLetterAndNumber;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -33,7 +36,7 @@ export default function SignUpPage() {
         setError("");
 
         try {
-           
+
             const res = await fetch("/api/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -44,12 +47,12 @@ export default function SignUpPage() {
             });
 
             const data = await res.json();
-            
+
             if (!res.ok) {
-            setError(data.message || "Failed to register. Please try again.");
-            setIsLoading(false);
-            return; // <-- This return stops the redirect
-        }
+                setError(data.message || "Failed to register. Please try again.");
+                setIsLoading(false);
+                return; // <-- This return stops the redirect
+            }
 
 
             // Redirect them to the verification screen, passing the email in the URL
@@ -138,10 +141,11 @@ export default function SignUpPage() {
                                 placeholder="john@example.com"
                                 className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
                             />
+
                         </div>
 
                         <div>
-                            <Label htmlFor="password" className="text-zinc-700 font-medium">Password</Label>
+                            <Label htmlFor="password" className="text-zinc-700 font-medium mb-1.5">Password</Label>
 
                             <div className="relative">
 
@@ -164,11 +168,29 @@ export default function SignUpPage() {
                                     }
                                 </button>
                             </div>
+                            <p className={`mt-2 text-sm font-medium transition-colors ${form.password.length === 0
+                                    ? "text-zinc-500"
+                                    : isPasswordValid
+                                        ? "text-emerald-600"
+                                        : "text-amber-500"
+                                }`}>
+                                {form.password.length === 0 && "Must be at least 8 characters"}
+
+                                {form.password.length > 0 && !isLongEnough && (
+                                    `Too short! Add ${8 - form.password.length} more characters.`
+                                )}
+
+                                {form.password.length > 0 && isLongEnough && !hasLetterAndNumber && (
+                                    "Must contain one letter or one number."
+                                )}
+
+                                {isPasswordValid && "✓ Password looks good!"}
+                            </p>
                         </div>
 
                         <Button
                             type="submit"
-                            className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors shadow-sm shadow-emerald-900/10 mt-6"
+                            className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors shadow-sm shadow-emerald-900/10 mt-4"
                         >
                             {isLoading ? (
                                 <span className="flex items-center gap-2">

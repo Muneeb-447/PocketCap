@@ -18,7 +18,13 @@ const userSchema = new Schema({
   password: {
     type: String,
     required: [true, 'Password is required'],
-    select: false // Security: Prevents the password hash from being sent to the frontend accidentally
+    minlength: [8, 'Password must be at least 8 characters long'],
+    // --- ADD THIS MATCH RULE ---
+    match: [
+      /^(?=.*[a-zA-Z])(?=.*\d)/, 
+      'Password must contain at least one letter and one number'
+    ],
+    select: false 
   },
   dateOfBirth: {
     type: Date, // 2. FIXED: Removed the (
