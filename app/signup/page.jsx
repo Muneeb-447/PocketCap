@@ -33,7 +33,7 @@ export default function SignUpPage() {
         setError("");
 
         try {
-            // Step 1: Hit your backend to create the user in MongoDB
+           
             const res = await fetch("/api/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -44,18 +44,20 @@ export default function SignUpPage() {
             });
 
             const data = await res.json();
-
-            // If the backend says "Email already exists" or throws a 400 error, catch it here
+            
             if (!res.ok) {
-                throw new Error(data.message || "Registration failed");
-            }
+            setError(data.message || "Failed to register. Please try again.");
+            setIsLoading(false);
+            return; // <-- This return stops the redirect
+        }
+
 
             // Redirect them to the verification screen, passing the email in the URL
             router.push(`/verify?email=${encodeURIComponent(form.email)}`);
 
 
         } catch (err) {
-            setError(err.message); // This will display "An account with this email already exists."
+            setError(err.message || "hello"); // This will display "An account with this email already exists."
         } finally {
             setIsLoading(false);
         }

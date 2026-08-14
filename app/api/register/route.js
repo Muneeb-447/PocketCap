@@ -16,6 +16,13 @@ export async function POST(request) {
             return NextResponse.json({message : "Email or Password is missing"} , {status : 400})
         }
 
+        if (!email.toLowerCase().endsWith("@gmail.com")) {
+      return NextResponse.json(
+        { message: "Only @gmail.com addresses are allowed." },
+        { status: 400 }
+      );
+    }
+
         await dbConnect();
         
    const existinguser = await User.findOne({email: email})
@@ -67,7 +74,8 @@ const mailOptions = {
     };
 
     // Send the email!
-    await transporter.sendMail(mailOptions)
+  const info = await transporter.sendMail(mailOptions)
+  console.log("Email sent successfully! Message ID:", info);
 
     return NextResponse.json( {message : 'Verification email sent successfully! Please verify your email.' , User: {  email , id : newUser._id}} ,{status : 201} ,)
 }
