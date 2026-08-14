@@ -11,7 +11,7 @@ export async function POST(request) {
             return NextResponse.json({ message: "Email and verification code are required." }, { status: 400 });
         }
         await dbConnect()
-        const user = User.findOne({ email })
+        const user = await User.findOne({ email })
         if (!user) {
             return NextResponse.json(
                 { message: "User not found." },
@@ -27,6 +27,8 @@ export async function POST(request) {
         }
 
         // Check if code matches
+        console.log("Received verification request:", { email, code, user: user.verifyCode });
+
         if (user.verifyCode !== code) {
             return NextResponse.json(
                 { message: "Invalid verification code." },
@@ -43,7 +45,7 @@ export async function POST(request) {
             );
         }
 
-        user.verified = true;
+        user.isVerified = true;
         user.verifyCode = undefined;
         user.verifyCodeExpiry = undefined;
 

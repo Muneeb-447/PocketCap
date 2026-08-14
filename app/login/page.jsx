@@ -27,7 +27,7 @@ export default function LoginPage() {
         setError("")
         try {
 
-            const result = await signIn(" credentials", {
+            const result = await signIn("credentials", {
                 email: form.email,
                 password: form.password,
                 redirect: false // Critical: keeps us on the page to show errors if they fail
@@ -43,7 +43,7 @@ export default function LoginPage() {
             }
 
         } catch (error) {
-            setError("An unexpected Error occuredAn unexpected error occurred. Please try again.")
+            setError("An unexpected error occurred. Please try again.")
         } finally {
             setIsLoading(false)
         }

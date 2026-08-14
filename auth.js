@@ -16,10 +16,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         await dbConnect();
         
         const user = await User.findOne({ email: credentials.email }).select('+password');
-        if (!user) throw new Error("No user found.");
+        if (!user) {
+  throw new Error("Invalid email or password");
+}
 
         const isPasswordValid = bcrypt.compare(credentials.password, user.password);
         if (!isPasswordValid) throw new Error("Invalid password.");
+
+        if (!user.isVerified) {
+  // If they aren't verified, we kick them out with a specific error message
+  throw new Error("unverified"); 
+}
 
         return { id: user._id.toString(), email: user.email, name: user.name };
       }
