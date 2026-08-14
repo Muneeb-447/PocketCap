@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input"; // Importing your library compone
 import { FaGoogle, FaGithub } from "react-icons/fa";
 import { Loader2 } from "lucide-react";
 import { signIn } from "next-auth/react"; // The NextAuth magic function
+import { Label } from "@/components/ui/label";
+import { Lock, KeyRound, Eye, EyeOff } from "lucide-react";
 
 
 export default function SignUpPage() {
@@ -16,6 +18,8 @@ export default function SignUpPage() {
 
     const [error, setError] = useState("")
     const [isLoading, setIsLoading] = useState(false)
+
+    const [showpassword, setShowpassword] = useState(false)
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value })
@@ -49,22 +53,6 @@ export default function SignUpPage() {
             // Redirect them to the verification screen, passing the email in the URL
             router.push(`/verify?email=${encodeURIComponent(form.email)}`);
 
-            // Step 2: Auto-Login! 
-            // Since the account was just created successfully, we log them in instantly.
-            // const loginResult = await signIn("credentials", {
-            //     email: form.email,
-            //     password: form.password,
-            //     redirect: false, // Keep them on the page to catch any weird errors
-            // });
-
-            // if (loginResult?.error) {
-            //     // Just in case the auto-login fails, redirect them to the manual login page
-            //     router.push("/login");
-            // } else {
-            //     // Complete Success! Send them to the dashboard as a fully authenticated user
-            //     router.push("/dashboard");
-            //     router.refresh();
-            // }
 
         } catch (err) {
             setError(err.message); // This will display "An account with this email already exists."
@@ -151,20 +139,29 @@ export default function SignUpPage() {
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 mb-1.5">
-                                Password
-                            </label>
-                            <Input
-                                id="password"
-                                name="password"
-                                type="password"
-                                value={form.password}
-                                onChange={handleChange}
-                                autoComplete="new-password"
-                                required
-                                placeholder="••••••••"
-                                className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
-                            />
+                            <Label htmlFor="password" className="text-zinc-700 font-medium">Password</Label>
+
+                            <div className="relative">
+
+                                <Input
+                                    id="password"
+                                    name="password"
+                                    type={showpassword ? "text" : "password"}
+                                    value={form.password}
+                                    onChange={handleChange}
+                                    autoComplete="new-password"
+                                    required
+                                    placeholder="••••••••"
+                                    className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
+                                />
+                                <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
+                                    onClick={() => setShowpassword(prev => !prev)}>
+                                    {showpassword ?
+                                        <Eye className=' h-4.5 w-4.5 ' /> :
+                                        <EyeOff className=' h-4.5 w-4.5 ' />
+                                    }
+                                </button>
+                            </div>
                         </div>
 
                         <Button

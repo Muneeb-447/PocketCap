@@ -1,6 +1,6 @@
 "use client"
 
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,8 @@ import { FaGoogle, FaGithub } from "react-icons/fa";
 import { Loader2 } from "lucide-react";
 import { signIn } from "next-auth/react"; // The NextAuth magic function
 import { useRouter } from "next/navigation";
+import { Label } from "@/components/ui/label";
+import { Lock, KeyRound, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -16,6 +18,8 @@ export default function LoginPage() {
 
     const [error, setError] = useState("")
     const [isLoading, setIsLoading] = useState(false)
+
+    const [showpassword, setShowpassword] = useState(false)
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value })
@@ -69,12 +73,12 @@ export default function LoginPage() {
                     </p>
                 </div>
 
-{/* Display errors cleanly at the top */}
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 border border-red-100 text-sm text-center">
-            {error}
-          </div>
-        )}
+                {/* Display errors cleanly at the top */}
+                {error && (
+                    <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 border border-red-100 text-sm text-center">
+                        {error}
+                    </div>
+                )}
 
                 <div className="mt-8 space-y-6">
                     {/* OAuth Providers */}
@@ -128,40 +132,54 @@ export default function LoginPage() {
 
                         <div>
                             {/* Flex container to place the label and the Forgot Password link on the same line */}
+
+
                             <div className="flex items-center justify-between mb-1.5">
-                                <label htmlFor="password" className="block text-sm font-medium text-zinc-700">
-                                    Password
-                                </label>
+                              
+                                    <Label htmlFor="password" className="text-zinc-700 font-medium">Password</Label>
+                               
                                 <div className="text-sm">
                                     <Link href="/forgot-password" className="font-medium text-emerald-600 hover:text-emerald-500 transition-colors">
                                         Forgot password?
                                     </Link>
                                 </div>
                             </div>
+
+                            <div className='relative'>
+
                             <Input
                                 id="password"
                                 name="password"
-                                type="password"
+                                type={showpassword ? "text" : "password"}
                                 value={form.password}
                                 onChange={handleChange}
                                 autoComplete="current-password"
                                 required
                                 placeholder="••••••••"
                                 className="h-11 px-4 border-zinc-300 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-0 bg-white text-zinc-900"
-                            />
+                                />
+
+                                <button type='button' className={"absolute right-4.5 top-1/2 -translate-y-1/2 hover:text-zinc-700 cursor-pointer text-zinc-500"}
+                                        onClick={() => setShowpassword(prev => !prev)}>
+                                        {showpassword ?
+                                            <Eye className=' h-4.5 w-4.5 ' /> :
+                                            <EyeOff className=' h-4.5 w-4.5 ' />
+                                        }
+                                    </button>
+                                </div>
                         </div>
 
                         <Button
                             type="submit"
                             className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors shadow-sm shadow-emerald-900/10 mt-6"
                         >
-                                {isLoading ? (
-                                         <span className="flex items-center gap-2">
-                                           <Loader2 className="w-4 h-4 animate-spin" /> Verifying...
-                                         </span>
-                                       ) : (
-                                         "Log In"
-                                       )}
+                            {isLoading ? (
+                                <span className="flex items-center gap-2">
+                                    <Loader2 className="w-4 h-4 animate-spin" /> Verifying...
+                                </span>
+                            ) : (
+                                "Log In"
+                            )}
                         </Button>
                     </form>
                 </div>
