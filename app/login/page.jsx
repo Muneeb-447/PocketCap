@@ -36,10 +36,11 @@ export default function LoginPage() {
                 password: form.password,
                 redirect: false // Critical: keeps us on the page to show errors if they fail
             })
-            if (result?.error) {
-                // NextAuth sends back the exact error message from your backend
-                setError(result.error)
-            }
+          if (result?.error) {
+            // Note: In NextAuth v5, this will almost always be "CredentialsSignin" 
+            // for any failed login, so we use a generic catch-all message.
+            setError("Invalid email or password. Please try again.");
+        }
             else {
                 // Success! Send them into the app and refresh the layout
                 router.push("/dashboard");
