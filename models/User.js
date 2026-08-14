@@ -25,9 +25,19 @@ const userSchema = new Schema({
   },
   // 3. UPDATED: Changed to String and renamed for accuracy
   mobileNumber: {
-    type: String, 
+    type: String,
     trim: true
-  }
+  },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  verifyCode: {
+    type: String,
+  },
+  verifyCodeExpiry: {
+    type: Date,
+  },
 }, {
   timestamps: true,
   // 4. ADDED: Tells Mongoose to include virtual fields when converting to JSON
@@ -38,18 +48,18 @@ const userSchema = new Schema({
 // 5. THE VIRTUAL: Dynamically calculate age from dateOfBirth
 userSchema.virtual('age').get(function () {
   if (!this.dateOfBirth) return null;
-  
+
   const today = new Date();
   const birthDate = new Date(this.dateOfBirth);
-  
+
   let calculatedAge = today.getFullYear() - birthDate.getFullYear();
   const monthDifference = today.getMonth() - birthDate.getMonth();
-  
+
   // If the birthday hasn't happened yet this year, subtract 1
   if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
     calculatedAge--;
   }
-  
+
   return calculatedAge;
 });
 

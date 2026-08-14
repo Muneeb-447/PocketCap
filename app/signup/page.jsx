@@ -46,22 +46,25 @@ export default function SignUpPage() {
                 throw new Error(data.message || "Registration failed");
             }
 
+            // Redirect them to the verification screen, passing the email in the URL
+            router.push(`/verify?email=${encodeURIComponent(form.email)}`);
+
             // Step 2: Auto-Login! 
             // Since the account was just created successfully, we log them in instantly.
-            const loginResult = await signIn("credentials", {
-                email: form.email,
-                password: form.password,
-                redirect: false, // Keep them on the page to catch any weird errors
-            });
+            // const loginResult = await signIn("credentials", {
+            //     email: form.email,
+            //     password: form.password,
+            //     redirect: false, // Keep them on the page to catch any weird errors
+            // });
 
-            if (loginResult?.error) {
-                // Just in case the auto-login fails, redirect them to the manual login page
-                router.push("/login");
-            } else {
-                // Complete Success! Send them to the dashboard as a fully authenticated user
-                router.push("/dashboard");
-                router.refresh();
-            }
+            // if (loginResult?.error) {
+            //     // Just in case the auto-login fails, redirect them to the manual login page
+            //     router.push("/login");
+            // } else {
+            //     // Complete Success! Send them to the dashboard as a fully authenticated user
+            //     router.push("/dashboard");
+            //     router.refresh();
+            // }
 
         } catch (err) {
             setError(err.message); // This will display "An account with this email already exists."
