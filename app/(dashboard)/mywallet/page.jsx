@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
 import { Banknote, Coins, CircleDollarSign, HandCoins } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
 
 
 // 1. New Mock Data: Budget Categories instead of Bank Accounts
@@ -19,6 +20,7 @@ const [budgetCards, setBudgetCards] = useState([])
 export default function WalletDashboard() {
   // 2. State for the Monthly Income Pool
   const [totalIncome, setTotalIncome] = useState(800.00);
+  
   const totalAllocated = budgetCategories.reduce((sum, cat) => sum + cat.allocated, 0);
   const unallocatedFunds = totalIncome - totalAllocated;
 

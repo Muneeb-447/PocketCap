@@ -14,14 +14,25 @@ import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
+
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
 
   const [categoryName, setCategoryName] = useState("");
   const [allocation, setAllocation] = useState("");
+  const [form, setForm] = useState({ name: "", balance: "" });
 
   const unallocated = totalIncome - totalAllocated;
   const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+ 
+
+  const handleChange = ()=>{
+    setForm({...form , [e.target.name] : e.target.value})
+  }
 
   return (
     <Dialog>
@@ -32,7 +43,7 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
   <span className="font-semibold">Create New Category</span>
 </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[425px] rounded-2xl border-zinc-200 shadow-xl">
+      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <LayoutGrid className="w-5 h-5 text-emerald-600" />
