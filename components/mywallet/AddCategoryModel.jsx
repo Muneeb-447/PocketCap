@@ -1,10 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
@@ -13,13 +13,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import useFinanceStore from "@/store/useFinanceStore";
 
 
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
 
-  const [categoryName, setCategoryName] = useState("");
-  const [allocation, setAllocation] = useState("");
   const [form, setForm] = useState({ name: "", balance: "" });
 
   const unallocated = totalIncome - totalAllocated;
@@ -28,22 +27,53 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
- 
+  const addWallet = useFinanceStore((state) => state.addWallet);
 
-  const handleChange = ()=>{
-    setForm({...form , [e.target.name] : e.target.value})
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setError("")
+
+    try {
+      const res = await fetch("/api/wallet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) {
+        setError(data.message || "Failed to create category")
+        return
+      }
+      
+      console.log(data.wallet)
+      addWallet(data.wallet);
+      setForm({ name: "", balance: "" })
+     
+    } catch (err) {
+      setError(err.message || "An error occurred")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <Dialog>
       <DialogTrigger className="min-w-[320px] h-48 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
-  <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
-    <Plus className="w-6 h-6" />
-  </div>
-  <span className="font-semibold">Create New Category</span>
-</DialogTrigger>
+        <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
+          <Plus className="w-6 h-6" />
+        </div>
+        <span className="font-semibold">Create New Category</span>
+      </DialogTrigger>
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+        <form onSubmit={handleSubmit}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <LayoutGrid className="w-5 h-5 text-emerald-600" />
@@ -64,9 +94,9 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
             </div>
           </div>
           {/* Progress Bar showing how much of the pie is eaten up */}
-          <Progress 
-            value={percentageAllocated} 
-            className="h-1.5 bg-zinc-200 [&>div]:bg-emerald-500" 
+          <Progress
+            value={percentageAllocated}
+            className="h-1.5 bg-zinc-200 [&>div]:bg-emerald-500"
           />
         </div>
         {/* -------------------------------------- */}
@@ -76,9 +106,10 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
             <Label htmlFor="cat-name" className="text-zinc-700 font-medium">Category Name</Label>
             <Input
               id="cat-name"
+              name="name"
               placeholder="e.g., Groceries, Car Maintenance"
-              value={categoryName}
-              onChange={(e) => setCategoryName(e.target.value)}
+              value={form.name}
+              onChange={handleChange}
               className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
             />
           </div>
@@ -90,8 +121,9 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
               <Input
                 type="number"
                 placeholder="0.00"
-                value={allocation}
-                onChange={(e) => setAllocation(e.target.value)}
+                name="balance"
+                value={form.balance}
+                onChange={handleChange}
                 className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
               />
             </div>
@@ -99,10 +131,11 @@ export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
         </div>
 
         <DialogFooter>
-          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+          <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
             Create Category
           </Button>
         </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

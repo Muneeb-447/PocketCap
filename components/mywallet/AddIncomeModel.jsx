@@ -1,17 +1,46 @@
 "use client"
 import { ArrowUpCircle, WalletCards } from "lucide-react";
 import { useState } from "react";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+ const handleSubmit = async (e) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setError("")
+
+    try {
+      const res = await fetch("/api/wallet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) {
+        setError(data.message || "Failed to create category")
+        return
+      }
+      
+      console.log(data.wallet)
+      addWallet(data.wallet);
+      setForm({ name: "", balance: "" })
+     
+    } catch (err) {
+      setError(err.message || "An error occurred")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
 export function AddIncomeModal() {
   const [amount, setAmount] = useState("");
@@ -27,52 +56,55 @@ export function AddIncomeModal() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[425px] rounded-2xl border-zinc-200 shadow-xl">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <WalletCards className="w-5 h-5 text-emerald-500" />
-            Log Monthly Income
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+        <form onSubmit={handleSubmit}>
 
-        <div className="grid gap-5 py-4">
-          
-          <div className="grid gap-2">
-            <Label htmlFor="income-amount" className="text-zinc-700 font-medium">
-              Amount <span className="text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
-            </Label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <WalletCards className="w-5 h-5 text-emerald-500" />
+              Log Monthly Income
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="grid gap-5 py-4">
+
+            <div className="grid gap-2">
+              <Label htmlFor="income-amount" className="text-zinc-700 font-medium">
+                Amount <span className="text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
+              </Label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <Input
+                  id="income-amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="income-source" className="text-zinc-700 font-medium">Source</Label>
               <Input
-                id="income-amount"
-                type="number"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                id="income-source"
+                type="text"
+                placeholder="e.g., Salary, Freelance Client"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
+
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="income-source" className="text-zinc-700 font-medium">Source</Label>
-            <Input 
-              id="income-source" 
-              type="text" 
-              placeholder="e.g., Salary, Freelance Client" 
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-              className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl" 
-            />
-          </div>
-
-        </div>
-
-        <DialogFooter>
-          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-            Add to Monthly Pool
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              Add to Monthly Pool
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

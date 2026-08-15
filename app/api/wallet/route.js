@@ -15,25 +15,29 @@ export async function POST(request) {
 
         const body = await request.json()
 
-        const { cardName, balance } = body
+        const { name, balance } = body
 
-        if (!cardName) {
-            return NextResponse.json({ message: "Card name is required." }, { status: 400 });
+        if (!name) {
+            return NextResponse.json({ message: "Wallet name is required." }, { status: 400 });
         }
 
         await dbConnect()
 
-        const dbUser = User.findOne({ email: session.user.email })
+        const dbUser = await User.findOne({ email: session.user.email })
 
         if (!dbUser) {
             return NextResponse.json({ message: "User not found in database." }, { status: 404 });
         }
 
+        console.log("SESSION EMAIL:", session?.user?.email);
+    console.log("DATABASE USER ID:", dbUser?.id);
+    
         const newWallet = await Wallet.create({
             user: dbUser._id,
-            cardName: cardName,
+            cardName: name,
             balance: Number(balance) || 0
         })
+
 
         return NextResponse.json(
             { message: "Card created successfully!", wallet: newWallet },

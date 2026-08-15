@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { Wallet, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
+import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/comp/AddExpense";
 import { AddIncomeModal } from "@/components/mywallet/AddIncomeModel";
@@ -15,14 +15,17 @@ import useFinanceStore from "@/store/useFinanceStore";
 
 
 // 1. New Mock Data: Budget Categories instead of Bank Accounts
-const [budgetCards, setBudgetCards] = useState([])
+
 
 export default function WalletDashboard() {
   // 2. State for the Monthly Income Pool
   const [totalIncome, setTotalIncome] = useState(800.00);
-  
-  const totalAllocated = budgetCategories.reduce((sum, cat) => sum + cat.allocated, 0);
+
+  const totalAllocated = 1000;
   const unallocatedFunds = totalIncome - totalAllocated;
+  const wallets = useFinanceStore((state) => state.wallets);
+  const incomeSources = useFinanceStore((state) => state.incomeSources);
+  console.log(wallets)
 
   return (
     <div className="w-full max-w-5xl mx-auto p-8">
@@ -84,49 +87,76 @@ export default function WalletDashboard() {
       {/* 4. The Budget Category Cards (Horizontal Scroll) */}
       <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
 
-        {budgetCards.map((card) => {
-          const Icon = card.icon;
-          const remaining = card.allocated - card.spent;
-
-          return (
-            <Card
-              key={card.id}
-              className={cn(
-                "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1",
-                card.color
-              )}
-            >
-              {/* Top Row: Icon and Name */}
-              <div className="flex justify-between items-start">
-                <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
-                  <Icon className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-sm font-medium tracking-wider opacity-80 uppercase">
-                  {card.name}
-                </span>
+        {wallets.map((wallet) => (
+          <Card
+            key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
+            style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
+            className={cn(
+              "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1"
+              // Removed wallet.color from here, because Tailwind can't dynamically compile raw hex codes in className
+            )}
+          >
+            <div className="flex justify-between items-start">
+              <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
+                {/* 3. CHANGED: Using a static icon for now until we add an icon selector to the database */}
+                <WalletIcon className="w-5 h-5 text-white" />
               </div>
+              <span className="text-sm font-medium text-white tracking-wider opacity-80 uppercase">
+                {wallet.cardName}
+              </span>
+            </div>
 
-              {/* Bottom Row: Balance Logic */}
-              <div>
-                <div className="flex justify-between items-end mb-1">
-                  <p className="text-sm opacity-80">Remaining</p>
-                  <p className="text-xs opacity-60">of ${card.allocated.toFixed(2)}</p>
-                </div>
-                <h3 className="text-3xl font-bold tracking-tight">${remaining.toFixed(2)}</h3>
+            <div>
+              <div className="flex justify-between items-end mb-1">
+                <p className="text-sm opacity-80">Current Balance</p>
               </div>
-            </Card>
-          );
-        })}
-
+              {/* 4. CHANGED: Using the direct balance from your database */}
+              <h3 className="text-3xl font-bold tracking-tight">
+                ${(wallet.balance || 0).toFixed(2)}
+              </h3>
+            </div>
+          </Card>
+        ))}
         {/* 5. The "Add New Category" Button Card */}
         <AddCategoryModal />
 
       </div>
 
+      <div >
+        {incomeSources.map((sources) => {
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Source Name</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {incomeSources.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={2} className="text-center text-zinc-500">
+                    No income sources added yet.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                incomeSources.map((source) => (
+                  <TableRow key={source._id}>
+                    <TableCell className="font-medium">{source.category}</TableCell>
+                    <TableCell className="text-right text-emerald-600 font-semibold">
+                      +${source.amount.toFixed(2)}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        })}
+        <AddIncomeModal />
+      </div>
+
       {/* Quick Actions Row */}
       <div className="flex flex-wrap gap-4 mt-8 mb-12">
         <AddExpenseModal />
-        <AddIncomeModal />
         <TransferModal />
       </div>
 
