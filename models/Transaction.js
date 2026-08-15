@@ -9,6 +9,11 @@ const transactionSchema = new Schema({
     ref: 'User',
     required: true,
   },
+  wallet: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Wallet',
+    required: [true, 'Every transaction must be linked to a wallet/card'],
+  },
   // 2. The Core Data
   type: {
     type: String,
