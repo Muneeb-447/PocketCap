@@ -16,7 +16,7 @@ export function EditIncomeModal({ source, onClose }) {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = async (e) => {
+  const handleEdit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError("");
@@ -44,7 +44,7 @@ export function EditIncomeModal({ source, onClose }) {
     <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
          {/* ... Your form content remains exactly the same ... */}
-         <form onSubmit={handleSubmit}>
+         <form onSubmit={handleEdit}>
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               <WalletCards className="w-5 h-5 text-emerald-500" />

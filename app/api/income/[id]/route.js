@@ -51,8 +51,10 @@ export async function PUT(request, { params }) {
         await dbConnect();
 
         const body = await request.json()
-        const { id } = params
+        const { id } = await params
         const { name, amount } = body
+
+        console.log(id)
 
         const dbUser = await User.findOne({ email: session.user.email });
         if (!dbUser) {
