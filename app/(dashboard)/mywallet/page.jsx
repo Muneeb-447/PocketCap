@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState , useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,14 @@ import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
 import { Banknote, Coins, CircleDollarSign, HandCoins } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
-
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
 
 // 1. New Mock Data: Budget Categories instead of Bank Accounts
 
@@ -25,7 +32,39 @@ export default function WalletDashboard() {
   const unallocatedFunds = totalIncome - totalAllocated;
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
-  console.log(wallets)
+  console.log( "income" ,incomeSources)
+
+  const setWallets = useFinanceStore((state) => state.setWallets);
+  const setIncomeSources = useFinanceStore((state) => state.setIncomeSources);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        // 1. Fetch both endpoints at the exact same time for maximum speed
+        const [walletsRes, incomeRes] = await Promise.all([
+          fetch("/api/wallet")
+        ]);
+
+        if (walletsRes.ok) {
+          const wData = await walletsRes.json();
+          setWallets(wData.wallets);
+        }
+
+        if (incomeRes.ok) {
+          const iData = await incomeRes.json();
+          setIncomeSources(iData.incomeSources);
+        }
+      } catch (error) {
+        console.error("Failed to load dashboard data:", error);
+      }
+    };
+
+    fetchDashboardData();
+  }, [setWallets, setIncomeSources]);
+
+  
+
+
 
   return (
     <div className="w-full max-w-5xl mx-auto p-8">
@@ -124,7 +163,7 @@ export default function WalletDashboard() {
 
       <div >
         {incomeSources.map((sources) => {
-          <Table>
+          return <Table key={sources._id} className={"border-4 border-red-400"}>
             <TableHeader>
               <TableRow>
                 <TableHead>Source Name</TableHead>
@@ -143,7 +182,7 @@ export default function WalletDashboard() {
                   <TableRow key={source._id}>
                     <TableCell className="font-medium">{source.category}</TableCell>
                     <TableCell className="text-right text-emerald-600 font-semibold">
-                      +${source.amount.toFixed(2)}
+                      +${(source.amount || 0).toFixed(2)}
                     </TableCell>
                   </TableRow>
                 ))

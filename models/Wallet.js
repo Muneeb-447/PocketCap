@@ -15,12 +15,7 @@ const walletSchema = new Schema({
     required: [true, 'Wallet name is required'],
     trim: true,
     maxlength: [30, 'Name cannot exceed 30 characters'],
-  },
-  purpose: {
-    type: String,
-    enum: ['savings', 'debt', 'daily-spending', 'goal'],
-    default: 'daily-spending'
-  },
+  }
   // 3. UI Customization (For your frontend cards!)
   color: {
     type: String,

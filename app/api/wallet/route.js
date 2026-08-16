@@ -51,3 +51,31 @@ export async function POST(request) {
         );
     }
 }
+
+// Add this below your existing export async function POST...
+
+export async function GET(request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    await dbConnect();
+
+    const dbUser = await User.findOne({ email: session.user.email });
+    if (!dbUser) {
+      return NextResponse.json({ message: "User not found" }, { status: 404 });
+    }
+
+    // Find all wallets belonging to this user, sorted by newest first
+    const wallets = await Wallet.find({ user: dbUser._id }).sort({ createdAt: -1 });
+    const incomeSources = await Wallet.find({ user: dbUser._id }).sort({ createdAt: -1 });
+
+    return NextResponse.json({ wallets, incomeSources }, { status: 200 });
+  } catch (error) {
+    console.error("Fetch Wallets Error:", error);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
+  }
+}
+

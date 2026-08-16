@@ -12,8 +12,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import useFinanceStore from "@/store/useFinanceStore";
 
- const handleSubmit = async (e) => {
+
+
+export function AddIncomeModal() {
+
+  const [form, setForm] = useState({ name: "", balance: "" });
+  const addIncomeSource = useFinanceStore((state) => state.addIncomeSource);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setIsSubmitting(true)
     setError("")
@@ -25,16 +40,16 @@ import { Label } from "@/components/ui/label";
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      
+
       if (!res.ok) {
         setError(data.message || "Failed to create category")
         return
       }
-      
       console.log(data.wallet)
-      addWallet(data.wallet);
+
+      addIncomeSource(data.wallet);
       setForm({ name: "", balance: "" })
-     
+
     } catch (err) {
       setError(err.message || "An error occurred")
     } finally {
@@ -42,14 +57,10 @@ import { Label } from "@/components/ui/label";
     }
   }
 
-export function AddIncomeModal() {
-  const [amount, setAmount] = useState("");
-  const [source, setSource] = useState("");
-
   return (
     <Dialog>
       {/* Added asChild to prevent HTML button-in-button errors */}
-      <DialogTrigger asChild>
+      <DialogTrigger >
         <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
           <ArrowUpCircle className="w-5 h-5" />
           <span className="font-medium text-base">Add Income</span>
@@ -77,9 +88,10 @@ export function AddIncomeModal() {
                 <Input
                   id="income-amount"
                   type="number"
+                  name="balance"
                   placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  value={form.balance}
+                  onChange={handleChange}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
                 />
               </div>
@@ -90,9 +102,10 @@ export function AddIncomeModal() {
               <Input
                 id="income-source"
                 type="text"
+                name="name"
                 placeholder="e.g., Salary, Freelance Client"
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
+                value={form.name}
+                onChange={handleChange}
                 className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
@@ -100,7 +113,7 @@ export function AddIncomeModal() {
           </div>
 
           <DialogFooter>
-            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            <Button type='Submit' className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
               Add to Monthly Pool
             </Button>
           </DialogFooter>
