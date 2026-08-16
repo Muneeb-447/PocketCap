@@ -8,25 +8,33 @@ import { TransferModal } from "@/components/comp/TransferModel";
 import { RecentLogs } from "@/components/comp/RecentLogs";
 import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
-import { Banknote} from "lucide-react";
+import { Banknote } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import IncomeManager from "@/components/mywallet/IncomeManager";
 
 
 export default function WalletDashboard() {
- 
-  const [totalIncome, setTotalIncome] = useState(800.00);
 
-  const totalAllocated = 1000;
-  const unallocatedFunds = totalIncome - totalAllocated;
+
+  // 1. Grab the raw data arrays from Zustand
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
-  console.log("income", incomeSources)
 
+  // 2. Calculate Total Income (Safely converting to Number)
+  const currentTotal = (incomeSources || []).reduce(
+    (acc, source) => acc + (Number(source.amount) || 0), 
+    0
+  );
 
+  // 3. Calculate Total Allocated (Using wallet.balance to match your database!)
+  const totalAllocated = (wallets || []).reduce(
+    (acc, wallet) => acc + (Number(wallet.balance) || 0), 
+    0
+  );
 
-
+  // 4. Calculate what is left over
+  const unallocatedFunds = currentTotal - totalAllocated;
 
 
   return (
@@ -51,7 +59,7 @@ export default function WalletDashboard() {
             </h2>
             <div className="flex items-baseline gap-2 mb-3">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 tracking-tighter">
-                ${totalIncome.toFixed(2)}
+                ${currentTotal.toFixed(2)}
               </h1>
             </div>
             <p className="text-xs font-semibold text-emerald-700  py-1  ">Received this month</p>
@@ -126,9 +134,9 @@ export default function WalletDashboard() {
 
 
       {/* --- POLISHED INCOME TABLE SECTION --- */}
-<div>
-  <IncomeManager />
-</div>
+      <div>
+        <IncomeManager />
+      </div>
       {/* -------------------------------------- */}
 
 
