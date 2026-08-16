@@ -1,34 +1,55 @@
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Pencil , Trash2 } from "lucide-react";
+import RowActions from './DropDown';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuGroup, // <-- 1. ADD THIS IMPORT
-} from "@/components/ui/dropdown-menu";
-
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
 } from "@/components/ui/table";
 import { AddIncomeModal } from './AddIncomeModel';
+import { EditIncomeModal } from './UpdateIncomeModal';
 import { Button } from '../ui/button';
-
 const IncomeManager = () => {
 
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
+    const incomeSources = useFinanceStore((state) => state.incomeSources);
+    const deleteIncomeSource = useFinanceStore((state) => state.deleteIncomeSource);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const [editingSource, setEditingSource] = useState(null);
+
+
+    const handleDelete = async (id) => {
+        setIsSubmitting(true)
+        setError("")
+        if (!window.confirm("Are you sure you want to delete this income source?")) {
+            return;
+        }
+        try {
+            const res = await fetch(`/api/income/${id}`, {
+                method: "DELETE"
+            });
+
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.message || "Failed to delete");
+            }
+
+            deleteIncomeSource(id);
+
+
+        } catch (err) {
+            setError(err.message || "An error occurred")
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
 
     return (
         <div className="w-full mt-8 bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
@@ -75,44 +96,13 @@ const IncomeManager = () => {
                                         </div>
                                     </TableCell>
 
-
-
                                     <TableCell className="py-4 text-right font-semibold text-emerald-600">
                                         +${(source.amount || 0).toFixed(2)}
                                     </TableCell>
 
                                     {/* Action Menu (Three dots) */}
                                     <TableCell className="py-4 text-right">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger >
-                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <MoreHorizontal className="w-4 h-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="w-40 rounded-xl shadow-lg border-zinc-200">
-                                               <DropdownMenuGroup>
-
-                                                <DropdownMenuLabel className="text-xs text-zinc-500 font-normal">Actions</DropdownMenuLabel>
-                                                <DropdownMenuSeparator />
-
-                                                {/* Edit Button */}
-                                                <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-zinc-700">
-                                                    <Pencil className="w-4 h-4" />
-                                                    <span>Edit Source</span>
-                                                </DropdownMenuItem>
-
-                                                {/* Delete Button (Styled Red for danger) */}
-                                                <DropdownMenuItem
-                                                    onClick={() => console.log("Delete clicked for", source._id)}
-                                                    className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-700 focus:bg-red-50"
-                                                    >
-                                                    <Trash2 className="w-4 h-4" />
-                                                    <span>Delete</span>
-                                                </DropdownMenuItem>
-                                                    </DropdownMenuGroup>
-
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
+                                        <RowActions source={source} handleDelete={handleDelete} />
                                     </TableCell>
 
                                 </TableRow>
@@ -120,8 +110,14 @@ const IncomeManager = () => {
                         )}
                     </TableBody>
                 </Table>
+                {editingSource && (
+                    <EditIncomeModal
+                        source={editingSource}
+                        onClose={() => setEditingSource(null)}
+                    />
+                )}
             </div>
-        </div>
+        </div >
     )
 }
 

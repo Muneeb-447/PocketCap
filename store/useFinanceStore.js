@@ -34,6 +34,13 @@ const useFinanceStore = create((set) => ({
   deleteIncomeSource: (id) => set((state) => ({
     incomeSources: state.incomeSources.filter((source) => source._id !== id)
   })),
+
+  // To instantly update a row in your table after editing
+  updateIncomeSource: (updatedSource) => set((state) => ({
+    incomeSources: state.incomeSources.map((source) => 
+      source._id === updatedSource._id ? updatedSource : source
+    )
+  })),
   
 }));
 
