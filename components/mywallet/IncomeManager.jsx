@@ -21,8 +21,6 @@ const IncomeManager = () => {
     const deleteIncomeSource = useFinanceStore((state) => state.deleteIncomeSource);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
-    const [editingSource, setEditingSource] = useState(null);
-
 
     const handleDelete = async (id) => {
         setIsSubmitting(true)
@@ -61,7 +59,7 @@ const IncomeManager = () => {
                 <AddIncomeModal />
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto ">
                 <Table>
                     <TableHeader>
                         <TableRow className="border-zinc-100 hover:bg-transparent">
@@ -110,12 +108,6 @@ const IncomeManager = () => {
                         )}
                     </TableBody>
                 </Table>
-                {editingSource && (
-                    <EditIncomeModal
-                        source={editingSource}
-                        onClose={() => setEditingSource(null)}
-                    />
-                )}
             </div>
         </div >
     )
