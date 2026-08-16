@@ -70,9 +70,9 @@ export async function GET(request) {
 
     // Find all wallets belonging to this user, sorted by newest first
     const wallets = await Wallet.find({ user: dbUser._id }).sort({ createdAt: -1 });
-    const incomeSources = await Wallet.find({ user: dbUser._id }).sort({ createdAt: -1 });
+  
 
-    return NextResponse.json({ wallets, incomeSources }, { status: 200 });
+    return NextResponse.json({ wallets}, { status: 200 });
   } catch (error) {
     console.error("Fetch Wallets Error:", error);
     return NextResponse.json({ message: "Server error" }, { status: 500 });

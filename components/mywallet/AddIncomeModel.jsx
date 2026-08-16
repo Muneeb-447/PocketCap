@@ -18,7 +18,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 
 export function AddIncomeModal() {
 
-  const [form, setForm] = useState({ name: "", balance: "" });
+  const [form, setForm] = useState({ name: "", amount: "" });
   const addIncomeSource = useFinanceStore((state) => state.addIncomeSource);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -27,6 +27,7 @@ export function AddIncomeModal() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  const incomeSources = useFinanceStore((state) => state.incomeSources);
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -34,7 +35,7 @@ export function AddIncomeModal() {
     setError("")
 
     try {
-      const res = await fetch("/api/wallet", {
+      const res = await fetch("/api/income", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -45,10 +46,12 @@ export function AddIncomeModal() {
         setError(data.message || "Failed to create category")
         return
       }
-      console.log(data.wallet)
+      console.log("incomes coming" ,data.income)
+      console.log("incomes going" ,incomeSources)
 
-      addIncomeSource(data.wallet);
-      setForm({ name: "", balance: "" })
+      addIncomeSource(data.income);
+
+      setForm({ name: "", amount: "" })
 
     } catch (err) {
       setError(err.message || "An error occurred")
@@ -88,9 +91,9 @@ export function AddIncomeModal() {
                 <Input
                   id="income-amount"
                   type="number"
-                  name="balance"
+                  name="amount"
                   placeholder="0.00"
-                  value={form.balance}
+                  value={form.amount}
                   onChange={handleChange}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
                 />

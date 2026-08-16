@@ -1,68 +1,31 @@
 "use client";
-import React, { useState , useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/comp/AddExpense";
-import { AddIncomeModal } from "@/components/mywallet/AddIncomeModel";
 import { TransferModal } from "@/components/comp/TransferModel";
 import { RecentLogs } from "@/components/comp/RecentLogs";
-import { Button } from "@/components/ui/button";
 import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
-import { Banknote, Coins, CircleDollarSign, HandCoins } from "lucide-react";
+import { Banknote} from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
-
-// 1. New Mock Data: Budget Categories instead of Bank Accounts
+import DataLoader from "@/components/DataLoader";
+import IncomeManager from "@/components/mywallet/IncomeManager";
 
 
 export default function WalletDashboard() {
-  // 2. State for the Monthly Income Pool
+ 
   const [totalIncome, setTotalIncome] = useState(800.00);
 
   const totalAllocated = 1000;
   const unallocatedFunds = totalIncome - totalAllocated;
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
-  console.log( "income" ,incomeSources)
+  console.log("income", incomeSources)
 
-  const setWallets = useFinanceStore((state) => state.setWallets);
-  const setIncomeSources = useFinanceStore((state) => state.setIncomeSources);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        // 1. Fetch both endpoints at the exact same time for maximum speed
-        const [walletsRes, incomeRes] = await Promise.all([
-          fetch("/api/wallet")
-        ]);
 
-        if (walletsRes.ok) {
-          const wData = await walletsRes.json();
-          setWallets(wData.wallets);
-        }
-
-        if (incomeRes.ok) {
-          const iData = await incomeRes.json();
-          setIncomeSources(iData.incomeSources);
-        }
-      } catch (error) {
-        console.error("Failed to load dashboard data:", error);
-      }
-    };
-
-    fetchDashboardData();
-  }, [setWallets, setIncomeSources]);
-
-  
 
 
 
@@ -70,7 +33,7 @@ export default function WalletDashboard() {
     <div className="w-full max-w-5xl mx-auto p-8">
 
 
-
+      <DataLoader />
       {/* The Polished Monthly Command Center */}
       <div className="mb-8 relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200 shadow-sm">
 
@@ -132,12 +95,12 @@ export default function WalletDashboard() {
             style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
             className={cn(
               "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1"
-              // Removed wallet.color from here, because Tailwind can't dynamically compile raw hex codes in className
+
             )}
           >
             <div className="flex justify-between items-start">
               <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
-                {/* 3. CHANGED: Using a static icon for now until we add an icon selector to the database */}
+
                 <WalletIcon className="w-5 h-5 text-white" />
               </div>
               <span className="text-sm font-medium text-white tracking-wider opacity-80 uppercase">
@@ -161,37 +124,13 @@ export default function WalletDashboard() {
 
       </div>
 
-      <div >
-        {incomeSources.map((sources) => {
-          return <Table key={sources._id} className={"border-4 border-red-400"}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Source Name</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {incomeSources.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={2} className="text-center text-zinc-500">
-                    No income sources added yet.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                incomeSources.map((source) => (
-                  <TableRow key={source._id}>
-                    <TableCell className="font-medium">{source.category}</TableCell>
-                    <TableCell className="text-right text-emerald-600 font-semibold">
-                      +${(source.amount || 0).toFixed(2)}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        })}
-        <AddIncomeModal />
-      </div>
+
+      {/* --- POLISHED INCOME TABLE SECTION --- */}
+<div>
+  <IncomeManager />
+</div>
+      {/* -------------------------------------- */}
+
 
       {/* Quick Actions Row */}
       <div className="flex flex-wrap gap-4 mt-8 mb-12">

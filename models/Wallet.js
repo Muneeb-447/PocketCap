@@ -15,7 +15,7 @@ const walletSchema = new Schema({
     required: [true, 'Wallet name is required'],
     trim: true,
     maxlength: [30, 'Name cannot exceed 30 characters'],
-  }
+  },
   // 3. UI Customization (For your frontend cards!)
   color: {
     type: String,
