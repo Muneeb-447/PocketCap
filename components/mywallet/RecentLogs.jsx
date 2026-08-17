@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import useFinanceStore from "@/store/useFinanceStore";
+import DataLoader from "../DataLoader";
 
 // 1. Mock Data (Later, this comes from your MongoDB 'Transactions' collection)
 
@@ -19,9 +20,11 @@ export function RecentLogs() {
 
 
   const transactions = useFinanceStore((state) => state.transactions);
+  const wallets = useFinanceStore((state) => state.wallets);
 
   return (
     <div className="w-full mt-2 bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
+      <DataLoader />
 
       {/* Header Area */}
       <div className="flex items-center justify-between mb-6">
@@ -63,7 +66,7 @@ export function RecentLogs() {
 
                 {/* Wallet (Hidden on tiny mobile screens) */}
                 <TableCell className="py-4 hidden md:table-cell text-zinc-600">
-                  {tx.wallet}
+                  {wallets.find(w => String(w._id) === String(tx.walletId))?.cardName || "Unknown Wallet"}
                 </TableCell>
 
                 {/* Date (Hidden on tiny mobile screens) */}

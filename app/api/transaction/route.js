@@ -61,3 +61,43 @@ export async function POST(request) {
         return NextResponse.json({ message: "Server error while adding expense" }, { status: 500 });
     }
 }
+
+
+export async function GET(request) {
+    try {
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        await dbConnect();
+
+        // 2. Extract the '?limit=10' from the URL
+        const { searchParams } = new URL(request.url);
+        const limitParam = searchParams.get("limit");
+        
+        // Default to 10 if no limit is provided, but cap it at 50 for safety
+        const limit = limitParam ? Math.min(parseInt(limitParam), 50) : 10;
+
+        // 3. Find the User securely
+        const dbUser = await User.findOne({ email: session.user.email });
+        if (!dbUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
+
+        // .sort({ date: -1 }) guarantees the newest items are at the top (descending order)
+        const transactions = await Transaction.find({ user: dbUser._id })
+            .sort({ date: -1 })
+            .limit(limit)
+            .lean(); // .lean() makes the query faster by returning pure JSON objects
+
+        // 6. Send it back to the DataLoader
+        return NextResponse.json({ 
+            transactions 
+        }, { status: 200 });
+
+    } catch (error) {
+        console.error("Transactions Fetch Error:", error);
+        return NextResponse.json({ message: "Server error while fetching transactions" }, { status: 500 });
+    }
+}
