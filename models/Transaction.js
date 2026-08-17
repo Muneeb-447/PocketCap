@@ -31,6 +31,11 @@ const transactionSchema = new Schema({
     required: [true, 'Category is required'],
     trim: true,
   },
+  label:{
+    type: String,
+    required: [true, 'label is required'],
+    trim: true,
+  },
   date: {
     type: Date,
     default: Date.now,

@@ -29,8 +29,44 @@ export function AddExpenseModal() {
   const [wallet, setWallet] = useState("");
   const [category, setCategory] = useState("");
   const wallets = useFinanceStore(state => state.wallets)
-  const [form, setForm] = useState({ amount: "", category: "", paidFromId: "", label: "" })
+    const updateWallet = useFinanceStore((state) => state.updateWallet);
+  const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" })
+const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  
+  const handleSubmit = async (e) => {
 
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError("");
+
+     if (form.amount <= 0) {
+      setError("Inavlid Amount");
+      setIsSubmitting(false);
+      return;
+    }
+    try {
+
+      const res = await fetch("/api/transaction", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to complete Transaction");
+      }
+      updateWallet(data.updatedWallet);
+     
+      setForm({ amount: "", category: "", walletId: "", label: "" });
+      setOpen(false);
+    } catch (err) {
+      setError(err.message || "An error occurred");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <Dialog>
@@ -50,7 +86,7 @@ export function AddExpenseModal() {
             Log an Expense
           </DialogTitle>
         </DialogHeader>
-        <form action="">
+        <form onSubmit={handleSubmit}>
 
 
           <div className="grid gap-5 py-4">
@@ -68,6 +104,7 @@ export function AddExpenseModal() {
                   id="amount"
                   type="number"
                   placeholder="0.00"
+                  name= {amount}
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
@@ -127,12 +164,12 @@ export function AddExpenseModal() {
             {/* Wallet Source Dropdown */}
             <div className="grid gap-2">
               <Label className="text-zinc-700 font-medium">Paid From</Label>
-              <Select value={form.paidFromId} onValueChange={(val) => setForm({ ...form, paidFromId: val })} required>
+              <Select value={form.walletId} onValueChange={(val) => setForm({ ...form, walletId: val })} required>
 
                 <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
                   <SelectValue placeholder="Select a wallet">
-                    {form.fromWalletId
-                      ? wallets.find(w => String(w._id) === form.fromWalletId)?.cardName
+                    {form.walletId
+                      ? wallets.find(w => String(w._id) === form.walletId)?.cardName
                       : "Origin"
                     }
                   </SelectValue>
@@ -167,7 +204,7 @@ export function AddExpenseModal() {
 
           {/* 3. The Action Footer */}
           <DialogFooter>
-            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
               Save Transaction
             </Button>
           </DialogFooter>
