@@ -13,17 +13,24 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  SelectGroup,
+  SelectLabel,
+  SelectSeparator
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowDownCircle, Receipt } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
 
 export function AddExpenseModal() {
   const [amount, setAmount] = useState("");
   const [wallet, setWallet] = useState("");
   const [category, setCategory] = useState("");
+  const wallets = useFinanceStore(state => state.wallets)
+  const [form, setForm] = useState({ amount: "", category: "", paidFromId: "", label: "" })
+
 
   return (
     <Dialog>
@@ -43,85 +50,128 @@ export function AddExpenseModal() {
             Log an Expense
           </DialogTitle>
         </DialogHeader>
+        <form action="">
 
-        <div className="grid gap-5 py-4">
 
-          {/* Amount Input (Using our custom spinner-hidden CSS!) */}
-          <div className="grid gap-2">
-            <Label htmlFor="amount" className="text-zinc-700 font-medium">
-              Amount
-            </Label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">
-                $
-              </span>
+          <div className="grid gap-5 py-4">
+
+            {/* Amount Input (Using our custom spinner-hidden CSS!) */}
+            <div className="grid gap-2">
+              <Label htmlFor="amount" className="text-zinc-700 font-medium">
+                Amount
+              </Label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">
+                  $
+                </span>
+                <Input
+                  id="amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                />
+              </div>
+            </div>
+
+            {/* Category Dropdown */}
+            <div className="grid gap-2 relative">
+              <Label className="text-zinc-700 font-medium">Category</Label>
+              <Select value={form.category} onValueChange={(val) => setForm({ ...form, category: val })} required>
+                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-zinc-200 shadow-md max-h-100">
+                  <SelectGroup>
+                    <SelectLabel className="text-zinc-500 text-xs uppercase tracking-wider">Living & Essentials</SelectLabel>
+                    <SelectItem value="housing">🏠 Housing & Rent</SelectItem>
+                    <SelectItem value="utilities">⚡ Utilities & Bills</SelectItem>
+                    <SelectItem value="groceries">🛒 Groceries</SelectItem>
+                  </SelectGroup>
+
+                  <SelectSeparator />
+
+                  <SelectGroup>
+                    <SelectLabel className="text-zinc-500 text-xs uppercase tracking-wider">Lifestyle</SelectLabel>
+                    <SelectItem value="dining">🍔 Dining Out</SelectItem>
+                    <SelectItem value="transport">🚗 Transportation & Gas</SelectItem>
+                    <SelectItem value="shopping">🛍️ Shopping & Clothing</SelectItem>
+                    <SelectItem value="personal">✨ Personal Care</SelectItem>
+                    <SelectItem value="entertainment">🎬 Entertainment</SelectItem>
+                    <SelectItem value="subscriptions">🔁 Subscriptions</SelectItem>
+                  </SelectGroup>
+
+                  <SelectSeparator />
+
+                  <SelectGroup>
+                    <SelectLabel className="text-zinc-500 text-xs uppercase tracking-wider">Health & Family</SelectLabel>
+                    <SelectItem value="health">💊 Health & Medical</SelectItem>
+                    <SelectItem value="insurance">🛡️ Insurance</SelectItem>
+                    <SelectItem value="family">👶 Family & Childcare</SelectItem>
+                    <SelectItem value="pets">🐾 Pets</SelectItem>
+                  </SelectGroup>
+
+                  <SelectSeparator />
+
+                  <SelectGroup>
+                    <SelectLabel className="text-zinc-500 text-xs uppercase tracking-wider">Misc</SelectLabel>
+                    <SelectItem value="business">💼 Business & Work</SelectItem>
+                    <SelectItem value="gifts">🎁 Gifts & Donations</SelectItem>
+                    <SelectItem value="other">📦 Other / Miscellaneous</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Wallet Source Dropdown */}
+            <div className="grid gap-2">
+              <Label className="text-zinc-700 font-medium">Paid From</Label>
+              <Select value={form.paidFromId} onValueChange={(val) => setForm({ ...form, paidFromId: val })} required>
+
+                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
+                  <SelectValue placeholder="Select a wallet">
+                    {form.fromWalletId
+                      ? wallets.find(w => String(w._id) === form.fromWalletId)?.cardName
+                      : "Origin"
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+
+                <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
+                  {wallets.map((wallet) => {
+                    return (<SelectItem value={String(wallet._id)}>{wallet.cardName} (${(wallet.balance || 0).toFixed(2)})</SelectItem>)
+                  })}
+                </SelectContent>
+
+              </Select>
+            </div>
+
+            {/* Description Input */}
+            <div className="grid gap-2">
+              <Label htmlFor="desc" className="text-zinc-700 font-medium">
+                What was it for?
+              </Label>
               <Input
-                id="amount"
-                type="number"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                id="desc"
+                type="text"
+                value={form.label}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+                placeholder="e.g. Dinner"
+                className="py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
+
           </div>
 
-          {/* Category Dropdown */}
-          <div className="grid gap-2 relative">
-            <Label className="text-zinc-700 font-medium">Category</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl absolute -top-11 -translate-x-1/2 border-zinc-200 shadow-md">
-                <SelectItem value="food">🍔 Food & Dining</SelectItem>
-                <SelectItem value="shopping">🛍️ Shopping</SelectItem>
-                <SelectItem value="transport">🚗 Transportation</SelectItem>
-                <SelectItem value="health">💊 Health & Medical</SelectItem>
-                <SelectItem value="personal">✨ Personal Care</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Wallet Source Dropdown */}
-          <div className="grid gap-2">
-            <Label className="text-zinc-700 font-medium">Paid From</Label>
-            <Select value={wallet} onValueChange={setWallet}>
-
-              <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
-                <SelectValue placeholder="Select a wallet" />
-              </SelectTrigger>
-
-              <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
-                <SelectItem value="checking">Main Checking</SelectItem>
-                <SelectItem value="credit">Credit Card</SelectItem>
-                <SelectItem value="cash">Cash in Pocket</SelectItem>
-              </SelectContent>
-
-            </Select>
-          </div>
-
-          {/* Description Input */}
-          <div className="grid gap-2">
-            <Label htmlFor="desc" className="text-zinc-700 font-medium">
-              What was it for?
-            </Label>
-            <Input
-              id="desc"
-              type="text"
-              placeholder="e.g. Dinner"
-              className="py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl"
-            />
-          </div>
-
-        </div>
-
-        {/* 3. The Action Footer */}
-        <DialogFooter>
-          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-            Save Transaction
-          </Button>
-        </DialogFooter>
+          {/* 3. The Action Footer */}
+          <DialogFooter>
+            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              Save Transaction
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -18,7 +18,7 @@ const transactionSchema = new Schema({
   type: {
     type: String,
     required: [true, 'Transaction type is required'],
-    enum: ['income', 'expense'], // Strictly limits the options
+    enum: ['scheduled', 'expense'], // Strictly limits the options
   },
   amount: {
     type: Number,
