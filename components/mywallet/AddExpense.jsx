@@ -23,16 +23,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowDownCircle, Receipt } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
+import { FormError } from "../comp/ErrorMessage";
+
 
 export function AddExpenseModal() {
-  const [amount, setAmount] = useState("");
-  const [wallet, setWallet] = useState("");
-  const [category, setCategory] = useState("");
+
   const wallets = useFinanceStore(state => state.wallets)
     const updateWallet = useFinanceStore((state) => state.updateWallet);
   const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" })
 const [isSubmitting, setIsSubmitting] = useState(false);
+const [open, setOpen] = useState(false);
+  const addTransaction = useFinanceStore((state) => state.addTransaction);
   const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
   
   const handleSubmit = async (e) => {
 
@@ -58,7 +64,7 @@ const [isSubmitting, setIsSubmitting] = useState(false);
         throw new Error(data.message || "Failed to complete Transaction");
       }
       updateWallet(data.updatedWallet);
-     
+     addTransaction(data.transaction)
       setForm({ amount: "", category: "", walletId: "", label: "" });
       setOpen(false);
     } catch (err) {
@@ -86,6 +92,8 @@ const [isSubmitting, setIsSubmitting] = useState(false);
             Log an Expense
           </DialogTitle>
         </DialogHeader>
+
+        <FormError message={error} />
         <form onSubmit={handleSubmit}>
 
 
@@ -104,9 +112,9 @@ const [isSubmitting, setIsSubmitting] = useState(false);
                   id="amount"
                   type="number"
                   placeholder="0.00"
-                  name= {amount}
+                  name= "amount"
                   value={form.amount}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  onChange={handleChange}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
                 />
               </div>
@@ -192,8 +200,9 @@ const [isSubmitting, setIsSubmitting] = useState(false);
               <Input
                 id="desc"
                 type="text"
+                name="label"
                 value={form.label}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={handleChange}
                 required
                 placeholder="e.g. Dinner"
                 className="py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl"

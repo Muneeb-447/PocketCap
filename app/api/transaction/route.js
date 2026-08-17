@@ -53,7 +53,7 @@ export async function POST(request) {
 
         return NextResponse.json({
             message: "Transaction added successfully",
-            expense: newTransaction,
+            transaction: newTransaction,
             updatedWallet: wallet
         }, { status: 201 });
     } catch (error) {

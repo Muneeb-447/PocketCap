@@ -74,7 +74,16 @@ const useFinanceStore = create((set , get) => ({
     const totalAllocated = get().getTotalAllocated();
 
     return totalIncome - totalAllocated;
-  }
+  },
+
+  transactions: [], 
+
+
+  setTransactions: (transactions) => set({ transactions }),
+
+  addTransaction: (newTransaction) => set((state) => ({
+    transactions: [newTransaction, ...state.transactions]
+  })),
 
 }));
 

@@ -5,7 +5,7 @@ import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lu
 import { cn } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/mywallet/AddExpense";
 import { TransferModal } from "@/components/mywallet/TransferModel";
-import { RecentLogs } from "@/components/comp/RecentLogs";
+import { RecentLogs } from "@/components/mywallet/RecentLogs";
 import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
 import { Banknote } from "lucide-react";
