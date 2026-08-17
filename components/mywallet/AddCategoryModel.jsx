@@ -17,11 +17,29 @@ import useFinanceStore from "@/store/useFinanceStore";
 
 
 // We now pass the budget numbers as props to this component!
-export function AddCategoryModal({ totalIncome = 800, totalAllocated = 550 }) {
+export function AddCategoryModal() {
 
   const [form, setForm] = useState({ name: "", balance: "" });
 
-  const unallocated = totalIncome - totalAllocated;
+  const wallets = useFinanceStore((state) => state.wallets);
+    const incomeSources = useFinanceStore((state) => state.incomeSources);
+  
+    // 2. Calculate Total Income (Safely converting to Number)
+    const totalIncome = (incomeSources || []).reduce(
+      (acc, source) => acc + (Number(source.amount) || 0), 
+      0
+    );
+  
+    // 3. Calculate Total Allocated (Using wallet.balance to match your database!)
+    const totalAllocated = (wallets || []).reduce(
+      (acc, wallet) => acc + (Number(wallet.balance) || 0), 
+      0
+    );
+  
+    // 4. Calculate what is left over
+    const unallocated = totalIncome - totalAllocated;
+
+  
   const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
 
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -1,0 +1,167 @@
+"use client"
+import { ArrowRightLeft, Repeat } from "lucide-react";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+import { Button } from "../ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import useFinanceStore from "@/store/useFinanceStore";
+import { FormError } from "../comp/ErrorMessage";
+
+export function TransferModal(e) {
+
+  const wallets = useFinanceStore((state) => state.wallets);
+  const updateWallet = useFinanceStore((state) => state.updateWallet);
+
+  const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  const handleSubmit = async (e) => {
+
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError("");
+
+    if (form.fromWalletId === form.toWalletId) {
+      setError("Cannot transfer to the same wallet");
+      setIsSubmitting(false);
+      return;
+    }
+    try {
+
+      const res = await fetch("/api/transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to transfer funds");
+      }
+      updateWallet(data.updatedFromWallet);
+      updateWallet(data.updatedToWallet);
+      setForm({ amount: "", fromWalletId: "", toWalletId: "" });
+      setOpen(false);
+    } catch (err) {
+      setError(err.message || "An error occurred");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger >
+        {/* Blue for Neutral internal movement */}
+        <Button className="bg-blue-500 hover:bg-blue-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
+          <ArrowRightLeft className="w-5 h-5" />
+          <span className="font-medium text-base">Transfer</span>
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+            <Repeat className="w-5 h-5 text-blue-500" />
+            Transfer Funds
+          </DialogTitle>
+        </DialogHeader>
+
+        <FormError message={error} />
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-5 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="transfer-amount" className="text-zinc-700 font-medium">Amount to Transfer</Label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <Input
+                  id="transfer-amount"
+                  type="number"
+                  placeholder="0.00"
+                  name="amount"
+                  value={form.amount}
+                  onChange={handleChange}
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-blue-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {/* FROM WALLET */}
+              <div className="grid gap-2">
+                <Label className="text-zinc-700 font-medium">From</Label>
+                <Select value={form.fromWalletId}
+                  onValueChange={(val) => setForm({ ...form, fromWalletId: val })} required>
+                  <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-blue-500">
+                    <SelectValue placeholder="Origin">
+                      {form.fromWalletId
+                        ? wallets.find(w => String(w._id) === form.fromWalletId)?.cardName
+                        : "Origin"
+                      }
+                    </SelectValue>
+
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-zinc-200 shadow-md">
+                    {wallets.map((wallet) => (
+                      <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
+                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* TO WALLET */}
+              <div className="grid gap-2">
+                <Label className="text-zinc-700 font-medium">To</Label>
+                <Select value={form.toWalletId} onValueChange={(val) => setForm({ ...form, toWalletId: val })} required>
+                  <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-blue-500">
+                    <SelectValue placeholder="Origin">
+                      {form.fromWalletId
+                        ? wallets.find(w => String(w._id) === form.toWalletId)?.cardName
+                        : "Origin"
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-zinc-200 shadow-md">
+                    {wallets.map((wallet) => (
+                      <SelectItem key={wallet._id} value={String(wallet._id)}>
+                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              Confirm Transfer
+            </Button>
+          </DialogFooter>
+
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -6,10 +6,10 @@ import User from "@/models/User";
 
 export async function POST(request) {
     try {
-        const session = auth()
+        const session =await auth()
 
         if (!session?.user?.email) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: "User is Unauthorized" }, { status: 401 });
         }
 
         await dbConnect()
@@ -49,7 +49,9 @@ export async function POST(request) {
         await fromWallet.save();
         await toWallet.save();
 
-        return NextResponse({ message: "Wallets balance updated", updatedFromWallet: fromWallet, updatedToWallet: toWallet, transferAmount }, { status: 200 })
+     
+
+        return NextResponse.json({ message: "Wallets balance updated", updatedFromWallet: fromWallet, updatedToWallet: toWallet, transferAmount }, { status: 200 })
 
     } catch (error) {
         console.error("Transfer Error:", error);

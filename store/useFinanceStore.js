@@ -43,12 +43,18 @@ const useFinanceStore = create((set , get) => ({
   })),
 
 
-  incomeSources: [],
   wallets: [],
 
   // ==========================================
   // DYNAMIC CALCULATORS (Available globally!)
   // ==========================================
+
+  // Swaps out an old wallet with the newly updated one
+  updateWallet: (updatedWallet) => set((state) => ({
+    wallets: state.wallets.map((w) => 
+      w._id === updatedWallet._id ? updatedWallet : w
+    )
+  })),
 
   getTotalIncome: () => {
     // 1. Grab the current array using get()

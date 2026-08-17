@@ -3,8 +3,8 @@ import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AddExpenseModal } from "@/components/comp/AddExpense";
-import { TransferModal } from "@/components/comp/TransferModel";
+import { AddExpenseModal } from "@/components/mywallet/AddExpense";
+import { TransferModal } from "@/components/mywallet/TransferModel";
 import { RecentLogs } from "@/components/comp/RecentLogs";
 import { AddCategoryModal } from "@/components/mywallet/AddCategoryModel";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
@@ -94,7 +94,8 @@ export default function WalletDashboard() {
         </div>
       </div>
 
-      {/* 4. The Budget Category Cards (Horizontal Scroll) */}
+      <div>
+
       <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
 
         {wallets.map((wallet) => (
@@ -132,6 +133,13 @@ export default function WalletDashboard() {
 
       </div>
 
+      <div className="pt-6">
+
+        <TransferModal />
+      </div>
+
+      </div>
+
 
       {/* --- POLISHED INCOME TABLE SECTION --- */}
       <div>
@@ -143,7 +151,6 @@ export default function WalletDashboard() {
       {/* Quick Actions Row */}
       <div className="flex flex-wrap gap-4 mt-8 mb-12">
         <AddExpenseModal />
-        <TransferModal />
       </div>
 
       <RecentLogs />
