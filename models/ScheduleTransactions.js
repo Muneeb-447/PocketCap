@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const subscriptionSchema = new mongoose.Schema({
+const scheduleTransactionsSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -29,14 +29,15 @@ const subscriptionSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
-  isActive: {
-    type: Boolean,
-    default: true, // Allows users to pause a subscription without deleting it
+  status: {
+    type: String,
+    enum: ['active', 'paused', 'cancelled'], // Restricts to these exactly
+    default: 'active', // Automatically sets to active when created
   }
 }, {
   timestamps: true,
 });
 
-const Subscription = mongoose.models.Subscription || mongoose.model('Subscription', subscriptionSchema);
+const ScheduleTransactions = mongoose.models.ScheduleTransactions || mongoose.model('ScheduleTransactions', scheduleTransactionsSchema);
 
-export default Subscription;
+export default ScheduleTransactions;

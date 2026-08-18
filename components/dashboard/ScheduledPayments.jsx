@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { CalendarClock, CheckCircle2, CreditCard } from "lucide-react";
-import MonthlyExpenseModal from "./AddingMonthlyExpenses";
+import ScheduledExpenseModal from "../comp/ScheduledExpenseModal";
 // Mock Data
 const initialBills = [
   { id: "bill-1", name: "Apartment Rent", amount: 1200.00, daysUntilDue: 3, wallet: "Main Checking" },
   { id: "bill-2", name: "Netflix Premium", amount: 15.99, daysUntilDue: 6, wallet: "Credit Card" },
 ];
 
-export default function UpcomingBills() {
+export default function ScheduledPayments() {
   const [bills, setBills] = useState(initialBills);
 
   const handleMarkAsPaid = (billId) => {
@@ -28,7 +28,7 @@ export default function UpcomingBills() {
         </CardTitle>
         
         {/* THE NEW ADD BUTTON & MODAL */}
-        <MonthlyExpenseModal />
+        <ScheduledExpenseModal />
         
       </CardHeader>
       

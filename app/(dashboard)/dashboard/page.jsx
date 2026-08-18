@@ -7,7 +7,7 @@ import MyWallet from '@/components/comp/MyWallet';
 import { redirect } from "next/navigation";
 import { Button } from '@/components/ui/button';
 import { auth } from "@/auth";
-import UpcomingBills from '@/components/comp/ScheduledPayments';
+import ScheduledPayments from '@/components/dashboard/ScheduledPayments';
 import { DashboardFilterBar } from '@/components/comp/Filter';
 import Logout from '@/components/dashboard/Logout';
 export default async function DashboardPage() {
@@ -101,7 +101,7 @@ export default async function DashboardPage() {
 
           {/* Placeholder: Recent Transactions Table */}
           <div className="">
-            <UpcomingBills />
+            <ScheduledPayments />
 
           </div>
 

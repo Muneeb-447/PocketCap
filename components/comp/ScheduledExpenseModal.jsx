@@ -1,0 +1,181 @@
+"use client"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter
+} from "@/components/ui/dialog";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
+} from "@/components/ui/select";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Plus, CalendarClock, Loader2 } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
+import DataLoader from "../DataLoader";
+
+export default function ScheduledExpenseModal() {
+    const wallets = useFinanceStore(state => state.wallets);
+    
+    // 1. Setup the state
+    const [isOpen, setIsOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('')
+    const [form, setForm] = useState({ 
+        name: "", 
+        amount: "", 
+        walletId: "", 
+        frequency: "monthly", 
+        nextDueDate: "" 
+    });
+
+    // 2. The Submit Handler
+    const handleSubmit = async () => {
+        if (!form.name || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
+            setError("fill in all the fields");
+            return;
+        }
+
+        setIsLoading(true);
+
+        try {
+            const res = await fetch("/api/subscriptions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form)
+            });
+
+            if (!res.ok) throw new Error("Failed to save subscription");
+
+            setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: "" });
+            setIsOpen(false);
+            
+            // Optional: Re-fetch wallets/transactions here if needed
+        } catch (error) {
+            console.error(error);
+            alert("Something went wrong saving the bill.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DataLoader />
+            <DialogTrigger >
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-8 px-3 flex items-center gap-1 shadow-sm transition-colors">
+                    <Plus className="w-4 h-4" />
+                    <span className="text-xs font-medium">New</span>
+                </Button>
+            </DialogTrigger>
+
+            <DialogContent className="sm:max-w-md rounded-2xl border-zinc-200 shadow-xl">
+                <form onSubmit={handleSubmit}>
+
+                <DialogHeader>
+                    <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                        {/* Changed icon color to emerald */}
+                        <CalendarClock className="w-5 h-5 text-emerald-600" />
+                        Add Subscription / Bill
+                    </DialogTitle>
+                </DialogHeader>
+
+                <div className="grid gap-5 py-4">
+                    <div className="grid gap-2">
+                        <Label className="text-zinc-700 font-medium">Bill Name</Label>
+                        <Input 
+                            placeholder="e.g., Spotify, Electricity" 
+                            className="py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500"
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <Label className="text-zinc-700 font-medium">Amount</Label>
+                            <div className="relative">
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                                <Input 
+                                    type="number" 
+                                    placeholder="0.00" 
+                                    className="pl-8 py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500" 
+                                    value={form.amount}
+                                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                                    />
+                            </div>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label className="text-zinc-700 font-medium">Next Due Date</Label>
+                            <Input 
+                                type="date" 
+                                className="py-5 border-zinc-200 rounded-xl text-zinc-600 block w-full focus-visible:ring-emerald-500" 
+                                value={form.nextDueDate}
+                                onChange={(e) => setForm({ ...form, nextDueDate: e.target.value })}
+                                />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <Label className="text-zinc-700 font-medium">Repeats</Label>
+                            <Select value={form.frequency} onValueChange={(val) => setForm({ ...form, frequency: val })}>
+                                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl shadow-md">
+                                    <SelectItem value="weekly">Weekly</SelectItem>
+                                    <SelectItem value="monthly">Monthly</SelectItem>
+                                    <SelectItem value="yearly">Yearly</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label className="text-zinc-700 font-medium">Paid From</Label>
+                            <Select value={form.walletId} onValueChange={(val) => setForm({ ...form, walletId: val })}>
+                                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
+                                    <SelectValue placeholder="Select a wallet">
+                                        {form.walletId
+                                            ? wallets.find(w => String(w._id) === form.walletId)?.cardName
+                                            : "Select Wallet"
+                                        }
+                                    </SelectValue>
+                                </SelectTrigger>
+
+                                <SelectContent className="rounded-xl border-zinc-200 shadow-md">
+                                    {wallets.filter(w => !w.isArchive).map((wallet) => (
+                                        <SelectItem key={wallet._id} value={String(wallet._id)}>
+                                            {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                </div>
+
+                <DialogFooter>
+                    {/* Changed button to emerald theme */}
+                    <Button 
+                        type="Submit"
+                        disabled={isLoading}
+                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all shadow-lg shadow-emerald-100"
+                        >
+                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Save Bill"}
+                    </Button>
+                </DialogFooter>
+                        </form>
+            </DialogContent>
+        </Dialog>
+    )
+}

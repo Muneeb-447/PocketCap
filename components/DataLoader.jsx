@@ -43,6 +43,37 @@ export default function DataLoader() {
     fetchDashboardData();
   }, [setWallets, setIncomeSources , setTransactions]);
 
+
+  // Inside your DataLoader.jsx useEffect
+
+useEffect(() => {
+    // ... your existing fetchWallets and fetchIncome code ...
+
+    // NEW: The Silent Automation Trigger
+    const checkSubscriptions = async () => {
+        try {
+            // We use POST to trigger the backend math
+            const res = await fetch("/api/subscriptions/process", {
+                method: "POST"
+            });
+            
+            // If the server actually processed payments, we should force 
+            // the DataLoader to re-fetch the wallets so the UI shows the new balances!
+            const data = await res.json();
+            if (res.ok && data.message.includes("Successfully")) {
+                console.log("Automated payments processed!");
+                // Call your fetchWallets() and fetchTransactions() functions here again 
+                // so Zustand updates the UI instantly with the fresh data!
+            }
+        } catch (error) {
+            console.error("Failed to run automation check", error);
+        }
+    };
+
+    // Fire the trigger!
+    checkSubscriptions();
+
+}, []);
   // This component is invisible! It just runs the logic in the background.
   return null; 
 }
