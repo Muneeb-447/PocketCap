@@ -25,6 +25,12 @@ const walletSchema = new Schema({
   balance: {
     type: Number,
     default: 0,
+    required: true
+  },
+  isArchive: {
+    type: Boolean,
+    default: false,
+    required: true,
   }
 }, {
   timestamps: true,

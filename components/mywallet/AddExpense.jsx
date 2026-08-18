@@ -184,9 +184,11 @@ const [open, setOpen] = useState(false);
                 </SelectTrigger>
 
                 <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
-                  {wallets.map((wallet) => {
-                    return (<SelectItem value={String(wallet._id)}>{wallet.cardName} (${(wallet.balance || 0).toFixed(2)})</SelectItem>)
-                  })}
+                  {wallets.filter(w=>w.isArchive === false).map((wallet) => (
+                      <SelectItem key={wallet._id} value={String(wallet._id)}>
+                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                      </SelectItem>
+                    ))}
                 </SelectContent>
 
               </Select>

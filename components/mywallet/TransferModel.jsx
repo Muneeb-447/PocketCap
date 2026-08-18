@@ -121,7 +121,7 @@ export function TransferModal(e) {
 
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                    {wallets.map((wallet) => (
+                    {wallets.filter(w=>w.isArchive === false).map((wallet) => (
                       <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
                         {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
                       </SelectItem>
@@ -143,7 +143,7 @@ export function TransferModal(e) {
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                    {wallets.map((wallet) => (
+                    {wallets.filter(w=>w.isArchive === false).map((wallet) => (
                       <SelectItem key={wallet._id} value={String(wallet._id)}>
                         {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
                       </SelectItem>

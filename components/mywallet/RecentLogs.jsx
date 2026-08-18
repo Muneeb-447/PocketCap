@@ -66,7 +66,8 @@ export function RecentLogs() {
 
                 {/* Wallet (Hidden on tiny mobile screens) */}
                 <TableCell className="py-4 hidden md:table-cell text-zinc-600">
-                  {wallets.find(w => String(w._id) === String(tx.walletId))?.cardName || "Unknown Wallet"}
+                  {wallets.find(w => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
+                  
                 </TableCell>
 
                 {/* Date (Hidden on tiny mobile screens) */}

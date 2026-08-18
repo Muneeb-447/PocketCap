@@ -1,17 +1,20 @@
 import { create } from 'zustand';
 
-const useFinanceStore = create((set , get) => ({
+const useFinanceStore = create((set, get) => ({
   // 1. The State (Your Data)
   wallets: [],
   transactions: [],
   isLoading: false,
 
+  filterWallets: (walletList = []) =>
+    (walletList || []).filter((wallet) => wallet && wallet.isArchive === false),
+
   // 2. The Actions (Functions to update your data)
-  setWallets: (wallets) => set({ wallets }),
+  setWallets: (wallets) => set({ wallets: wallets }),
 
   // This instantly adds a new wallet to the UI without refreshing the page!
   addWallet: (newWallet) => set((state) => ({
-    wallets: [...state.wallets, newWallet]
+    wallets: get().filterWallets([...state.wallets, newWallet])
   })),
 
   setTransactions: (transactions) => set({ transactions }),
@@ -42,24 +45,23 @@ const useFinanceStore = create((set , get) => ({
     )
   })),
 
-
-  wallets: [],
-
   // ==========================================
   // DYNAMIC CALCULATORS (Available globally!)
   // ==========================================
 
   // Swaps out an old wallet with the newly updated one
   updateWallet: (updatedWallet) => set((state) => ({
-    wallets: state.wallets.map((w) => 
-      w._id === updatedWallet._id ? updatedWallet : w
+    wallets: get().filterWallets(
+      state.wallets.map((w) =>
+        w._id === updatedWallet._id ? updatedWallet : w
+      )
     )
   })),
 
   removeWallet: (walletId) => set((state) => ({
-  // .filter() loops through the array and keeps everything EXCEPT the one that matches the deleted ID
-  wallets: state.wallets.filter((w) => w._id !== walletId)
-})),
+    // .filter() loops through the array and keeps everything EXCEPT the one that matches the deleted ID
+    wallets: get().filterWallets(state.wallets.filter((w) => w._id !== walletId))
+  })),
 
   getTotalIncome: () => {
     // 1. Grab the current array using get()
@@ -68,8 +70,12 @@ const useFinanceStore = create((set , get) => ({
     return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
   },
 
+  getActiveWallets: () => {
+    return get().filterWallets(get().wallets);
+  },
+
   getTotalAllocated: () => {
-    const wallets = get().wallets || [];
+    const wallets = get().getActiveWallets();
     return wallets.reduce((acc, wallet) => acc + (wallet.balance || 0), 0);
   },
 
@@ -80,16 +86,6 @@ const useFinanceStore = create((set , get) => ({
 
     return totalIncome - totalAllocated;
   },
-
-  transactions: [], 
-
-
-  setTransactions: (transactions) => set({ transactions }),
-
-  addTransaction: (newTransaction) => set((state) => ({
-    transactions: [newTransaction, ...state.transactions]
-  })),
-
 }));
 
 

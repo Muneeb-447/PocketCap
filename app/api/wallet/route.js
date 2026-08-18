@@ -81,7 +81,7 @@ export async function GET(request) {
 
 
 
-export async function DELETE(request) {
+export async function PUT(request) {
     try {
         const session = await auth();
         if (!session?.user?.email) {
@@ -97,18 +97,23 @@ export async function DELETE(request) {
             return NextResponse.json({ message: "Wallet ID is required" }, { status: 400 });
         }
 
-        const deletedWallet = await Wallet.findOneAndDelete({
-            _id: walletId,
-        });
+        const archivedWallet = await Wallet.findOneAndUpdate(
+            { _id: walletId },
+            { isArchive: true }, // You just hide it!
+            { new: true }
+        );
+        // const deletedWallet = await Wallet.findOneAndDelete({
+        //     _id: walletId,
+        // });
 
-        if (!deletedWallet) {
+        if (!archivedWallet) {
             return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ message: "Wallet deleted successfully" }, { status: 200 });
+        return NextResponse.json({ message: "Wallet deleted successfully", archivedWallet }, { status: 200 });
 
     } catch (error) {
         console.error("Delete Wallet Error:", error);
-        return NextResponse.json({ message: "Server error while deleting wallet" }, { status: 500 });
+        return NextResponse.json({ message: "Server error while deleting the wallet" }, { status: 500 });
     }
 }

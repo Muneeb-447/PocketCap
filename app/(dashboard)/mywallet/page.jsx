@@ -19,22 +19,22 @@ export default function WalletDashboard() {
 
   // 1. Grab the raw data arrays from Zustand
   const wallets = useFinanceStore((state) => state.wallets);
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
-  const removeWallet = useFinanceStore((state) => state.removeWallet);
 
-  // 2. Calculate Total Income (Safely converting to Number)
+  const filterWallets =useFinanceStore((state) => state.filterWalltets);
+  const incomeSources = useFinanceStore((state) => state.incomeSources);
+  const updateWallet = useFinanceStore((state) => state.updateWallet);
+
+
   const currentTotal = (incomeSources || []).reduce(
     (acc, source) => acc + (Number(source.amount) || 0),
     0
   );
 
-  // 3. Calculate Total Allocated (Using wallet.balance to match your database!)
-  const totalAllocated = (wallets || []).reduce(
+  const totalAllocated = (filterWallets || []).reduce(
     (acc, wallet) => acc + (Number(wallet.balance) || 0),
     0
   );
 
-  // 4. Calculate what is left over
   const unallocatedFunds = currentTotal - totalAllocated;
 
   const handleDeleteWallet = async (walletId) => {
@@ -45,11 +45,11 @@ export default function WalletDashboard() {
 
     try {
       const res = await fetch(`/api/wallet?id=${walletId}`, {
-        method: "DELETE",
+        method: "PUT",
       });
 
       if (!res.ok) throw new Error("Failed to delete wallet");
-      removeWallet(walletId);
+      updateWallet(walletId);
 
 
     } catch (error) {
@@ -118,7 +118,7 @@ export default function WalletDashboard() {
 
         <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
 
-          {wallets.map((wallet) => (
+          {wallets.filter(w=>w.isArchive === false).map((wallet) => (
             <Card
               key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
               style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database

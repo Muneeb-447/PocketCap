@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import useFinanceStore from "@/store/useFinanceStore";
+import { FormError } from "../comp/ErrorMessage";
 
 
 // We now pass the budget numbers as props to this component!
@@ -22,24 +23,14 @@ export function AddCategoryModal() {
   const [form, setForm] = useState({ name: "", balance: "" });
 
   const wallets = useFinanceStore((state) => state.wallets);
-    const incomeSources = useFinanceStore((state) => state.incomeSources);
-  
-    // 2. Calculate Total Income (Safely converting to Number)
-    const totalIncome = (incomeSources || []).reduce(
-      (acc, source) => acc + (Number(source.amount) || 0), 
-      0
-    );
-  
-    // 3. Calculate Total Allocated (Using wallet.balance to match your database!)
-    const totalAllocated = (wallets || []).reduce(
-      (acc, wallet) => acc + (Number(wallet.balance) || 0), 
-      0
-    );
-  
-    // 4. Calculate what is left over
-    const unallocated = totalIncome - totalAllocated;
+  const incomeSources = useFinanceStore((state) => state.incomeSources);
+  const filterWallets = useFinanceStore((state) => state.filterWalltets);
 
-  
+  const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
+
+  const totalAllocated = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
+
+  const unallocated = totalIncome - totalAllocated;
   const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +48,17 @@ export function AddCategoryModal() {
     setIsSubmitting(true)
     setError("")
 
+    if (form.balance > totalIncome) {
+      setError("Inavlid Amount");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (form.balance <= 0) {
+      setError("Inavlid Amount");
+      setIsSubmitting(false);
+      return;
+    }
     try {
       const res = await fetch("/api/wallet", {
         method: "POST",
@@ -64,16 +66,15 @@ export function AddCategoryModal() {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      
+
       if (!res.ok) {
         setError(data.message || "Failed to create category")
         return
       }
-      
-      console.log(data.wallet)
+
       addWallet(data.wallet);
       setForm({ name: "", balance: "" })
-     
+
     } catch (err) {
       setError(err.message || "An error occurred")
     } finally {
@@ -92,67 +93,68 @@ export function AddCategoryModal() {
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <form onSubmit={handleSubmit}>
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <LayoutGrid className="w-5 h-5 text-emerald-600" />
-            New Budget Category
-          </DialogTitle>
-        </DialogHeader>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <LayoutGrid className="w-5 h-5 text-emerald-600" />
+              New Budget Category
+            </DialogTitle>
+          </DialogHeader>
 
-        {/* --- THE NEW BUDGET CONTEXT DISPLAY --- */}
-        <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 my-2 space-y-3">
-          <div className="flex justify-between items-end">
-            <div>
-              <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
-              <h4 className="text-2xl font-bold text-zinc-900">${unallocated.toFixed(2)}</h4>
+          <FormError message={error} />
+          {/* --- THE NEW BUDGET CONTEXT DISPLAY --- */}
+          <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 my-2 space-y-3">
+            <div className="flex justify-between items-end">
+              <div>
+                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
+                <h4 className="text-2xl font-bold text-zinc-900">${unallocated.toFixed(2)}</h4>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-zinc-500 font-medium">Total Income: ${totalIncome.toFixed(2)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Allocated: ${totalAllocated.toFixed(2)}</p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-zinc-500 font-medium">Total Income: ${totalIncome.toFixed(2)}</p>
-              <p className="text-xs text-zinc-500 font-medium">Allocated: ${totalAllocated.toFixed(2)}</p>
-            </div>
-          </div>
-          {/* Progress Bar showing how much of the pie is eaten up */}
-          <Progress
-            value={percentageAllocated}
-            className="h-1.5 bg-zinc-200 [&>div]:bg-emerald-500"
-          />
-        </div>
-        {/* -------------------------------------- */}
-
-        <div className="grid gap-5 py-2">
-          <div className="grid gap-2">
-            <Label htmlFor="cat-name" className="text-zinc-700 font-medium">Category Name</Label>
-            <Input
-              id="cat-name"
-              name="name"
-              placeholder="e.g., Groceries, Car Maintenance"
-              value={form.name}
-              onChange={handleChange}
-              className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
+            {/* Progress Bar showing how much of the pie is eaten up */}
+            <Progress
+              value={percentageAllocated}
+              className="h-1.5 bg-zinc-200 [&>div]:bg-emerald-500"
             />
           </div>
+          {/* -------------------------------------- */}
 
-          <div className="grid gap-2">
-            <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+          <div className="grid gap-5 py-2">
+            <div className="grid gap-2">
+              <Label htmlFor="cat-name" className="text-zinc-700 font-medium">Category Name</Label>
               <Input
-                type="number"
-                placeholder="0.00"
-                name="balance"
-                value={form.balance}
+                id="cat-name"
+                name="name"
+                placeholder="e.g., Groceries, Car Maintenance"
+                value={form.name}
                 onChange={handleChange}
-                className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
               />
             </div>
-          </div>
-        </div>
 
-        <DialogFooter>
-          <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-            Create Category
-          </Button>
-        </DialogFooter>
+            <div className="grid gap-2">
+              <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <Input
+                  type="number"
+                  placeholder="0.00"
+                  name="balance"
+                  value={form.balance}
+                  onChange={handleChange}
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              Create Category
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
