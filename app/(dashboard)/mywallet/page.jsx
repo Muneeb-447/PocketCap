@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Wallet as WalletIcon, Plane, Plus, Home, Utensils, PiggyBank } from "lucide-react";
+import { Wallet as WalletIcon, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/mywallet/AddExpense";
 import { TransferModal } from "@/components/mywallet/TransferModel";
@@ -20,23 +20,43 @@ export default function WalletDashboard() {
   // 1. Grab the raw data arrays from Zustand
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
+  const removeWallet = useFinanceStore((state) => state.removeWallet);
 
   // 2. Calculate Total Income (Safely converting to Number)
   const currentTotal = (incomeSources || []).reduce(
-    (acc, source) => acc + (Number(source.amount) || 0), 
+    (acc, source) => acc + (Number(source.amount) || 0),
     0
   );
 
   // 3. Calculate Total Allocated (Using wallet.balance to match your database!)
   const totalAllocated = (wallets || []).reduce(
-    (acc, wallet) => acc + (Number(wallet.balance) || 0), 
+    (acc, wallet) => acc + (Number(wallet.balance) || 0),
     0
   );
 
   // 4. Calculate what is left over
   const unallocatedFunds = currentTotal - totalAllocated;
 
+  const handleDeleteWallet = async (walletId) => {
 
+    const isConfirmed = window.confirm("Are you sure you want to delete this wallet? This action cannot be undone.");
+
+    if (!isConfirmed) return; 
+
+    try {
+      const res = await fetch(`/api/wallet?id=${walletId}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) throw new Error("Failed to delete wallet");
+      removeWallet(walletId);
+
+
+    } catch (error) {
+      console.error(error);
+      alert("Could not delete the wallet. Please try again.");
+    }
+  };
   return (
     <div className="w-full max-w-5xl mx-auto p-8">
 
@@ -96,47 +116,60 @@ export default function WalletDashboard() {
 
       <div>
 
-      <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
+        <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
 
-        {wallets.map((wallet) => (
-          <Card
-            key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
-            style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
-            className={cn(
-              "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1"
+          {wallets.map((wallet) => (
+            <Card
+              key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
+              style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
+              className={cn(
+                "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1"
 
-            )}
-          >
-            <div className="flex justify-between items-start">
-              <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
+              )}
+            >
+              {/* NEW CODE */}
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
+                  <WalletIcon className="w-5 h-5 text-white" />
+                </div>
 
-                <WalletIcon className="w-5 h-5 text-white" />
+                {/* Wrap the name and button in a flex container */}
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-white tracking-wider opacity-90 uppercase mt-0.5">
+                    {wallet.cardName}
+                  </span>
+
+                  {/* The Delete Button */}
+                  <button
+                    onClick={() => handleDeleteWallet(wallet._id)}
+                    className="p-1.5 bg-white/10 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all opacity-70 hover:opacity-100"
+                    title="Delete Wallet"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <span className="text-sm font-medium text-white tracking-wider opacity-80 uppercase">
-                {wallet.cardName}
-              </span>
-            </div>
 
-            <div>
-              <div className="flex justify-between items-end mb-1">
-                <p className="text-sm opacity-80">Current Balance</p>
+              <div>
+                <div className="flex justify-between items-end mb-1">
+                  <p className="text-sm opacity-80">Current Balance</p>
+                </div>
+                {/* 4. CHANGED: Using the direct balance from your database */}
+                <h3 className="text-3xl font-bold tracking-tight">
+                  ${(wallet.balance || 0).toFixed(2)}
+                </h3>
               </div>
-              {/* 4. CHANGED: Using the direct balance from your database */}
-              <h3 className="text-3xl font-bold tracking-tight">
-                ${(wallet.balance || 0).toFixed(2)}
-              </h3>
-            </div>
-          </Card>
-        ))}
-        {/* 5. The "Add New Category" Button Card */}
-        <AddCategoryModal />
+            </Card>
+          ))}
+          {/* 5. The "Add New Category" Button Card */}
+          <AddCategoryModal />
 
-      </div>
+        </div>
 
-      <div className="pt-6">
+        <div className="pt-6">
 
-        <TransferModal />
-      </div>
+          <TransferModal />
+        </div>
 
       </div>
 

@@ -56,6 +56,11 @@ const useFinanceStore = create((set , get) => ({
     )
   })),
 
+  removeWallet: (walletId) => set((state) => ({
+  // .filter() loops through the array and keeps everything EXCEPT the one that matches the deleted ID
+  wallets: state.wallets.filter((w) => w._id !== walletId)
+})),
+
   getTotalIncome: () => {
     // 1. Grab the current array using get()
     const sources = get().incomeSources || [];
