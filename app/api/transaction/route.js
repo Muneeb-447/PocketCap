@@ -75,9 +75,13 @@ export async function GET(request) {
         // 2. Extract the '?limit=10' from the URL
         const { searchParams } = new URL(request.url);
         const limitParam = searchParams.get("limit");
+        const pageParam = searchParams.get("page");
         
         // Default to 10 if no limit is provided, but cap it at 50 for safety
         const limit = limitParam ? Math.min(parseInt(limitParam), 50) : 10;
+        const page = pageParam ? Math.max(parseInt(pageParam), 1) : 1;
+
+        const skipAmount = (page - 1) * limit;
 
         // 3. Find the User securely
         const dbUser = await User.findOne({ email: session.user.email });
@@ -89,6 +93,7 @@ export async function GET(request) {
         const transactions = await Transaction.find({ user: dbUser._id })
             .sort({ date: -1 })
             .limit(limit)
+            .skip(skipAmount)
             .lean(); // .lean() makes the query faster by returning pure JSON objects
 
         // 6. Send it back to the DataLoader

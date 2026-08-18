@@ -23,7 +23,11 @@ export default function WalletDashboard() {
   const filterWallets =useFinanceStore((state) => state.filterWalltets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
+  // 1. Grab the function reference (This is stable, React is happy!)
+const getActiveWallets = useFinanceStore((state) => state.getActiveWallets);
 
+// 2. Call the function as a normal variable inside your component
+const activeWallets = getActiveWallets();
 
   const currentTotal = (incomeSources || []).reduce(
     (acc, source) => acc + (Number(source.amount) || 0),
@@ -118,7 +122,7 @@ export default function WalletDashboard() {
 
         <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
 
-          {wallets.filter(w=>w.isArchive === false).map((wallet) => (
+          {activeWallets.map((wallet) => (
             <Card
               key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
               style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
