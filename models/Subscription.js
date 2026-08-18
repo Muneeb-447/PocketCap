@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const scheduleTransactionsSchema = new mongoose.Schema({
+const subscriptionSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -38,6 +38,6 @@ const scheduleTransactionsSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-const ScheduleTransactions = mongoose.models.ScheduleTransactions || mongoose.model('ScheduleTransactions', scheduleTransactionsSchema);
+const Subscription = mongoose.models.Subscription || mongoose.model('Subscription', subscriptionSchema);
 
-export default ScheduleTransactions;
+export default Subscription;

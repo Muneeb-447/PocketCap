@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, CalendarClock, Loader2 } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
+import { FormError } from "./ErrorMessage";
 
 export default function ScheduledExpenseModal() {
     const wallets = useFinanceStore(state => state.wallets);
@@ -29,6 +30,8 @@ export default function ScheduledExpenseModal() {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('')
+    const subscriptions = useFinanceStore(state => state.subscriptions);
+    const addSubscription =useFinanceStore(state => state.addSubscriptions)
     const [form, setForm] = useState({ 
         name: "", 
         amount: "", 
@@ -38,38 +41,50 @@ export default function ScheduledExpenseModal() {
     });
 
     // 2. The Submit Handler
-    const handleSubmit = async () => {
-        if (!form.name || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
-            setError("fill in all the fields");
-            return;
-        }
+   const handleSubmit = async (e) => {
+    e.preventDefault()
+    // 1. Clear any previous errors before starting
+    setError("");
 
-        setIsLoading(true);
+    // 2. Validation
+    if (!form.name || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
+        setError("Please fill in all the fields.");
+        return;
+    }
+    setIsLoading(true);
 
-        try {
-            const res = await fetch("/api/subscriptions", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form)
-            });
 
-            if (!res.ok) throw new Error("Failed to save subscription");
+    try {
+        const res = await fetch("/api/subscriptions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(form)
+        });
 
-            setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: "" });
-            setIsOpen(false);
-            
-            // Optional: Re-fetch wallets/transactions here if needed
-        } catch (error) {
-            console.error(error);
-            alert("Something went wrong saving the bill.");
-        } finally {
-            setIsLoading(false);
-        }
-    };
+        if (!res.ok) throw new Error("Failed to save subscription");
+
+        const data = await res.json();
+
+        // 3. Success! Clean up everything.
+        setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: "" });
+        setError(""); // Clear error state on success
+        setIsOpen(false);
+        
+        // 4. Update Zustand (Fixed typo: changed to singular 'addSubscription')
+        addSubscription(data.subscription);
+
+    } catch (error) {
+        console.error(error);
+        // 5. Catch block now uses your UI state instead of a browser alert!
+        setError("Something went wrong saving the bill. Please try again.");
+    } finally {
+        setIsLoading(false);
+    }
+};
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DataLoader />
+            <DataLoader  />
             <DialogTrigger >
                 <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-8 px-3 flex items-center gap-1 shadow-sm transition-colors">
                     <Plus className="w-4 h-4" />
@@ -87,6 +102,7 @@ export default function ScheduledExpenseModal() {
                         Add Subscription / Bill
                     </DialogTitle>
                 </DialogHeader>
+<FormError message={error} />
 
                 <div className="grid gap-5 py-4">
                     <div className="grid gap-2">

@@ -2,21 +2,20 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
-import Subscription from "@/models/ScheduleTransactions";
+import Subscription from "@/models/Subscription";
+import Wallet from "@/models/Wallet";
 
 export async function POST(request) {
     try {
-        // 1. Security Check
+    
         const session = await auth();
         if (!session?.user?.email) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
 
-        // 2. Parse the incoming JSON data from the frontend
         const body = await request.json();
         const { name, amount, walletId, frequency, nextDueDate } = body;
 
-        // Basic Validation
         if (!name || !amount || !walletId || !frequency || !nextDueDate) {
             return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
         }
@@ -24,7 +23,15 @@ export async function POST(request) {
         await dbConnect();
         const dbUser = await User.findOne({ email: session.user.email });
 
-        // 3. Create the new Subscription in MongoDB
+        if (!dbUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
+
+        const wallet = await Wallet.findOne({ _id: walletId, user: dbUser._id });
+        if (!wallet) {
+            return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
+        }
+        
         const newSubscription = await Subscription.create({
             user: dbUser._id,
             wallet: walletId,

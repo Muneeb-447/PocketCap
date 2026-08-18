@@ -1,60 +1,3 @@
-// import { create } from 'zustand';
-
-// const useFinanceStore = create((set, get) => ({
-//   // 1. The Raw State (Holds EVERYTHING, including archived wallets)
-//   wallets: [],
-//   transactions: [],
-//   isLoading: false,
-//   incomeSources: [],
-
-//   // 2. The Base Actions (Keep these PURE - no filtering here!)
-//   setWallets: (wallets) => set({ wallets }),
-
-//   addWallet: (newWallet) => set((state) => ({
-//     wallets: [...state.wallets, newWallet]
-//   })),
-
-//   updateWallet: (updatedWallet) => set((state) => ({
-//     wallets: state.wallets.map((w) =>
-//       w._id === updatedWallet._id ? updatedWallet : w
-//     )
-//   })),
-
-//   removeWallet: (walletId) => set((state) => ({
-//     wallets: state.wallets.filter((w) => w._id !== walletId)
-//   })),
-
-//   // ... (Your income/transaction actions stay exactly the same) ...
-
-//   // ==========================================
-//   // DYNAMIC CALCULATORS & GETTERS (The Magic)
-//   // ==========================================
-
-//   // Use this anywhere in your UI that should ONLY show active wallets
-//   getActiveWallets: () => {
-//     return get().wallets.filter((wallet) => wallet && wallet.isArchive === false);
-//   },
-
-//   getTotalAllocated: () => {
-//     // Only calculate money from ACTIVE wallets
-//     const activeWallets = get().getActiveWallets();
-//     return activeWallets.reduce((acc, wallet) => acc + (wallet.balance || 0), 0);
-//   },
-
-//   getTotalIncome: () => {
-//     const sources = get().incomeSources || [];
-//     return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
-//   },
-
-//   getUnallocatedFunds: () => {
-//     const totalIncome = get().getTotalIncome();
-//     const totalAllocated = get().getTotalAllocated();
-//     return totalIncome - totalAllocated;
-//   },
-// }));
-
-// export default useFinanceStore;
-
 
 import { create } from 'zustand';
 
@@ -66,6 +9,7 @@ const useFinanceStore = create((set, get) => ({
   transactions: [],
   incomeSources: [],
   isLoading: false,
+  subscriptions: [],
 
   // ==========================================
   // 2. WALLET ACTIONS (Pure CRUD)
@@ -139,6 +83,52 @@ const useFinanceStore = create((set, get) => ({
     const totalAllocated = get().getTotalAllocated();
     return totalIncome - totalAllocated;
   },
+
+  // ==========================================
+  // 2. SUBSCRIPTION ACTIONS
+  // ==========================================
+  setSubscriptions: (subscriptions) => set({ subscriptions }),
+
+  addSubscription: (newSubscription) => set((state) => ({
+    subscriptions: [...state.subscriptions, newSubscription]
+  })),
+
+  updateSubscription: (updatedSubscription) => set((state) => ({
+    subscriptions: state.subscriptions.map((sub) =>
+      sub._id === updatedSubscription._id ? updatedSubscription : sub
+    )
+  })),
+
+  removeSubscription: (subscriptionId) => set((state) => ({
+    subscriptions: state.subscriptions.filter((sub) => sub._id !== subscriptionId)
+  })),
+
+  // ==========================================
+  // 3. DYNAMIC CALCULATORS & GETTERS
+  // ==========================================
+  
+  // Filter out 'paused' or 'cancelled' subscriptions
+  getActiveSubscriptions: () => {
+    return get().subscriptions.filter((sub) => sub && sub.status === 'active');
+  },
+
+  // Normalizes weekly, monthly, and yearly bills into a single monthly estimate
+  getTotalMonthlySubscriptions: () => {
+    const activeSubs = get().getActiveSubscriptions();
+    
+    return activeSubs.reduce((acc, sub) => {
+      let normalizedMonthlyAmount = sub.amount || 0;
+      
+      if (sub.frequency === 'weekly') {
+        normalizedMonthlyAmount = sub.amount * 4.333; // Average weeks in a month
+      } else if (sub.frequency === 'yearly') {
+        normalizedMonthlyAmount = sub.amount / 12;
+      }
+      
+      return acc + normalizedMonthlyAmount;
+    }, 0);
+  },
 }));
+
 
 export default useFinanceStore;
