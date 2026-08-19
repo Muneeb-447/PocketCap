@@ -78,6 +78,37 @@ export default function TransactionsPage() {
         }
     }
 
+    const removeSubscription = useFinanceStore((state) => state.removeSubscription)
+
+    const handleDelete = async (id) => {
+        if ((typeof id !== "string" && typeof id !== "number") || String(id).trim() === "") {
+            return;
+        }
+
+        const subscriptionId = String(id).trim();
+        if (subscriptionId.length > 128) {
+            return;
+        }
+
+        try {
+            const res = await fetch(
+                `/api/subscriptions?id=${encodeURIComponent(subscriptionId)}`,
+                {
+                    method: "DELETE",
+                    headers: { Accept: "application/json" },
+                }
+            );
+
+            if (!res.ok) {
+                throw new Error(`Delete failed with status ${res.status}`);
+            }
+
+            removeSubscription(id);
+        } catch (error) {
+            console.error("Failed to delete subscription:", error);
+        }
+    }
+
 
     return (
         <div className="flex flex-col px-5 py-7 gap-8">
@@ -216,6 +247,7 @@ export default function TransactionsPage() {
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
                                     <TableHead className="w-62.5 md:w-75">Subscription / Bill</TableHead>
+                                    <TableHead className="hidden md:table-cell">Wallet</TableHead>
                                     <TableHead className="hidden md:table-cell">Frequency</TableHead>
                                     <TableHead className="hidden sm:table-cell">Next Due</TableHead>
                                     <TableHead className="hidden lg:table-cell">Status</TableHead>
@@ -234,7 +266,7 @@ export default function TransactionsPage() {
                                 ) : (
                                     filteredSubscriptions.map((sub) => {
                                         return (
-                                            <TableRow key={sub._id} className="border-zinc-100">
+                                            <TableRow key={sub._id} className="border-zinc-100 group">
 
                                                 {/* Name & Icon */}
                                                 <TableCell className="font-medium flex items-center gap-3 py-4">
@@ -245,6 +277,11 @@ export default function TransactionsPage() {
                                                         {sub.name}
                                                     </span>
                                                 </TableCell>
+
+                                                {/* Wallet */}
+                                            <TableCell className="py-4 hidden md:table-cell text-zinc-600">
+                                                {wallets.find(w => String(w._id) === String(sub.wallet))?.cardName || "Unknown Wallet"}
+                                            </TableCell>
 
                                                 {/* Frequency */}
                                                 <TableCell className="text-zinc-500 text-sm hidden md:table-cell capitalize">
@@ -265,8 +302,8 @@ export default function TransactionsPage() {
                                                     <Badge
                                                         variant="secondary"
                                                         className={`font-normal capitalize ${sub.status === 'active'
-                                                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                                : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                                                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                                                             }`}
                                                     >
                                                         {sub.status}
@@ -277,10 +314,10 @@ export default function TransactionsPage() {
                                                 <TableCell className="text-right font-bold text-zinc-900">
                                                     -${(sub.amount || 0).toFixed(2)}
                                                 </TableCell>
-                                                 {/* Action Menu (Three dots) */}
-                                    <TableCell className="py-4 text-right">
-                                        <RowActions item={sub}  />
-                                    </TableCell>
+                                                {/* Action Menu (Three dots) */}
+                                                <TableCell className="py-4 text-right">
+                                                    <RowActions item={sub} onDelete={handleDelete} />
+                                                </TableCell>
 
                                             </TableRow>
                                         );

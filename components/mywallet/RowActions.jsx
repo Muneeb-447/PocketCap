@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Button } from '../ui/button'; // Adjust path if needed
+import { Button } from '../ui/button'; 
+import { EditIncomeModal } from './EditIncomeModal'; // Make sure this matches your actual file name!
 
-const RowActions = ({ item, onEdit, onDelete, editLabel = "Edit" }) => {
+const RowActions = ({ item, onDelete, editLabel = "Edit" , UpdateComponent}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    
+    // 1. Brought this state back!
+    const [isEditOpen, setIsEditOpen] = useState(false); 
     const [menuStyle, setMenuStyle] = useState({});
     
     const buttonRef = useRef(null);
@@ -51,14 +55,15 @@ const RowActions = ({ item, onEdit, onDelete, editLabel = "Edit" }) => {
         setIsMenuOpen(!isMenuOpen);
     };
 
+    // 2. Updated this to trigger the local modal state
     const handleEditClick = () => {
         setIsMenuOpen(false); 
-        onEdit(item); // <-- Tell the parent which item to edit!
+        setIsEditOpen(true); 
     };
 
     const handleDeleteClick = () => {
         setIsMenuOpen(false); 
-        onDelete(item._id); // <-- Tell the parent which item to delete!
+        onDelete(item._id); 
     };
 
     return (
@@ -80,6 +85,8 @@ const RowActions = ({ item, onEdit, onDelete, editLabel = "Edit" }) => {
                     className="z-50 w-40 rounded-xl bg-white shadow-lg border border-zinc-200 overflow-hidden text-left animate-in fade-in zoom-in-95 duration-100"
                 >
                     <div className="p-1">
+                        
+                        {/* 3. Restored the actual clickable button */}
                         <button 
                             onClick={handleEditClick}
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
@@ -98,6 +105,11 @@ const RowActions = ({ item, onEdit, onDelete, editLabel = "Edit" }) => {
                     </div>
                 </div>,
                 document.body
+            )}
+
+            {/* 4. Placed the modal wrapper here, passing the 'item' as the source */}
+            {isEditOpen && (
+                <UpdateComponent source={item} onClose={() => setIsEditOpen(false)} />
             )}
         </>
     );

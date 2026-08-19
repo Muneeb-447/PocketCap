@@ -4,6 +4,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
 import RowActions from './RowActions';
+import EditIncomeModal  from './EditIncomeModal';
 import {
     Table,
     TableBody,
@@ -13,8 +14,6 @@ import {
     TableRow
 } from "@/components/ui/table";
 import { AddIncomeModal } from './AddIncomeModel';
-import { EditIncomeModal } from './UpdateIncomeModal';
-import { Button } from '../ui/button';
 const IncomeManager = () => {
 
     const incomeSources = useFinanceStore((state) => state.incomeSources);
@@ -100,7 +99,12 @@ const IncomeManager = () => {
 
                                     {/* Action Menu (Three dots) */}
                                     <TableCell className="py-4 text-right">
-                                        <RowActions item={item} onDelete={handleDelete} />
+                                        <RowActions
+                                            item={item}
+                                            onDelete={handleDelete}
+                                            UpdateComponent={EditIncomeModal}
+                                            editLabel="Edit Income"
+                                        />
                                     </TableCell>
 
                                 </TableRow>

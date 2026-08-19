@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
 
 // Accept 'onClose'
-export function EditIncomeModal({ source, onClose }) {
+export default function EditIncomeModal({ source, onClose }) {
   const [form, setForm] = useState({ name: source.name, amount: source.amount });
   const updateIncomeSource = useFinanceStore((state) => state.updateIncomeSource);
   const [isSubmitting, setIsSubmitting] = useState(false);
