@@ -17,7 +17,10 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  SelectGroup,       // <-- Add this
+  SelectLabel,       // <-- Add this
+  SelectSeparator    // <-- Add this
 } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -30,12 +33,13 @@ import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car } from
 import useFinanceStore from "@/store/useFinanceStore";
 
 export default function AddGoalModal() {
-  const [goalName, setGoalName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState();
-  const [icon, setIcon] = useState("");
-  const wallets = useFinanceStore(state => state.wallets)
-  const [form, setForm] = useState()
+
+
+  const [form, setForm] = useState({ name: "", targetAmount: "", icon: "", targetDate: "" })
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+  }
 
   return (
     <Dialog>
@@ -56,104 +60,111 @@ export default function AddGoalModal() {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-5 py-4">
+        <form >
 
-          <div className="grid gap-2">
-            <Label htmlFor="goal-name" className="text-zinc-700 font-medium">
-              What are you saving for?
-            </Label>
-            {/* Focus Ring - Now Emerald */}
-            <Input
-              id="goal-name"
-              placeholder="e.g., MacBook Pro, Bali Vacation"
-              value={goalName}
-              onChange={(e) => setGoalName(e.target.value)}
-              className="py-5 border-zinc-200 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl"
-            />
-          </div>
+          <div className="grid gap-5 py-4">
 
-          <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label className="text-zinc-700 font-medium">Target Amount</Label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
-                <Input
-                  type="number"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
-                />
+              <Label htmlFor="goal-name" className="text-zinc-700 font-medium">
+                What are you saving for?
+              </Label>
+              {/* Focus Ring - Now Emerald */}
+              <Input
+                id="goal-name"
+                placeholder="e.g., MacBook Pro, Bali Vacation"
+                value={form.name}
+                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label className="text-zinc-700 font-medium">Target Amount</Label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                  <Input
+                    type="number"
+                    placeholder="0.00"
+                    value={form.targetAmount}
+                    onChange={(e) => setForm((prev) => ({ ...prev, targetAmount: e.target.value }))}
+                    className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label className="text-zinc-700 font-medium">Category Icon</Label>
+                <Select value={form.icon} onValueChange={(val) => setForm(prev => ({ ...prev, categoryIcon: val }))}>
+                  {/* Focus Ring - Now Emerald */}
+                  <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-600">
+                    <SelectValue placeholder="Select icon" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-zinc-200 shadow-md max-h-60">
+
+                    {/* Category 1: Major Goals */}
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Major Goals</SelectLabel>
+                      <SelectItem value="home">🏠 Real Estate</SelectItem>
+                      <SelectItem value="car">🚗 Vehicle</SelectItem>
+                      <SelectItem value="education">🎓 Education</SelectItem>
+                      <SelectItem value="wedding">💍 Wedding / Events</SelectItem>
+                      <SelectItem value="baby">🍼 Baby / Kids</SelectItem>
+                    </SelectGroup>
+
+                    <SelectSeparator className="bg-zinc-100" />
+
+                    {/* Category 2: Tech & Hobbies */}
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Tech & Hobbies</SelectLabel>
+                      <SelectItem value="laptop">💻 Tech / Gadgets</SelectItem>
+                      <SelectItem value="camera">📷 Photography</SelectItem>
+                      <SelectItem value="gamepad">🎮 Gaming</SelectItem>
+                    </SelectGroup>
+
+                    <SelectSeparator className="bg-zinc-100" />
+
+                    {/* Category 3: Essentials & Funds */}
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Essentials & Funds</SelectLabel>
+                      <SelectItem value="emergency">🚨 Emergency Fund</SelectItem>
+                      <SelectItem value="health">🏥 Medical / Health</SelectItem>
+                      <SelectItem value="piggybank">🐖 General Savings</SelectItem>
+                    </SelectGroup>
+
+                    <SelectSeparator className="bg-zinc-100" />
+
+                    {/* Category 4: Lifestyle */}
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Lifestyle</SelectLabel>
+                      <SelectItem value="plane">✈️ Travel</SelectItem>
+                      <SelectItem value="gift">🎁 Gifts</SelectItem>
+                    </SelectGroup>
+
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-zinc-700 font-medium">Category Icon</Label>
-              <Select value={icon} onValueChange={setIcon}>
-                {/* Focus Ring - Now Emerald */}
-                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-600">
-                  <SelectValue placeholder="Select icon" />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                  <SelectItem value="laptop">💻 Tech / Gadgets</SelectItem>
-                  <SelectItem value="plane">✈️ Travel</SelectItem>
-                  <SelectItem value="home">🏠 Real Estate</SelectItem>
-                  <SelectItem value="car">🚗 Vehicle</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Wallet Source Dropdown */}
-          <div className="flex flex-row gap-4">
-
-            <div className="grid gap-2 w-1/2">
-              <Label className="text-zinc-700 font-medium">Paid From</Label>
-              <Select
-              // value={form.walletId} onValueChange={(val) => setForm({ ...form, walletId: val })} required
-              >
-
-                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
-                  <SelectValue placeholder="Select a wallet">
-                    {/* {form.walletId
-                                ? wallets.find(w => String(w._id) === form.walletId)?.cardName
-                                : "Origin"
-                              } */}
-                  </SelectValue>
-                </SelectTrigger>
-
-                <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
-                  {wallets.filter(w => w.isArchive === false).map((wallet) => (
-                    <SelectItem key={wallet._id} value={String(wallet._id)}>
-                      {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-
-              </Select>
-            </div>
-
-            <div className="grid gap-2 w-1/2">
+            <div className="grid gap-2 ">
               <Label className="text-zinc-700 font-medium">Target Date</Label>
               <Popover>
-                <PopoverTrigger >
-                  {/* Focus Ring - Now Emerald */}
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full py-5 rounded-xl border-zinc-200 justify-start text-left font-normal focus-visible:ring-emerald-600",
-                      !date && "text-zinc-500"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>Pick a deadline</span>}
-                  </Button>
+                <PopoverTrigger
+                  className={cn(
+                    // We brought in flex, px-4, and bg-white to mimic the missing Button component
+                    "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
+                    !form.targetDate ? "text-zinc-500" : "text-zinc-900"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {form.targetDate ? format(form.targetDate, "PPP") : <span>Pick a deadline</span>}
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0 rounded-xl border-zinc-100 shadow-lg" align="start">
                   <Calendar
                     mode="single"
-                    selected={date}
-                    onSelect={setDate}
+                    selected={form.targetDate}
+                    onSelect={(newDate) => setForm(prev => ({ ...prev, targetDate: newDate }))}
                     initialFocus
                     className="rounded-xl"
                   />
@@ -162,13 +173,14 @@ export default function AddGoalModal() {
             </div>
 
           </div>
-        </div>
 
-        <DialogFooter>
-          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-            Start Saving
-          </Button>
-        </DialogFooter>
+
+          <DialogFooter>
+            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              Start Saving
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
