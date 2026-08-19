@@ -6,9 +6,11 @@ import CashFlowChart from "@/components/savings/CashFlowChart";
 import SavingsCards from "@/components/savings/SavingsCards";
 import { Banknote } from "lucide-react";
 import { Sparkles, TrendingUp, PieChart } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
 
 
 export default function SavingsDashboard() {
+  const wallets = useFinanceStore(state=> state.wallets)
 
   return (
     <div className=" px-4 w-full max-w-5xl mx-auto py-8">

@@ -1,38 +1,41 @@
 "use client";
 import React, { useState } from "react";
 import { format } from "date-fns";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
-import { 
-  Popover, 
-  PopoverContent, 
-  PopoverTrigger 
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
 
 export default function AddGoalModal() {
   const [goalName, setGoalName] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState();
   const [icon, setIcon] = useState("");
+  const wallets = useFinanceStore(state => state.wallets)
+  const [form, setForm] = useState()
 
   return (
     <Dialog>
@@ -54,7 +57,7 @@ export default function AddGoalModal() {
         </DialogHeader>
 
         <div className="grid gap-5 py-4">
-          
+
           <div className="grid gap-2">
             <Label htmlFor="goal-name" className="text-zinc-700 font-medium">
               What are you saving for?
@@ -101,34 +104,64 @@ export default function AddGoalModal() {
             </div>
           </div>
 
-          <div className="grid gap-2">
-            <Label className="text-zinc-700 font-medium">Target Date</Label>
-            <Popover>
-              <PopoverTrigger >
-                {/* Focus Ring - Now Emerald */}
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "w-full py-5 rounded-xl border-zinc-200 justify-start text-left font-normal focus-visible:ring-emerald-600",
-                    !date && "text-zinc-500"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a deadline</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 rounded-xl border-zinc-100 shadow-lg" align="start">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  initialFocus
-                  className="rounded-xl"
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
+          {/* Wallet Source Dropdown */}
+          <div className="flex flex-row gap-4">
 
+            <div className="grid gap-2 w-1/2">
+              <Label className="text-zinc-700 font-medium">Paid From</Label>
+              <Select
+              // value={form.walletId} onValueChange={(val) => setForm({ ...form, walletId: val })} required
+              >
+
+                <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
+                  <SelectValue placeholder="Select a wallet">
+                    {/* {form.walletId
+                                ? wallets.find(w => String(w._id) === form.walletId)?.cardName
+                                : "Origin"
+                              } */}
+                  </SelectValue>
+                </SelectTrigger>
+
+                <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
+                  {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                    <SelectItem key={wallet._id} value={String(wallet._id)}>
+                      {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+
+              </Select>
+            </div>
+
+            <div className="grid gap-2 w-1/2">
+              <Label className="text-zinc-700 font-medium">Target Date</Label>
+              <Popover>
+                <PopoverTrigger >
+                  {/* Focus Ring - Now Emerald */}
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-full py-5 rounded-xl border-zinc-200 justify-start text-left font-normal focus-visible:ring-emerald-600",
+                      !date && "text-zinc-500"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {date ? format(date, "PPP") : <span>Pick a deadline</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 rounded-xl border-zinc-100 shadow-lg" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    initialFocus
+                    className="rounded-xl"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+          </div>
         </div>
 
         <DialogFooter>
