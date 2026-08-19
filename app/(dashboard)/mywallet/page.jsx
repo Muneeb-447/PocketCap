@@ -25,21 +25,17 @@ export default function WalletDashboard() {
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   // 1. Grab the function reference (This is stable, React is happy!)
 const getActiveWallets = useFinanceStore((state) => state.getActiveWallets);
+const getTotalAllocated = useFinanceStore((state) => state.getTotalAllocated);
+const getTotalIncome = useFinanceStore((state) => state.getTotalIncome);
 
 // 2. Call the function as a normal variable inside your component
 const activeWallets = getActiveWallets();
 
-  const currentTotal = (incomeSources || []).reduce(
-    (acc, source) => acc + (Number(source.amount) || 0),
-    0
-  );
+  const totalIncome = getTotalIncome()
 
-  const totalAllocated = (filterWallets || []).reduce(
-    (acc, wallet) => acc + (Number(wallet.balance) || 0),
-    0
-  );
+  const totalAllocated = getTotalAllocated();
 
-  const unallocatedFunds = currentTotal - totalAllocated;
+  const unallocatedFunds = totalIncome - totalAllocated;
 
   const handleDeleteWallet = async (walletId) => {
 
@@ -83,7 +79,7 @@ const activeWallets = getActiveWallets();
             </h2>
             <div className="flex items-baseline gap-2 mb-3">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 tracking-tighter">
-                ${currentTotal.toFixed(2)}
+                ${totalIncome.toFixed(2)}
               </h1>
             </div>
             <p className="text-xs font-semibold text-emerald-700  py-1  ">Received this month</p>
