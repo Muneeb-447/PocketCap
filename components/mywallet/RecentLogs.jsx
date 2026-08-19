@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -12,6 +13,7 @@ import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
+
 
 // 1. Mock Data (Later, this comes from your MongoDB 'Transactions' collection)
 
@@ -29,7 +31,9 @@ export function RecentLogs() {
       {/* Header Area */}
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold text-zinc-900">Recent Transactions</h3>
-        <Button variant="outline" className="text-sm rounded-xl">View All</Button>
+        <Button variant="outline" className="text-sm rounded-xl">
+          <Link href="/transaction">View All</Link>
+        </Button>
       </div>
 
       {/* 2. The Shadcn Table */}
@@ -46,7 +50,7 @@ export function RecentLogs() {
           </TableHeader>
 
           <TableBody>
-            {(transactions || [] ).filter(tx => tx !== undefined).map((tx) => (
+            {(transactions || []).filter(tx => tx !== undefined).map((tx) => (
               <TableRow key={tx._id} className="border-zinc-100 group">
 
                 {/* Description & Category */}
@@ -67,7 +71,7 @@ export function RecentLogs() {
                 {/* Wallet (Hidden on tiny mobile screens) */}
                 <TableCell className="py-4 hidden md:table-cell text-zinc-600">
                   {wallets.find(w => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
-                  
+
                 </TableCell>
 
                 {/* Date (Hidden on tiny mobile screens) */}
@@ -82,7 +86,7 @@ export function RecentLogs() {
                 {/* Amount (Conditional Color Formatting) */}
                 <TableCell className="py-4 text-right font-semibold">
                   <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
-                   {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)}
+                    {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)}
                   </span>
                 </TableCell>
 

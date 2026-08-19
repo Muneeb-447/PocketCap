@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
-import RowActions from './DropDown';
+import RowActions from './RowActions';
 import {
     Table,
     TableBody,
@@ -78,8 +78,8 @@ const IncomeManager = () => {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            (incomeSources || []).map((source) => (
-                                <TableRow key={source._id} className="border-zinc-100 group">
+                            (incomeSources || []).map((item) => (
+                                <TableRow key={item._id} className="border-zinc-100 group">
 
                                     {/* Icon, Name & Type Badge */}
                                     <TableCell className="py-4">
@@ -88,19 +88,19 @@ const IncomeManager = () => {
                                                 <ArrowUpRight className="w-4 h-4" />
                                             </div>
                                             <div>
-                                                <p className="font-medium text-zinc-900">{source.name || "Income"}</p>
+                                                <p className="font-medium text-zinc-900">{item.name || "Income"}</p>
 
                                             </div>
                                         </div>
                                     </TableCell>
 
                                     <TableCell className="py-4 text-right font-semibold text-emerald-600">
-                                        +${(source.amount || 0).toFixed(2)}
+                                        +${(item.amount || 0).toFixed(2)}
                                     </TableCell>
 
                                     {/* Action Menu (Three dots) */}
                                     <TableCell className="py-4 text-right">
-                                        <RowActions source={source} handleDelete={handleDelete} />
+                                        <RowActions item={item} onDelete={handleDelete} />
                                     </TableCell>
 
                                 </TableRow>

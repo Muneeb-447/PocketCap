@@ -17,7 +17,6 @@ export async function POST(request) {
 
         const { name, amount } = body
 
-        console.log("Received POST request with body:", body);
         if (!name) {
             return NextResponse.json({ message: "Income source name is required." }, { status: 400 });
         }
@@ -30,8 +29,6 @@ export async function POST(request) {
             return NextResponse.json({ message: "User not found in database." }, { status: 404 });
         }
 
-        console.log("SESSION EMAIL:", session?.user?.email);
-    console.log("DATABASE USER ID:", dbUser?.id);
     
         const newSource = await Income.create({
             user: dbUser._id,
@@ -39,7 +36,6 @@ export async function POST(request) {
             amount: Number(amount) || 0
         })
 
-        console.log(newSource)
 
         return NextResponse.json(
             { message: "Card created successfully!", income: newSource },

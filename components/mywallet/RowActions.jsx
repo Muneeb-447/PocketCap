@@ -1,22 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom'; // <-- NEW: React's Teleporter!
+import { createPortal } from 'react-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Button } from '../ui/button';
-import { EditIncomeModal } from './UpdateIncomeModal';
+import { Button } from '../ui/button'; // Adjust path if needed
 
-const RowActions = ({ source, handleDelete }) => {
+const RowActions = ({ item, onEdit, onDelete, editLabel = "Edit" }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isEditOpen, setIsEditOpen] = useState(false);
     const [menuStyle, setMenuStyle] = useState({});
     
-    // We need two refs now: one for the button, one for the teleported menu
     const buttonRef = useRef(null);
     const menuRef = useRef(null);
 
-    // 1. Close on outside click
     useEffect(() => {
         const handleClickOutside = (event) => {
-            // Check if they clicked outside BOTH the button and the menu
             if (
                 buttonRef.current && !buttonRef.current.contains(event.target) &&
                 menuRef.current && !menuRef.current.contains(event.target)
@@ -28,7 +23,6 @@ const RowActions = ({ source, handleDelete }) => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    // 2. Close if the user scrolls so the menu doesn't float away
     useEffect(() => {
         const handleScroll = () => setIsMenuOpen(false);
         window.addEventListener("scroll", handleScroll, { passive: true });
@@ -37,44 +31,40 @@ const RowActions = ({ source, handleDelete }) => {
 
     const toggleMenu = () => {
         if (!isMenuOpen && buttonRef.current) {
-            // Calculate exact coordinates of the button
             const rect = buttonRef.current.getBoundingClientRect();
             const spaceBelow = window.innerHeight - rect.bottom;
             
             if (spaceBelow < 190) {
-                // Open UPWARDS
                 setMenuStyle({
                     position: 'fixed',
-                    bottom: window.innerHeight - rect.top -4  ,
-                    right: window.innerWidth - rect.right -12,
+                    bottom: window.innerHeight - rect.top - 4,
+                    right: window.innerWidth - rect.right - 12,
                 });
             } else {
-                // Open DOWNWARDS
                 setMenuStyle({
                     position: 'fixed',
-                    top: rect.bottom -4 ,
-                    right: window.innerWidth - rect.right -12,
+                    top: rect.bottom - 4,
+                    right: window.innerWidth - rect.right - 12,
                 });
             }
         }
         setIsMenuOpen(!isMenuOpen);
     };
 
-    const handleEdit = () => {
+    const handleEditClick = () => {
         setIsMenuOpen(false); 
-        setIsEditOpen(true);  
+        onEdit(item); // <-- Tell the parent which item to edit!
     };
 
-    const triggerDelete = () => {
+    const handleDeleteClick = () => {
         setIsMenuOpen(false); 
-        handleDelete(source._id); 
+        onDelete(item._id); // <-- Tell the parent which item to delete!
     };
 
     return (
         <> 
-            {/* The 3-Dots Trigger Button */}
             <Button 
-                ref={buttonRef} // <-- Attached the ref here
+                ref={buttonRef} 
                 variant="ghost" 
                 size="icon" 
                 onClick={toggleMenu} 
@@ -83,26 +73,23 @@ const RowActions = ({ source, handleDelete }) => {
                 <MoreHorizontal className="w-4 h-4" />
             </Button>
 
-            {/* THE PORTAL: Teleports the menu to the end of the document body! */}
             {isMenuOpen && typeof document !== 'undefined' && createPortal(
                 <div 
-                    ref={menuRef} // <-- Attached the second ref here
+                    ref={menuRef} 
                     style={menuStyle} 
                     className="z-50 w-40 rounded-xl bg-white shadow-lg border border-zinc-200 overflow-hidden text-left animate-in fade-in zoom-in-95 duration-100"
                 >
-   
-                    
                     <div className="p-1">
                         <button 
-                            onClick={handleEdit}
+                            onClick={handleEditClick}
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
                         >
                             <Pencil className="w-4 h-4" />
-                            <span>Edit Source</span>
+                            <span>{editLabel}</span>
                         </button>
                         
                         <button 
-                            onClick={triggerDelete}
+                            onClick={handleDeleteClick}
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                         >
                             <Trash2 className="w-4 h-4" />
@@ -110,12 +97,7 @@ const RowActions = ({ source, handleDelete }) => {
                         </button>
                     </div>
                 </div>,
-                document.body // <-- This tells React EXACTLY where to teleport it
-            )}
-
-            {/* The Edit Modal Wrapper */}
-            {isEditOpen && (
-                <EditIncomeModal source={source} onClose={() => setIsEditOpen(false)} />
+                document.body
             )}
         </>
     );

@@ -6,15 +6,16 @@ export default function DataLoader() {
   const setWallets = useFinanceStore((state) => state.setWallets);
   const setIncomeSources = useFinanceStore((state) => state.setIncomeSources);
   const setTransactions = useFinanceStore((state) => state.setTransactions);
-
+const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
         // 1. Fetch both endpoints at the exact same time for maximum speed
-        const [walletsRes, incomeRes , txRes] = await Promise.all([
+        const [walletsRes, incomeRes , txRes , subsRes] = await Promise.all([
           fetch("/api/wallet"),
           fetch("/api/income"),
-          fetch("/api/transaction?limit=10")
+          fetch("/api/transaction?limit=10"),
+          fetch("/api/subscriptions")
         ]);
 
         if (walletsRes.ok) {
@@ -31,8 +32,11 @@ export default function DataLoader() {
 
         if (txRes.ok) {
           const txData = await txRes.json();
-          
           setTransactions(txData.transactions);
+        }
+        if (subsRes.ok) {
+          const subsData = await subsRes.json();
+          setSubscriptions(subsData.subscriptions);
         }
 
       } catch (error) {
@@ -41,7 +45,7 @@ export default function DataLoader() {
     };
 
     fetchDashboardData();
-  }, [setWallets, setIncomeSources , setTransactions]);
+  }, [setWallets, setIncomeSources , setTransactions , setSubscriptions]);
 
 
   // Inside your DataLoader.jsx useEffect
@@ -74,6 +78,8 @@ useEffect(() => {
     checkSubscriptions();
 
 }, []);
+
+
   // This component is invisible! It just runs the logic in the background.
   return null; 
 }

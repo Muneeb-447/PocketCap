@@ -90,7 +90,7 @@ const useFinanceStore = create((set, get) => ({
   setSubscriptions: (subscriptions) => set({ subscriptions }),
 
   addSubscription: (newSubscription) => set((state) => ({
-    subscriptions: [...state.subscriptions, newSubscription]
+    subscriptions: [...state.subscriptions || [], newSubscription]
   })),
 
   updateSubscription: (updatedSubscription) => set((state) => ({

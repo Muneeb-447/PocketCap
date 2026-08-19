@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState , useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -10,16 +10,10 @@ import { Button } from '@/components/ui/button'
 import useFinanceStore from '@/store/useFinanceStore';
 import { TransactionFilterBar } from '@/components/transactions/TransactionFilter';
 import { ArrowUpRight, ArrowDownRight, ShoppingBag, Utensils, MonitorPlay, CalendarClock, MoreHorizontal, Music, Home, Wifi, Search } from "lucide-react";
+import RowActions from '@/components/mywallet/RowActions';
 import DataLoader from '@/components/DataLoader';
-import TransactionsTabContent from '@/components/transactions/TransactionsTabContent';
 
 
-
-const scheduledPayments = [
-    { id: "SCH-001", name: "Spotify Premium", date: "Aug 11, 2026", amount: 10.99, type: "expense", status: "Pending", icon: Music },
-    { id: "SCH-002", name: "Hostel Rent", date: "Aug 15, 2026", amount: 150.00, type: "expense", status: "Pending", icon: Home },
-    { id: "SCH-003", name: "Internet Bill", date: "Aug 21, 2026", amount: 45.00, type: "expense", status: "Pending", icon: Wifi },
-];
 
 export default function TransactionsPage() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -29,18 +23,19 @@ export default function TransactionsPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const setTransactions = useFinanceStore((state) => state.setTransactions); // Bring in the setter!
+    const subscriptions = useFinanceStore((state) => state.subscriptions);
 
     const getActiveWallets = useFinanceStore((state) => state.getActiveWallets);
 
-// 2. Call the function as a normal variable inside your component
-const activeWallets = getActiveWallets();
+    // 2. Call the function as a normal variable inside your component
+    const activeWallets = getActiveWallets();
     // Dynamically filter the data based on the search bar
-    const filteredRecent = transactions.filter(trx =>
+    const filteredRecent = (transactions || []).filter(trx =>
         trx.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const filteredScheduled = scheduledPayments.filter(pay =>
-        pay.name.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredSubscriptions = (subscriptions || []).filter(sub =>
+        (sub.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     useEffect(() => {
@@ -83,11 +78,11 @@ const activeWallets = getActiveWallets();
         }
     }
 
-    
+
     return (
         <div className="flex flex-col px-5 py-7 gap-8">
 
-<DataLoader />
+            <DataLoader />
             <TransactionFilterBar />
 
             <Tabs defaultValue="recent" className="w-full">
@@ -125,142 +120,167 @@ const activeWallets = getActiveWallets();
 
                 {/* TAB 1: Recent Transactions */}
                 <TabsContent value="recent" className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-1 md:p-2 flex flex-col">
-            <div className="overflow-x-auto">
-                <Table>
-                    <TableHeader>
-                        <TableRow className="border-zinc-100 hover:bg-transparent">
-                            <TableHead className="text-zinc-500 font-medium">Transaction</TableHead>
-                            <TableHead className="text-zinc-500 font-medium hidden md:table-cell">Wallet</TableHead>
-                            <TableHead className="text-zinc-500 font-medium hidden sm:table-cell">Date</TableHead>
-                            <TableHead className="text-zinc-500 font-medium text-right">Amount</TableHead>
-                            <TableHead className="w-12.5"></TableHead>
-                        </TableRow>
-                    </TableHeader>
-
-                    <TableBody>
-                        {/* Empty State Logic */}
-                        {filteredRecent.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5} className="h-32 text-center text-zinc-500">
-                                    No transactions found matching "{searchTerm}"
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            filteredRecent.map((tx) => (
-                                <TableRow key={tx._id} className="border-zinc-100 group">
-
-                                    {/* Description & Category */}
-                                    <TableCell className="py-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`p-2 rounded-lg ${tx.type === 'expense' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                                                {tx.type === 'expense' ? <ArrowDownRight className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
-                                            </div>
-                                            <div>
-                                                <p className="font-medium text-zinc-900">{tx.label || tx.title}</p>
-                                                <Badge variant="secondary" className="mt-1 bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-xs">
-                                                    {tx.category}
-                                                </Badge>
-                                            </div>
-                                        </div>
-                                    </TableCell>
-
-                                    {/* Wallet */}
-                                    <TableCell className="py-4 hidden md:table-cell text-zinc-600">
-                                        {wallets.find(w => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
-                                    </TableCell>
-
-                                    {/* Date */}
-                                    <TableCell className="py-4 hidden sm:table-cell text-zinc-600">
-                                        {new Date(tx.date).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric'
-                                        })}
-                                    </TableCell>
-
-                                    {/* Amount */}
-                                    <TableCell className="py-4 text-right font-semibold">
-                                        <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
-                                            {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)}
-                                        </span>
-                                    </TableCell>
-
-                                    {/* Action Menu */}
-                                    <TableCell className="py-4 text-right">
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <MoreHorizontal className="w-4 h-4" />
-                                        </Button>
-                                    </TableCell>
-
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-
-            {/* THE NEW PAGINATION BUTTON */}
-            {hasMore && filteredRecent.length > 0 && (
-                <div className="flex justify-center pt-6 pb-4 border-t border-zinc-100 mt-auto">
-                    <Button
-                        variant="outline"
-                        onClick={loadMoreTransactions}
-                        disabled={isLoading}
-                        className="rounded-xl px-8 text-zinc-600 hover:text-zinc-900"
-                    >
-                        {isLoading ? "Loading..." : "Load More Transactions"}
-                    </Button>
-                </div>
-            )}
-        </TabsContent>
-
-                {/* TAB 2: Scheduled Payments */}
-                <TabsContent value="scheduled" className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-1 md:p-2 overflow-hidden">
                     <div className="overflow-x-auto">
                         <Table>
-
                             <TableHeader>
-                                <TableRow className="hover:bg-transparent">
-                                    <TableHead className="w-62.5 md:w-75">Subscription / Bill</TableHead>
-                                    <TableHead className="hidden md:table-cell">ID</TableHead>
-                                    <TableHead className="hidden sm:table-cell">Scheduled Date</TableHead>
-                                    <TableHead className="hidden lg:table-cell">Status</TableHead>
-                                    <TableHead className="text-right">Amount</TableHead>
+                                <TableRow className="border-zinc-100 hover:bg-transparent">
+                                    <TableHead className="text-zinc-500 font-medium">Transaction</TableHead>
+                                    <TableHead className="text-zinc-500 font-medium hidden md:table-cell">Wallet</TableHead>
+                                    <TableHead className="text-zinc-500 font-medium hidden sm:table-cell">Date</TableHead>
+                                    <TableHead className="text-zinc-500 font-medium text-right">Amount</TableHead>
+                                    <TableHead className="w-12.5"></TableHead>
                                 </TableRow>
                             </TableHeader>
 
                             <TableBody>
-                                {filteredScheduled.length === 0 ? (
+                                {/* Empty State Logic */}
+                                {filteredRecent.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="h-32 text-center text-zinc-500">
+                                            No transactions found matching "{searchTerm}"
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    filteredRecent.map((tx) => (
+                                        <TableRow key={tx._id} className="border-zinc-100 group">
+
+                                            {/* Description & Category */}
+                                            <TableCell className="py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className={`p-2 rounded-lg ${tx.type === 'expense' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                                                        {tx.type === 'expense' ? <ArrowDownRight className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-medium text-zinc-900">{tx.label || tx.title}</p>
+                                                        <Badge variant="secondary" className="mt-1 bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-xs">
+                                                            {tx.category}
+                                                        </Badge>
+                                                    </div>
+                                                </div>
+                                            </TableCell>
+
+                                            {/* Wallet */}
+                                            <TableCell className="py-4 hidden md:table-cell text-zinc-600">
+                                                {wallets.find(w => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
+                                            </TableCell>
+
+                                            {/* Date */}
+                                            <TableCell className="py-4 hidden sm:table-cell text-zinc-600">
+                                                {new Date(tx.date).toLocaleDateString('en-US', {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    year: 'numeric'
+                                                })}
+                                            </TableCell>
+
+                                            {/* Amount */}
+                                            <TableCell className="py-4 text-right font-semibold">
+                                                <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
+                                                    {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)}
+                                                </span>
+                                            </TableCell>
+
+                                            {/* Action Menu */}
+                                            <TableCell className="py-4 text-right">
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <MoreHorizontal className="w-4 h-4" />
+                                                </Button>
+                                            </TableCell>
+
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+
+                    {/* THE NEW PAGINATION BUTTON */}
+                    {hasMore && filteredRecent.length > 0 && (
+                        <div className="flex justify-center pt-6 pb-4 border-t border-zinc-100 mt-auto">
+                            <Button
+                                variant="outline"
+                                onClick={loadMoreTransactions}
+                                disabled={isLoading}
+                                className="rounded-xl px-8 text-zinc-600 hover:text-zinc-900"
+                            >
+                                {isLoading ? "Loading..." : "Load More Transactions"}
+                            </Button>
+                        </div>
+                    )}
+                </TabsContent>
+
+                {/* TAB 2: Scheduled Payments (Real Data) */}
+                <TabsContent value="scheduled" className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-1 md:p-2 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="w-62.5 md:w-75">Subscription / Bill</TableHead>
+                                    <TableHead className="hidden md:table-cell">Frequency</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Next Due</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Status</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                    <TableHead className="text-right"></TableHead>
+                                </TableRow>
+                            </TableHeader>
+
+                            <TableBody>
+                                {filteredSubscriptions.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={5} className="h-32 text-center text-zinc-500">
                                             No scheduled payments found matching "{searchTerm}"
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    filteredScheduled.map((pay) => {
-                                        const Icon = pay.icon;
+                                    filteredSubscriptions.map((sub) => {
                                         return (
-                                            <TableRow key={pay.id} className={"border-zinc-100"}>
-                                                <TableCell className="font-medium flex items-center gap-3">
+                                            <TableRow key={sub._id} className="border-zinc-100">
+
+                                                {/* Name & Icon */}
+                                                <TableCell className="font-medium flex items-center gap-3 py-4">
                                                     <div className="px-2 py-2.5 rounded-lg bg-zinc-100 text-zinc-600">
-                                                        <Icon className="w-4 h-4" />
+                                                        <CalendarClock className="w-4 h-4" />
                                                     </div>
-                                                    <span className="truncate max-w-37.5 md:max-w-none">{pay.name}</span>
+                                                    <span className="truncate max-w-37.5 md:max-w-none text-zinc-900">
+                                                        {sub.name}
+                                                    </span>
                                                 </TableCell>
 
-                                                <TableCell className="text-zinc-500 text-sm font-mono hidden md:table-cell">{pay.id}</TableCell>
+                                                {/* Frequency */}
+                                                <TableCell className="text-zinc-500 text-sm hidden md:table-cell capitalize">
+                                                    {sub.frequency}
+                                                </TableCell>
 
-                                                <TableCell className="text-zinc-500 hidden sm:table-cell">{pay.date}</TableCell>
+                                                {/* Next Due Date */}
+                                                <TableCell className="text-zinc-500 hidden sm:table-cell">
+                                                    {new Date(sub.nextDueDate).toLocaleDateString('en-US', {
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                        year: 'numeric'
+                                                    })}
+                                                </TableCell>
 
+                                                {/* Status Badge (Dynamic Colors) */}
                                                 <TableCell className="hidden lg:table-cell">
-                                                    <Badge variant="secondary" className="bg-amber-50 text-amber-700 hover:bg-amber-100 font-normal">
-                                                        {pay.status}
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className={`font-normal capitalize ${sub.status === 'active'
+                                                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                                                : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                                                            }`}
+                                                    >
+                                                        {sub.status}
                                                     </Badge>
                                                 </TableCell>
 
+                                                {/* Amount */}
                                                 <TableCell className="text-right font-bold text-zinc-900">
-                                                    -${pay.amount.toFixed(2)}
+                                                    -${(sub.amount || 0).toFixed(2)}
                                                 </TableCell>
+                                                 {/* Action Menu (Three dots) */}
+                                    <TableCell className="py-4 text-right">
+                                        <RowActions item={sub}  />
+                                    </TableCell>
 
                                             </TableRow>
                                         );
@@ -270,7 +290,6 @@ const activeWallets = getActiveWallets();
                         </Table>
                     </div>
                 </TabsContent>
-
             </Tabs>
         </div>
     );

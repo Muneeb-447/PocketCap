@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, CalendarClock, Loader2 } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
-import { FormError } from "./ErrorMessage";
+import { FormError } from "../comp/ErrorMessage";
 
 export default function ScheduledExpenseModal() {
     const wallets = useFinanceStore(state => state.wallets);
@@ -31,7 +31,7 @@ export default function ScheduledExpenseModal() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('')
     const subscriptions = useFinanceStore(state => state.subscriptions);
-    const addSubscription =useFinanceStore(state => state.addSubscriptions)
+    const addSubscription =useFinanceStore(state => state.addSubscription)
     const [form, setForm] = useState({ 
         name: "", 
         amount: "", 
@@ -68,10 +68,11 @@ export default function ScheduledExpenseModal() {
         // 3. Success! Clean up everything.
         setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: "" });
         setError(""); // Clear error state on success
-        setIsOpen(false);
         
         // 4. Update Zustand (Fixed typo: changed to singular 'addSubscription')
         addSubscription(data.subscription);
+        console.log(subscriptions)
+        setIsOpen(false);
 
     } catch (error) {
         console.error(error);

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { CalendarClock, CheckCircle2, CreditCard } from "lucide-react";
-import ScheduledExpenseModal from "../comp/ScheduledExpenseModal";
+import ScheduledExpenseModal from "./ScheduledExpenseModal";
 // Mock Data
 const initialBills = [
   { id: "bill-1", name: "Apartment Rent", amount: 1200.00, daysUntilDue: 3, wallet: "Main Checking" },

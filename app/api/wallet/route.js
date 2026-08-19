@@ -29,9 +29,6 @@ export async function POST(request) {
             return NextResponse.json({ message: "User not found in database." }, { status: 404 });
         }
 
-        console.log("SESSION EMAIL:", session?.user?.email);
-        console.log("DATABASE USER ID:", dbUser?.id);
-
         const newWallet = await Wallet.create({
             user: dbUser._id,
             cardName: name,
@@ -102,9 +99,6 @@ export async function PUT(request) {
             { isArchive: true }, // You just hide it!
             { new: true }
         );
-        // const deletedWallet = await Wallet.findOneAndDelete({
-        //     _id: walletId,
-        // });
 
         if (!archivedWallet) {
             return NextResponse.json({ message: "Wallet not found" }, { status: 404 });

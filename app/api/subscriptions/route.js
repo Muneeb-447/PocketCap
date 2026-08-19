@@ -53,3 +53,33 @@ export async function POST(request) {
         return NextResponse.json({ message: "Server error while creating subscription" }, { status: 500 });
     }
 }
+
+
+
+export async function GET(request) {
+    try {
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        await dbConnect();
+        const dbUser = await User.findOne({ email: session.user.email });
+
+        if (!dbUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
+
+
+        const subscriptions = await Subscription.find({ user: dbUser._id })
+            .sort({ nextDueDate: 1 }) 
+            .lean();
+
+        // 4. Send the data back to the frontend
+        return NextResponse.json({ subscriptions }, { status: 200 });
+
+    } catch (error) {
+        console.error("Fetch Subscriptions Error:", error);
+        return NextResponse.json({ message: "Server error while fetching subscriptions" }, { status: 500 });
+    }
+}
