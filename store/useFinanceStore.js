@@ -10,6 +10,7 @@ const useFinanceStore = create((set, get) => ({
   incomeSources: [],
   isLoading: false,
   subscriptions: [],
+  savings :[],
 
   // ==========================================
   // 2. WALLET ACTIONS (Pure CRUD)
@@ -102,6 +103,44 @@ const useFinanceStore = create((set, get) => ({
   removeSubscription: (subscriptionId) => set((state) => ({
     subscriptions: state.subscriptions.filter((sub) => sub._id !== subscriptionId)
   })),
+
+
+  // ==========================================
+  // 2. SAvings ACTIONS (Pure CRUD)
+  // ==========================================
+  setSavings: (savings) => set({ savings }),
+
+  addSaving: (newSaving) => set((state) => ({
+    savings: [...state.savings, newSaving]
+  })),
+
+  updateSaving: (updatedSaving) => set((state) => ({
+    savings: state.savings.map((s) =>
+      s._id === updatedSaving._id ? updatedSaving : s
+    )
+  })),
+
+  removeSaving: (savingId) => set((state) => ({
+    savings: state.savings.filter((s) => s._id !== savingId)
+  })),
+
+   getTotalSavings: () => {
+    return (get().savings || []).reduce(
+      (acc, saving) => acc + (saving.amount || 0),
+      0
+    );
+  },
+
+  getTotalSavingsTarget: () => {
+    return (get().savings || []).reduce(
+      (acc, saving) => acc + (saving.targetAmount || 0),
+      0
+    );
+  },
+
+  getRemainingSavings: () => {
+    return get().getTotalSavingsTarget() - get().getTotalSavings();
+  },
 
   // ==========================================
   // 3. DYNAMIC CALCULATORS & GETTERS
