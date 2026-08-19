@@ -12,6 +12,7 @@ import { TransactionFilterBar } from '@/components/transactions/TransactionFilte
 import { ArrowUpRight, ArrowDownRight, ShoppingBag, Utensils, MonitorPlay, CalendarClock, MoreHorizontal, Music, Home, Wifi, Search } from "lucide-react";
 import RowActions from '@/components/mywallet/RowActions';
 import DataLoader from '@/components/DataLoader';
+import EditSubscriptionModal from '@/components/dashboard/EditSubscriptionModal';
 
 
 
@@ -279,9 +280,9 @@ export default function TransactionsPage() {
                                                 </TableCell>
 
                                                 {/* Wallet */}
-                                            <TableCell className="py-4 hidden md:table-cell text-zinc-600">
-                                                {wallets.find(w => String(w._id) === String(sub.wallet))?.cardName || "Unknown Wallet"}
-                                            </TableCell>
+                                                <TableCell className="py-4 hidden md:table-cell text-zinc-600">
+                                                    {wallets.find(w => String(w._id) === String(sub.wallet))?.cardName || "Unknown Wallet"}
+                                                </TableCell>
 
                                                 {/* Frequency */}
                                                 <TableCell className="text-zinc-500 text-sm hidden md:table-cell capitalize">
@@ -316,7 +317,12 @@ export default function TransactionsPage() {
                                                 </TableCell>
                                                 {/* Action Menu (Three dots) */}
                                                 <TableCell className="py-4 text-right">
-                                                    <RowActions item={sub} onDelete={handleDelete} />
+                                                    <RowActions
+                                                        item={sub}
+                                                        onDelete={handleDelete}
+                                                        UpdateComponent={EditSubscriptionModal}
+                                                        editLabel="Edit Subcription"
+                                                    />
                                                 </TableCell>
 
                                             </TableRow>

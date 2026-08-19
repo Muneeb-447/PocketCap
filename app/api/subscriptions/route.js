@@ -71,9 +71,21 @@ export async function GET(request) {
         }
 
 
+
         const subscriptions = await Subscription.find({ user: dbUser._id })
             .sort({ nextDueDate: 1 }) 
             .lean();
+
+    for (const sub of subscriptions) {
+        const wallet = await Wallet.findOne({_id : sub.wallet , isArchive : false})
+        if(!wallet){
+            sub.status = "cancelled";
+            await Subscription.updateOne(
+                { _id: sub._id, user: dbUser._id },
+                { $set: { status: "cancelled" } }
+            );
+        }
+    }
 
         // 4. Send the data back to the frontend
         return NextResponse.json({ subscriptions }, { status: 200 });
@@ -123,3 +135,52 @@ export async function DELETE(request) {
         return NextResponse.json({ message: "Server error while deleting" }, { status: 500 });
     }
 }
+
+
+
+export async function PUT(request) {
+    try {
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        const searchParams = request.nextUrl.searchParams;
+        const id = searchParams.get("id");
+        const body = await request.json();
+
+        if (!id) {
+            return NextResponse.json({ message: "Subscription ID is required" }, { status: 400 });
+        }
+        const { name, amount, walletId, frequency, nextDueDate } = body
+
+        await dbConnect();
+        const dbUser = await User.findOne({ email: session.user.email });
+
+        if (!dbUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
+
+         const wallet = await Wallet.findOne({ _id: walletId, user: dbUser._id });
+        if (!wallet) {
+            return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
+        }
+        // 3. Update the subscription matching both the ID and the User
+        const updatedSubscription = await Subscription.findOneAndUpdate({
+            _id: id,
+            user: dbUser._id 
+        }, { ...body, status: "active" }, { new: true });
+
+        if (!updatedSubscription) {
+            return NextResponse.json({ message: "Subscription not found" }, { status: 404 });
+        }
+
+        return NextResponse.json({ message: "Subscription updated successfully", subscription: updatedSubscription }, { status: 200 });
+
+    } catch (error) {
+        console.error("Update Subscription Error:", error);
+        return NextResponse.json({ message: "Server error while updating" }, { status: 500 });
+    }
+}
+
+
