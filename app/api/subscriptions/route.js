@@ -16,7 +16,7 @@ export async function POST(request) {
         const body = await request.json();
         const { name, amount, walletId, frequency, nextDueDate } = body;
 
-        if (!name || !amount || !walletId || !frequency || !nextDueDate) {
+        if (!name?.trim() || amount === undefined || amount === null || amount === "" || !walletId || !frequency || !nextDueDate) {
             return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
         }
 
@@ -169,7 +169,12 @@ export async function PUT(request) {
         const updatedSubscription = await Subscription.findOneAndUpdate({
             _id: id,
             user: dbUser._id 
-        }, { ...body, status: "active" }, { new: true });
+        }, {wallet: walletId,
+            name: name,
+            amount: Number(amount),
+            frequency: frequency,
+            nextDueDate: new Date(nextDueDate),
+            status: 'active' }, { new: true });
 
         if (!updatedSubscription) {
             return NextResponse.json({ message: "Subscription not found" }, { status: 404 });
