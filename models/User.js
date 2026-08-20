@@ -47,7 +47,7 @@ const userSchema = new Schema({
 totalSavings: {
     type: Number,
     default: 0,
-    min: [0.01, "Savings pool cannot be negative"]
+    min: [0.00, "Savings pool cannot be negative"]
 }
 }, {
   timestamps: true,

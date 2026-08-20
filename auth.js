@@ -47,17 +47,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   callbacks: {
     async signIn({ user, account }) {
+     
+      if (account?.provider === "credentials") {
+        return true;
+      }
       if (account.provider === 'google' || account.provider === 'github') {
-        await dbConnect()
         try {
+          await dbConnect()
 
-          const existingUser = User.findOne({ email: user.email })
+          const existingUser = await User.findOne({ email: user.email })
           if (!existingUser) {
             // Create a new user in MongoDB!
             await User.create({
               name: user.name,
               email: user.email,
               isVerified: true, // Google/GitHub already verified their email for us!
+              totalSavings: 0
             });
           }
             return true
