@@ -7,15 +7,17 @@ export default function DataLoader() {
   const setIncomeSources = useFinanceStore((state) => state.setIncomeSources);
   const setTransactions = useFinanceStore((state) => state.setTransactions);
 const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
+const setSavingsCards = useFinanceStore(state=>state.setSavingsCards)
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
         // 1. Fetch both endpoints at the exact same time for maximum speed
-        const [walletsRes, incomeRes , txRes , subsRes ] = await Promise.all([
+        const [walletsRes, incomeRes , txRes , subsRes , savRes ] = await Promise.all([
           fetch("/api/wallet"),
           fetch("/api/income"),
           fetch("/api/transaction?limit=10"),
-          fetch("/api/subscriptions")
+          fetch("/api/subscriptions"),
+          fetch("/api/savings")
         ]);
 
         if (walletsRes.ok) {
@@ -37,6 +39,11 @@ const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
         if (subsRes.ok) {
           const subsData = await subsRes.json();
           setSubscriptions(subsData.subscriptions);
+        }
+
+        if (savRes.ok) {
+          const savData = await savRes.json();
+          setSavingsCards(savData.savingsCards);
         }
 
       } catch (error) {

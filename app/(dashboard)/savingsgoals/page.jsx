@@ -7,7 +7,7 @@ import SavingsCards from "@/components/savings/SavingsCards";
 import { Banknote } from "lucide-react";
 import { Sparkles, TrendingUp, PieChart ,PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
-
+import DataLoader from "@/components/DataLoader";
 
 
 export default function SavingsDashboard() {
@@ -22,7 +22,7 @@ const unallocatedSavings = totalSavings - allocatedSavings;
 
   return (
     <div className=" px-4 w-full max-w-5xl mx-auto py-8">
-
+<DataLoader />
 <div className="mb-8 relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200 shadow-sm">
   {/* Subtle Background Glow Effect */}
   <div className="absolute top-1/2 left-15 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
