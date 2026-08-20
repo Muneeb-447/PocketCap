@@ -52,7 +52,7 @@ const setSavingsCards = useFinanceStore(state=>state.setSavingsCards)
     };
 
     fetchDashboardData();
-  }, [setWallets, setIncomeSources , setTransactions , setSubscriptions]);
+  }, [setWallets, setIncomeSources , setTransactions , setSubscriptions , setSavingsCards]);
 
 
   // Inside your DataLoader.jsx useEffect
@@ -71,7 +71,7 @@ useEffect(() => {
             // If the server actually processed payments, we should force 
             // the DataLoader to re-fetch the wallets so the UI shows the new balances!
             const data = await res.json();
-            if (res.ok && data.message.includes("Successfully")) {
+            if (res.ok && data?.message?.includes("Successfully")) {
                 console.log("Automated payments processed!");
                 // Call your fetchWallets() and fetchTransactions() functions here again 
                 // so Zustand updates the UI instantly with the fresh data!

@@ -27,6 +27,8 @@ export default function WalletDashboard() {
 const getActiveWallets = useFinanceStore((state) => state.getActiveWallets);
 const getTotalAllocated = useFinanceStore((state) => state.getTotalAllocated);
 const getTotalIncome = useFinanceStore((state) => state.getTotalIncome);
+const getUnallocatedFunds = useFinanceStore(state=>state.getUnallocatedFunds)
+const totalSavings = useFinanceStore(state=>state.totalSavings)
 
 // 2. Call the function as a normal variable inside your component
 const activeWallets = getActiveWallets();
@@ -34,8 +36,13 @@ const activeWallets = getActiveWallets();
   const totalIncome = getTotalIncome()
 
   const totalAllocated = getTotalAllocated();
-
-  const unallocatedFunds = totalIncome - totalAllocated;
+  // const unallocatedFunds = getUnallocatedFunds();
+  
+  const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
+  console.log(totalSavings)
+  console.log("Store holds:", useFinanceStore.getState().totalSavings);
+  
+  console.log(unallocatedFunds)
 
   const handleDeleteWallet = async (walletId) => {
 

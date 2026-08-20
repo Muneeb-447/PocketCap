@@ -28,6 +28,7 @@ export function TransferModal(e) {
   const wallets = useFinanceStore((state) => state.wallets);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
+  const totalSavings = useFinanceStore((state) => state.totalSavings);
 
   const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,13 +63,15 @@ export function TransferModal(e) {
         throw new Error(data.message || "Failed to transfer funds");
       }
 
+      
       if(data.updatedFromWallet) updateWallet(data.updatedFromWallet);
       if(data.updatedToWallet) updateWallet(data.updatedToWallet);
       if(data.totalSavings !== undefined) {
         // Update the totalSavings in the Zustand store
         setTotalSavings(data.totalSavings)
       }
-
+console.log(totalSavings)
+console.log("Store holds:", useFinanceStore.getState().totalSavings);
     
       setForm({ amount: "", fromWalletId: "", toWalletId: "" });
       setOpen(false);

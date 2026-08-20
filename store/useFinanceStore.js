@@ -1,7 +1,9 @@
 
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware'; // Add this line
 
-const useFinanceStore = create((set, get) => ({
+const useFinanceStore = create(
+  persist((set, get) => ({
   // ==========================================
   // 1. THE RAW STATE (Holds EVERYTHING)
   // ==========================================
@@ -10,6 +12,8 @@ const useFinanceStore = create((set, get) => ({
   incomeSources: [],
   isLoading: false,
   subscriptions: [],
+  totalSavings: 0,
+
   
 
   // ==========================================
@@ -82,7 +86,8 @@ const useFinanceStore = create((set, get) => ({
   getUnallocatedFunds: () => {
     const totalIncome = get().getTotalIncome();
     const totalAllocated = get().getTotalAllocated();
-    return totalIncome - totalAllocated;
+    const totalSavings = get().totalSavings || 0; 
+    return totalIncome - totalAllocated - totalSavings;
   },
 
   // ==========================================
@@ -109,7 +114,6 @@ const useFinanceStore = create((set, get) => ({
   // 1. THE MAIN POOL (Single Number)
   // -----------------------------------------
   // This is the total raw money you've transferred into savings.
-  totalSavings: 0,
   
   setTotalSavings: (amount) => set({ totalSavings: Number(amount) }),
 
@@ -148,8 +152,10 @@ const useFinanceStore = create((set, get) => ({
   },
 
   // UNALLOCATED: Main Savings Pool - Allocated Funds
+  // UNALLOCATED: Main Savings Pool - Allocated Funds
   getUnallocatedSavings: () => {
-    return get().totalSavingsPool - get().getAllocatedSavings();
+    // Changed totalSavingsPool to totalSavings to match your state variable!
+    return (get().totalSavings || 0) - get().getAllocatedSavings();
   },
 
   // (Optional) Total target goal across all cards combined
@@ -185,7 +191,12 @@ const useFinanceStore = create((set, get) => ({
       return acc + normalizedMonthlyAmount;
     }, 0);
   },
-}));
+    }),
+    {
+      name: 'smart-spend-storage', // The name of the key in localStorage
+    }
+  )
+);
 
 
 export default useFinanceStore;
