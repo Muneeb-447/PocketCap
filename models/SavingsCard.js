@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
 
-const savingSchema = new mongoose.Schema(
+const savingsCardSchema = new mongoose.Schema(
     {
-        // Security Check: Ties the savings goal directly to the logged-in user
         user: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
@@ -19,7 +18,6 @@ const savingSchema = new mongoose.Schema(
             required: true,
             min: [0, "Target amount cannot be negative"],
         },
-        // Tracks the current progress towards the goal
         savedAmount: {
             type: Number,
             default: 0,
@@ -29,7 +27,6 @@ const savingSchema = new mongoose.Schema(
             type: Date,
             required: true,
         },
-        // Stores the string name of the Lucide icon (e.g., "Car", "Plane", "Home")
         categoryIcon: {
             type: String,
             required: true,
@@ -42,5 +39,6 @@ const savingSchema = new mongoose.Schema(
     }
 );
 
-// This prevents Mongoose from crashing in Next.js hot-reloads
-export default mongoose.models.Saving || mongoose.model("Saving", savingSchema);
+const SavingsCard = mongoose.models.SavingCard || mongoose.model("SavingsCard", savingsCardSchema);
+
+export default SavingsCard

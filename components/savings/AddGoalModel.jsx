@@ -29,16 +29,66 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car } from "lucide-react";
+import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car , PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 
 export default function AddGoalModal() {
 
 
-  const [form, setForm] = useState({ name: "", targetAmount: "", icon: "", targetDate: "" })
+  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
+  const addSavingsCard = useFinanceStore((state) => state.addSavingsCard);
 
-  const handleSubmit = (e) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [isOpen, setIsOpen] = useState(false); // Controls the modal
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setError("")
+
+    if (!form.name || !form.targetAmount || !form.targetDate) {
+      setError("Please fill in all required fields.");
+      setIsSubmitting(false);
+      return;
+    }
+    if (Number(form.targetAmount) <= 0) {
+      setError("Target amount must be greater than zero.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      setIsSubmitting(true)
+      const res = await fetch("/api/savings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to create savings goal");
+      }
+
+      // Instantly inject the new card into your UI via Zustand!
+      addSavingsCard(data.savingsCard);
+
+      // Reset the form and close the modal
+      setForm({
+        name: "",
+        targetAmount: "",
+        targetDate: null,
+        categoryIcon: "PiggyBank"
+      });
+      setIsOpen(false);
+
+    } catch (err) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsSubmitting(false);
+    }
+
   }
 
   return (
@@ -60,7 +110,7 @@ export default function AddGoalModal() {
           </DialogTitle>
         </DialogHeader>
 
-        <form >
+        <form onSubmit={handleSubmit}>
 
           <div className="grid gap-5 py-4">
 
@@ -96,7 +146,7 @@ export default function AddGoalModal() {
 
               <div className="grid gap-2">
                 <Label className="text-zinc-700 font-medium">Category Icon</Label>
-                <Select value={form.icon} onValueChange={(val) => setForm(prev => ({ ...prev, categoryIcon: val }))}>
+                <Select value={form.categoryIcon} onValueChange={(val) => setForm(prev => ({ ...prev, categoryIcon: val }))}>
                   {/* Focus Ring - Now Emerald */}
                   <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-600">
                     <SelectValue placeholder="Select icon" />
@@ -176,8 +226,8 @@ export default function AddGoalModal() {
 
 
           <DialogFooter>
-            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Start Saving
+            <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" >
+              {isSubmitting ? "Creating..." : "Start Saving"}
             </Button>
           </DialogFooter>
         </form>
