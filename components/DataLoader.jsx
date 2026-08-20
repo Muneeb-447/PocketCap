@@ -11,7 +11,7 @@ const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
     const fetchDashboardData = async () => {
       try {
         // 1. Fetch both endpoints at the exact same time for maximum speed
-        const [walletsRes, incomeRes , txRes , subsRes] = await Promise.all([
+        const [walletsRes, incomeRes , txRes , subsRes ] = await Promise.all([
           fetch("/api/wallet"),
           fetch("/api/income"),
           fetch("/api/transaction?limit=10"),

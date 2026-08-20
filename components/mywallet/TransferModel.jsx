@@ -14,7 +14,8 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  SelectGroup, SelectLabel
 } from "@/components/ui/select";
 import { Button } from "../ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,9 +27,12 @@ export function TransferModal(e) {
 
   const wallets = useFinanceStore((state) => state.wallets);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
+  const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
 
   const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = useState(false);
+  
   const [error, setError] = useState("");
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -57,8 +61,15 @@ export function TransferModal(e) {
       if (!res.ok) {
         throw new Error(data.message || "Failed to transfer funds");
       }
-      updateWallet(data.updatedFromWallet);
-      updateWallet(data.updatedToWallet);
+
+      if(data.updatedFromWallet) updateWallet(data.updatedFromWallet);
+      if(data.updatedToWallet) updateWallet(data.updatedToWallet);
+      if(data.totalSavings !== undefined) {
+        // Update the totalSavings in the Zustand store
+        setTotalSavings(data.totalSavings)
+      }
+
+    
       setForm({ amount: "", fromWalletId: "", toWalletId: "" });
       setOpen(false);
     } catch (err) {
@@ -69,7 +80,7 @@ export function TransferModal(e) {
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger >
         {/* Blue for Neutral internal movement */}
         <Button className="bg-blue-500 hover:bg-blue-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
@@ -112,20 +123,33 @@ export function TransferModal(e) {
                 <Select value={form.fromWalletId}
                   onValueChange={(val) => setForm({ ...form, fromWalletId: val })} required>
                   <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-blue-500">
-                    <SelectValue placeholder="Origin">
+
+                    <SelectValue placeholder="Select a wallet">
                       {form.fromWalletId
                         ? wallets.find(w => String(w._id) === form.fromWalletId)?.cardName
-                        : "Origin"
+                        : "Select a wallet"
                       }
                     </SelectValue>
 
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                    {wallets.filter(w=>w.isArchive === false).map((wallet) => (
-                      <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
-                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Savings</SelectLabel>
+                      <SelectItem value="savings_wallet">
+                        💰 Savings Pool
                       </SelectItem>
-                    ))}
+                    </SelectGroup>
+
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
+                      {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                        <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
+                          {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+
                   </SelectContent>
                 </Select>
               </div>
@@ -135,19 +159,31 @@ export function TransferModal(e) {
                 <Label className="text-zinc-700 font-medium">To</Label>
                 <Select value={form.toWalletId} onValueChange={(val) => setForm({ ...form, toWalletId: val })} required>
                   <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-blue-500">
-                    <SelectValue placeholder="Origin">
-                      {form.fromWalletId
+                    <SelectValue placeholder="Select a wallet">
+                      {form.toWalletId
                         ? wallets.find(w => String(w._id) === form.toWalletId)?.cardName
-                        : "Origin"
+                        : "Select a wallet"
                       }
                     </SelectValue>
                   </SelectTrigger>
+
                   <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                    {wallets.filter(w=>w.isArchive === false).map((wallet) => (
-                      <SelectItem key={wallet._id} value={String(wallet._id)}>
-                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Savings</SelectLabel>
+                      <SelectItem value="savings_wallet">
+                        💰 Savings Pool
                       </SelectItem>
-                    ))}
+                    </SelectGroup>
+
+                    <SelectGroup>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
+                      {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                        <SelectItem key={wallet._id} value={String(wallet._id)}>
+                          {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -155,7 +191,7 @@ export function TransferModal(e) {
           </div>
 
           <DialogFooter>
-            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            <Button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
               Confirm Transfer
             </Button>
           </DialogFooter>

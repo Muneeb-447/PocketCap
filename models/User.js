@@ -43,6 +43,12 @@ const userSchema = new Schema({
   verifyCodeExpiry: {
     type: Date,
   },
+
+totalSavings: {
+    type: Number,
+    default: 0,
+    min: [0.01, "Savings pool cannot be negative"]
+}
 }, {
   timestamps: true,
   // 4. ADDED: Tells Mongoose to include virtual fields when converting to JSON

@@ -10,7 +10,7 @@ const useFinanceStore = create((set, get) => ({
   incomeSources: [],
   isLoading: false,
   subscriptions: [],
-  savings :[],
+  
 
   // ==========================================
   // 2. WALLET ACTIONS (Pure CRUD)
@@ -105,41 +105,59 @@ const useFinanceStore = create((set, get) => ({
   })),
 
 
-  // ==========================================
-  // 2. SAvings ACTIONS (Pure CRUD)
-  // ==========================================
-  setSavings: (savings) => set({ savings }),
+  // -----------------------------------------
+  // 1. THE MAIN POOL (Single Number)
+  // -----------------------------------------
+  // This is the total raw money you've transferred into savings.
+  totalSavings: 0,
+  
+  setTotalSavings: (amount) => set({ totalSavings: Number(amount) }),
 
-  addSaving: (newSaving) => set((state) => ({
-    savings: [...state.savings, newSaving]
+  // -----------------------------------------
+  // 2. THE SAVINGS CARDS (Array)
+  // -----------------------------------------
+  // This holds all your individual goal cards (Car, Home, etc.)
+  savingsCards: [],
+
+  setSavingsCards: (cards) => set({ savingsCards: cards }),
+  
+  addSavingsCard: (newCard) => set((state) => ({
+    savingsCards: [...state.savingsCards, newCard]
   })),
 
-  updateSaving: (updatedSaving) => set((state) => ({
-    savings: state.savings.map((s) =>
-      s._id === updatedSaving._id ? updatedSaving : s
+  updateSavingsCard: (updatedCard) => set((state) => ({
+    savingsCards: state.savingsCards.map((card) =>
+      card._id === updatedCard._id ? updatedCard : card
     )
   })),
 
-  removeSaving: (savingId) => set((state) => ({
-    savings: state.savings.filter((s) => s._id !== savingId)
+  removeSavingsCard: (cardId) => set((state) => ({
+    savingsCards: state.savingsCards.filter((card) => card._id !== cardId)
   })),
 
-   getTotalSavings: () => {
-    return (get().savings || []).reduce(
-      (acc, saving) => acc + (saving.amount || 0),
+  // -----------------------------------------
+  // 3. THE CALCULATIONS (Getters)
+  // -----------------------------------------
+  
+  // ALOCATED: Sums up the funds sitting inside all the individual cards
+  getAllocatedSavings: () => {
+    return (get().savingsCards || []).reduce(
+      (acc, card) => acc + (card.savedAmount || 0), 
       0
     );
   },
 
+  // UNALLOCATED: Main Savings Pool - Allocated Funds
+  getUnallocatedSavings: () => {
+    return get().totalSavingsPool - get().getAllocatedSavings();
+  },
+
+  // (Optional) Total target goal across all cards combined
   getTotalSavingsTarget: () => {
-    return (get().savings || []).reduce(
-      (acc, saving) => acc + (saving.targetAmount || 0),
+    return (get().savingsCards || []).reduce(
+      (acc, card) => acc + (card.targetAmount || 0),
       0
     );
-  },
-
-  getRemainingSavings: () => {
-    return get().getTotalSavingsTarget() - get().getTotalSavings();
   },
 
   // ==========================================

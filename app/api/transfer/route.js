@@ -6,17 +6,13 @@ import User from "@/models/User";
 
 export async function POST(request) {
     try {
-        const session =await auth()
-
+        const session = await auth();
         if (!session?.user?.email) {
-            return NextResponse.json({ message: "User is Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
 
-        await dbConnect()
-
-        const body = await request.json()
-        const { fromWalletId, toWalletId, amount } = body;
-
+        await dbConnect();
+        const { fromWalletId, toWalletId, amount } = await request.json();
         const transferAmount = Number(amount);
 
         if (!fromWalletId || !toWalletId || !transferAmount || transferAmount <= 0) {
@@ -31,27 +27,94 @@ export async function POST(request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
-        const fromWallet = await Wallet.findOne({ _id: fromWalletId, user: dbUser._id });
-        const toWallet = await Wallet.findOne({ _id: toWalletId, user: dbUser._id });
+        // --- SCENARIO 1: Wallet to Savings Pool ---
+        if (toWalletId === "savings_wallet") {
+            // Find wallet AND ensure it has enough funds in one single query!
+            const fromWallet = await Wallet.findOneAndUpdate(
+                { _id: fromWalletId, user: dbUser._id, balance: { $gte: transferAmount } },
+                { $inc: { balance: -transferAmount } },
+                { new: true }
+            );
 
-        if (!fromWallet || !toWallet) {
-            return NextResponse.json({ message: "One or both wallets not found" }, { status: 404 });
+            if (!fromWallet) {
+                return NextResponse.json({ message: "Wallet not found or insufficient funds" }, { status: 400 });
+            }
+
+            // Safely increment user's savings
+            const updatedUser = await User.findByIdAndUpdate(
+                dbUser._id,
+                { $inc: { totalSavings: transferAmount } },
+                { new: true }
+            );
+
+            return NextResponse.json({ 
+                message: "Transferred to savings", 
+                updatedFromWallet: fromWallet, 
+                totalSavings: updatedUser.totalSavings 
+            }, { status: 200 });
+        } 
+        
+        // --- SCENARIO 2: Savings Pool to Wallet ---
+        else if (fromWalletId === "savings_wallet") {
+            if (dbUser.totalSavings < transferAmount) {
+                return NextResponse.json({ message: "Insufficient funds in savings" }, { status: 400 });
+            }
+
+            const updatedUser = await User.findByIdAndUpdate(
+                dbUser._id,
+                { $inc: { totalSavings: -transferAmount } },
+                { new: true }
+            );
+
+            const toWallet = await Wallet.findOneAndUpdate(
+                { _id: toWalletId, user: dbUser._id },
+                { $inc: { balance: transferAmount } },
+                { new: true }
+            );
+
+            if (!toWallet) {
+                // Rollback if wallet doesn't exist
+                await User.findByIdAndUpdate(dbUser._id, { $inc: { totalSavings: transferAmount } });
+                return NextResponse.json({ message: "Destination wallet not found" }, { status: 404 });
+            }
+
+            return NextResponse.json({ 
+                message: "Transferred from savings", 
+                updatedToWallet: toWallet, 
+                totalSavings: updatedUser.totalSavings 
+            }, { status: 200 });
+        } 
+        
+        // --- SCENARIO 3: Wallet to Wallet ---
+        else {
+            const fromWallet = await Wallet.findOneAndUpdate(
+                { _id: fromWalletId, user: dbUser._id, balance: { $gte: transferAmount } },
+                { $inc: { balance: -transferAmount } },
+                { new: true }
+            );
+
+            if (!fromWallet) {
+                return NextResponse.json({ message: "Source wallet not found or insufficient funds" }, { status: 400 });
+            }
+
+            const toWallet = await Wallet.findOneAndUpdate(
+                { _id: toWalletId, user: dbUser._id },
+                { $inc: { balance: transferAmount } },
+                { new: true }
+            );
+
+            if (!toWallet) {
+                // Rollback if destination wallet doesn't exist
+                await Wallet.findByIdAndUpdate(fromWalletId, { $inc: { balance: transferAmount } });
+                return NextResponse.json({ message: "Destination wallet not found" }, { status: 404 });
+            }
+
+            return NextResponse.json({ 
+                message: "Wallet to wallet transfer successful", 
+                updatedFromWallet: fromWallet, 
+                updatedToWallet: toWallet 
+            }, { status: 200 });
         }
-
-        // 6. The Overdraft Check
-        if (fromWallet.balance < transferAmount) {
-            return NextResponse.json({ message: "Insufficient funds in the source wallet" }, { status: 400 });
-        }
-
-        fromWallet.balance -= transferAmount;
-        toWallet.balance += transferAmount;
-
-        await fromWallet.save();
-        await toWallet.save();
-
-     
-
-        return NextResponse.json({ message: "Wallets balance updated", updatedFromWallet: fromWallet, updatedToWallet: toWallet, transferAmount }, { status: 200 })
 
     } catch (error) {
         console.error("Transfer Error:", error);
