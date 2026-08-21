@@ -19,7 +19,7 @@ export default function AddFundsModal({ goalName, amountRemaining }) {
   
 
     return (
-        <Dialog>
+        <Dialog> 
             {/* 1. The Trigger Button - Now Emerald */}
             <DialogTrigger className="w-full" >
                 <Button className="w-full bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-5 transition-all group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">

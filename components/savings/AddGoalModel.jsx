@@ -34,13 +34,12 @@ import useFinanceStore from "@/store/useFinanceStore";
 
 export default function AddGoalModal() {
 
-
-  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
   const addSavingsCard = useFinanceStore((state) => state.addSavingsCard);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [isOpen, setIsOpen] = useState(false); // Controls the modal
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -92,7 +91,7 @@ export default function AddGoalModal() {
   }
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {/* 1. The Trigger Button - Now Emerald */}
       <DialogTrigger >
         <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
@@ -101,7 +100,7 @@ export default function AddGoalModal() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+      <DialogContent className="sm:max-w-[26.5625rem] rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
           {/* Target Icon - Now Emerald */}
           <DialogTitle className="text-xl font-bold flex items-center gap-2">

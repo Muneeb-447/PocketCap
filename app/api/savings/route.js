@@ -100,7 +100,7 @@ export async function PUT(request) {
         }
 
         await dbConnect();
-
+ 
         const body = await request.json();
         const { name, targetAmount, targetDate, categoryIcon } = body;
 

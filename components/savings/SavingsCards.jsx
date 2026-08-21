@@ -7,22 +7,20 @@ import AddFundsModal from "@/components/savings/AddFunds";
 import RemoveFundsModal from './RemoveFundsModal';
 import useFinanceStore from '@/store/useFinanceStore';
 import RowActions from '../mywallet/RowActions';
-import EditIncomeModal from '../mywallet/EditIncomeModal';
+import EditGoalModal from './EditGoalModal';
 
-const SavingsCards = () => {
+const SavingsCards = ({UpdateComponent}) => {
   const savingsCards = useFinanceStore(state => state.savingsCards)
   const removeSavingsCard = useFinanceStore(state => state.removeSavingsCard)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
 
   const handleDelete = async (id) => {
 
     setIsSubmitting(true)
     setError("")
     try {
-
-
-
       const res = await fetch(`/api/savings?id=${id}`, {
         method: "DELETE",
       })
@@ -59,7 +57,7 @@ const SavingsCards = () => {
               {/* Top Row: Icon, Status Badge, and More Options */}
               <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-emerald-50 rounded-xl">
-                  <Icon className="w-6 h-6 text-emerald-600" />
+                  {/* <Icon className="w-6 h-6 text-emerald-600" /> */}
                 </div>
 
                 {/* Wrapped the Badge and new Icon in a flex container */}
@@ -81,7 +79,7 @@ const SavingsCards = () => {
                   <RowActions
                     item={goal}
                     onDelete={handleDelete}
-                    UpdateComponent={EditIncomeModal}
+                   UpdateComponent={EditGoalModal}
                     editLabel="Edit Goal"
                   />
                 </div>
