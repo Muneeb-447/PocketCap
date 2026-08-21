@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/co
 import { usePathname } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import SidebarNavigation from './SidebarNavigation';
+import SidebarNavigation from '../comp/SidebarNavigation';
 
 
 

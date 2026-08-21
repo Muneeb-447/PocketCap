@@ -39,10 +39,7 @@ const activeWallets = getActiveWallets();
   // const unallocatedFunds = getUnallocatedFunds();
   
   const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
-  console.log(totalSavings)
-  console.log("Store holds:", useFinanceStore.getState().totalSavings);
-  
-  console.log(unallocatedFunds)
+
 
   const handleDeleteWallet = async (walletId) => {
 

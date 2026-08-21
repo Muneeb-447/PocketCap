@@ -1,31 +1,30 @@
-
+"use client"
 import React from 'react';
 import { Wallet, TrendingUp, PiggyBank } from 'lucide-react';
 import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
-import RecentTransactions from '@/components/comp/RecentTransactions';
-import MyWallet from '@/components/comp/MyWallet';
-import { redirect } from "next/navigation";
-import { Button } from '@/components/ui/button';
-import { auth } from "@/auth";
+import RecentTransactions from '@/components/dashboard/RecentTransactions';
+import MyWallet from '@/components/dashboard/MyWallet';
+
 import ScheduledPayments from '@/components/dashboard/ScheduledPayments';
 import { DashboardFilterBar } from '@/components/comp/Filter';
 import Logout from '@/components/dashboard/Logout';
-export default async function DashboardPage() {
+import useFinanceStore from '@/store/useFinanceStore';
+export default function DashboardPage() {
 
-  const session = await auth();
+  const getTotalIncome = useFinanceStore(state=>state.getTotalIncome)
+  const getTotalSpendings = useFinanceStore(state=>state.getTotalSpendings)
+  const totalSavings = useFinanceStore(state=>state.totalSavings)
+  const totalIncome = getTotalIncome()
+  const totalSpendings = getTotalSpendings()
 
-  // The Bouncer: If no session exists, kick them out to the login page
-  if (!session) {
-    redirect("/login");
-  }
   return (
     // The Master Canvas Wrapper
     <div className="flex flex-col gap-8 px-6 lg:px-8 py-6">
 
-<DashboardFilterBar />
-<Logout />
+      <DashboardFilterBar />
+      <Logout />
 
-  
+
       {/* ROW 1: The KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Card 1: Total Balance (Dark Theme) */}
@@ -39,7 +38,7 @@ export default async function DashboardPage() {
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold">$12,450.00</span>
+            <span className="text-3xl font-bold">${totalIncome.toFixed(2)}</span>
           </div>
 
           <div className="mt-4 text-sm text-emerald-400 flex items-center gap-1">
@@ -60,7 +59,7 @@ export default async function DashboardPage() {
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-zinc-900">$3,210.50</span>
+            <span className="text-3xl font-bold text-zinc-900">${totalSpendings.toFixed(2)}</span>
           </div>
 
           <div className="mt-4 text-sm text-zinc-500">
@@ -78,7 +77,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-zinc-900">$850.00</span>
+            <span className="text-3xl font-bold text-zinc-900">${totalSavings.toFixed(2)}</span>
           </div>
           <div className="mt-4 text-sm text-zinc-500">
             <span>Towards 2 active goals</span>
@@ -111,11 +110,11 @@ export default async function DashboardPage() {
 
           <div className=" flex flex-col gap-1 ">
 
-            <div className='h-78'>
+            {/* <div className='h-78'>
               <MyWallet />
-            </div>
+            </div> */}
 
-            <div className='h-95'>
+            <div className='h-160'>
               <RecentTransactions />
 
             </div>

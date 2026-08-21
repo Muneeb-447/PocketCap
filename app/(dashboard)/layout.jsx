@@ -1,7 +1,7 @@
 
 import react from "react"
-import Navbar from '@/components/comp/DashboardTobBar'
-import DashboardSidebar from "@/components/comp/DashboardSidebar"
+import Navbar from '@/components/dashboard/DashboardTobBar'
+import DashboardSidebar from "@/components/dashboard/DashboardSidebar"
 
 export default function DashboardLayout({ children }) {
   return <>

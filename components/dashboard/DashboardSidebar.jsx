@@ -1,6 +1,6 @@
 
 
-import SidebarNavigation from './SidebarNavigation';
+import SidebarNavigation from '../comp/SidebarNavigation';
 
 import Link from 'next/link';
 const DashboardSidebar = () => {

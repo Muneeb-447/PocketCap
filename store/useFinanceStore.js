@@ -14,7 +14,6 @@ const useFinanceStore = create(
   subscriptions: [],
   totalSavings: 0,
 
-  
 
   // ==========================================
   // 2. WALLET ACTIONS (Pure CRUD)
@@ -59,6 +58,7 @@ const useFinanceStore = create(
   // ==========================================
   setTransactions: (transactions) => set({ transactions }),
 
+
   addTransaction: (newTransaction) => set((state) => ({
     transactions: [newTransaction, ...state.transactions]
   })),
@@ -82,6 +82,12 @@ const useFinanceStore = create(
     const sources = get().incomeSources || [];
     return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
   },
+
+  getTotalSpendings: ()=>{
+    const transactions = get().transactions || [];
+    return transactions.reduce((acc , transaction)=> acc + (transaction.amount || 0), 0)
+  } ,
+
 
   getUnallocatedFunds: () => {
     const totalIncome = get().getTotalIncome();
