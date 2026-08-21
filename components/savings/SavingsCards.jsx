@@ -11,7 +11,36 @@ import EditIncomeModal from '../mywallet/EditIncomeModal';
 
 const SavingsCards = () => {
   const savingsCards = useFinanceStore(state => state.savingsCards)
-  const handleDelete = async(e)=>{
+  const removeSavingsCard = useFinanceStore(state => state.removeSavingsCard)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleDelete = async (id) => {
+
+    setIsSubmitting(true)
+    setError("")
+    try {
+
+
+
+      const res = await fetch(`/api/savings?id=${id}`, {
+        method: "DELETE",
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to delete");
+      }
+
+      const data = await res.json()
+      removeSavingsCard(id)
+
+    }
+    catch (error) {
+      setError(error.message || "An error occurred")
+    } finally {
+      setIsSubmitting(false)
+    }
 
   }
 
@@ -21,45 +50,40 @@ const SavingsCards = () => {
         const Icon = goal.categoryIcon;
         // The Math Engine: Calculate percentage and remaining amount
         const progressPercentage = Math.min(Math.round((goal.savedAmount / goal.targetAmount) * 100), 100);
-        const amountRemaining = goal.targetAmount - goal.savedAmount; 
+        const amountRemaining = goal.targetAmount - goal.savedAmount;
 
         return (
           <Card key={goal._id} className="border-zinc-200 shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition-shadow group">
             <CardContent className="p-6">
-              
+
               {/* Top Row: Icon, Status Badge, and More Options */}
               <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-emerald-50 rounded-xl">
                   <Icon className="w-6 h-6 text-emerald-600" />
                 </div>
-                
+
                 {/* Wrapped the Badge and new Icon in a flex container */}
                 <div className="flex items-center gap-3">
-                  <Badge 
-                    variant="secondary" 
-                    className={`text-[10px] uppercase tracking-wider font-semibold ${
-                      goal.status === 'on-track' 
-                        ? 'bg-emerald-100 text-emerald-700' 
-                        : 'bg-amber-100 text-amber-700'
-                    }`}
+                  <Badge
+                    variant="secondary"
+                    className={`text-[10px] uppercase tracking-wider font-semibold ${goal.status === 'on-track'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-amber-100 text-amber-700'
+                      }`}
                   >
                     {goal.status === 'on-track' ? (
-                      <span className="flex items-center gap-1"><TrendingUp className="w-3 h-3"/> On Track</span>
+                      <span className="flex items-center gap-1"><TrendingUp className="w-3 h-3" /> On Track</span>
                     ) : (
-                      <span className="flex items-center gap-1"><AlertCircle className="w-3 h-3"/> Behind</span>
+                      <span className="flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Behind</span>
                     )}
                   </Badge>
 
-                  {/* Added the horizontal icon here */}
-                  {/* <button className="text-zinc-400 hover:text-zinc-700 transition-colors focus:outline-none">
-                    <MoreHorizontal className="w-5 h-5" />
-                  </button> */}
                   <RowActions
-                                            item={goal}
-                                            onDelete={handleDelete}
-                                            UpdateComponent={EditIncomeModal}
-                                            editLabel="Edit Income"
-                                        />
+                    item={goal}
+                    onDelete={handleDelete}
+                    UpdateComponent={EditIncomeModal}
+                    editLabel="Edit Goal"
+                  />
                 </div>
               </div>
 
@@ -82,9 +106,9 @@ const SavingsCards = () => {
                   <span>${amountRemaining.toLocaleString()} to go</span>
                 </div>
                 {/* Tailwind trick to override default Shadcn color to Emerald */}
-                <Progress 
-                  value={progressPercentage} 
-                  className="h-1.75 bg-zinc-100 [&>div]:bg-emerald-500" 
+                <Progress
+                  value={progressPercentage}
+                  className="h-1.75 bg-zinc-100 [&>div]:bg-emerald-500"
                 />
               </div>
 
