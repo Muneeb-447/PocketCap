@@ -11,6 +11,7 @@ import Logout from '@/components/dashboard/Logout';
 import useFinanceStore from '@/store/useFinanceStore';
 import DataLoader from '@/components/DataLoader';
 import BarChart from '@/components/dashboard/BarChart';
+import PiChart from '@/components/dashboard/PiChart';
 
 export default function DashboardPage() {
 
@@ -118,6 +119,7 @@ export default function DashboardPage() {
           <div className="">
             <ScheduledPayments />
 <BarChart />
+<PiChart />
           </div>
 
         </div>
