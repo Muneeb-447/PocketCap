@@ -274,10 +274,20 @@ export default function TransactionsPage() {
                                                     <div className="px-2 py-2.5 rounded-lg bg-zinc-100 text-zinc-600">
                                                         <CalendarClock className="w-4 h-4" />
                                                     </div>
-                                                    <span className="truncate max-w-37.5 md:max-w-none text-zinc-900">
-                                                        {sub.name}
-                                                    </span>
+                                                    <div className='flex flex-col gap-0.5'>
+                                                        <span className="truncate font-semibold max-w-37.5 md:max-w-none text-zinc-900">
+                                                            {sub.name}
+                                                        </span>
+
+                                                        <Badge variant="secondary" className={`text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 ${sub.dueIn <= 3 ? 'bg-red-100 text-red-700' : 'bg-zinc-200/50 text-zinc-600'}`}>
+                                                            {sub.dueIn <= 1 ? 'Due Soon' : `In ${sub.dueIn} days`}
+                                                        </Badge>
+
+                                                    </div>
+
+
                                                 </TableCell>
+
 
                                                 {/* Wallet */}
                                                 <TableCell className="py-4 hidden md:table-cell text-zinc-600">

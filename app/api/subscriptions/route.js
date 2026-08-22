@@ -7,7 +7,7 @@ import Wallet from "@/models/Wallet";
 
 export async function POST(request) {
     try {
-    
+
         const session = await auth();
         if (!session?.user?.email) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -18,6 +18,12 @@ export async function POST(request) {
 
         if (!name?.trim() || amount === undefined || amount === null || amount === "" || !walletId || !frequency || !nextDueDate) {
             return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+        }
+
+        const parsedAmount = Number(amount);
+        const dueDate = new Date(nextDueDate);
+        if (!Number.isFinite(parsedAmount) || Number.isNaN(dueDate.getTime())) {
+            return NextResponse.json({ message: "Invalid amount or due date" }, { status: 400 });
         }
 
         await dbConnect();
@@ -31,21 +37,28 @@ export async function POST(request) {
         if (!wallet) {
             return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
         }
-        
+
+        const currentDate = new Date();
+        // 1. Get the difference in milliseconds
+        const diffInMilliseconds = dueDate - currentDate;
+        // 2. Convert to days (1000 ms * 60 sec * 60 min * 24 hrs)
+        const dueInDays = Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
+
         const newSubscription = await Subscription.create({
             user: dbUser._id,
             wallet: walletId,
             name: name,
-            amount: Number(amount),
+            amount: parsedAmount,
             frequency: frequency,
-            nextDueDate: new Date(nextDueDate),
-            status: 'active' // Ensure it starts as active
+            nextDueDate: dueDate,
+            status: 'active', // Ensure it starts as active
+            dueIn : dueInDays
         });
 
         // 4. Send success response back to the frontend
-        return NextResponse.json({ 
-            message: "Subscription created successfully", 
-            subscription: newSubscription 
+        return NextResponse.json({
+            message: "Subscription created successfully",
+            subscription: newSubscription
         }, { status: 201 });
 
     } catch (error) {
@@ -73,19 +86,26 @@ export async function GET(request) {
 
 
         const subscriptions = await Subscription.find({ user: dbUser._id })
-            .sort({ nextDueDate: 1 }) 
+            .sort({ nextDueDate: 1 })
             .lean();
 
-    for (const sub of subscriptions) {
-        const wallet = await Wallet.findOne({_id : sub.wallet , isArchive : false})
-        if(!wallet){
-            sub.status = "cancelled";
-            await Subscription.updateOne(
-                { _id: sub._id, user: dbUser._id },
-                { $set: { status: "cancelled" } }
-            );
+        const currentDate = new Date();
+        const dueDate = new Date(dbUser.nextDueDate);
+        // 1. Get the difference in milliseconds
+        const diffInMilliseconds = dueDate - currentDate;
+        // 2. Convert to days (1000 ms * 60 sec * 60 min * 24 hrs)
+        const dueInDays = Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
+
+        for (const sub of subscriptions) {
+            const wallet = await Wallet.findOne({ _id: sub.wallet, isArchive: false })
+            if (!wallet) {
+                sub.status = "cancelled";
+                await Subscription.updateOne(
+                    { _id: sub._id, user: dbUser._id },
+                    { $set: { status: "cancelled", dueIn: dueInDays } }
+                );
+            }
         }
-    }
 
         // 4. Send the data back to the frontend
         return NextResponse.json({ subscriptions }, { status: 200 });
@@ -121,7 +141,7 @@ export async function DELETE(request) {
         // 3. Delete the subscription matching both the ID and the User
         const deletedSubscription = await Subscription.findOneAndDelete({
             _id: id,
-            user: dbUser._id 
+            user: dbUser._id
         });
 
         if (!deletedSubscription) {
@@ -161,20 +181,22 @@ export async function PUT(request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
-         const wallet = await Wallet.findOne({ _id: walletId, user: dbUser._id });
+        const wallet = await Wallet.findOne({ _id: walletId, user: dbUser._id });
         if (!wallet) {
             return NextResponse.json({ message: "Wallet not found" }, { status: 404 });
         }
         // 3. Update the subscription matching both the ID and the User
         const updatedSubscription = await Subscription.findOneAndUpdate({
             _id: id,
-            user: dbUser._id 
-        }, {wallet: walletId,
+            user: dbUser._id
+        }, {
+            wallet: walletId,
             name: name,
             amount: Number(amount),
             frequency: frequency,
             nextDueDate: new Date(nextDueDate),
-            status: 'active' }, { new: true });
+            status: 'active'
+        }, { new: true });
 
         if (!updatedSubscription) {
             return NextResponse.json({ message: "Subscription not found" }, { status: 404 });

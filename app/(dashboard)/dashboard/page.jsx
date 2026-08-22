@@ -1,14 +1,16 @@
 "use client"
 import React from 'react';
 import { Wallet, TrendingUp, PiggyBank } from 'lucide-react';
-import WorkingCapitalChart from '@/components/comp/WorkingCapitalChart';
+import WorkingCapitalChart from '@/components/dashboard/WorkingCapitalChart';
 import RecentTransactions from '@/components/dashboard/RecentTransactions';
 import MyWallet from '@/components/dashboard/MyWallet';
 
-import ScheduledPayments from '@/components/dashboard/ScheduledPayments';
+import ScheduledPayments from '@/components/dashboard/RecentSubscriptions';
 import { DashboardFilterBar } from '@/components/comp/Filter';
 import Logout from '@/components/dashboard/Logout';
 import useFinanceStore from '@/store/useFinanceStore';
+import DataLoader from '@/components/DataLoader';
+
 export default function DashboardPage() {
 
   const getTotalIncome = useFinanceStore(state=>state.getTotalIncome)
@@ -16,14 +18,26 @@ export default function DashboardPage() {
   const totalSavings = useFinanceStore(state=>state.totalSavings)
   const totalIncome = getTotalIncome()
   const totalSpendings = getTotalSpendings()
+  const getMonthlySpendings = useFinanceStore((state) => state.getMonthlySpendings);
+  const selectedMonth = useFinanceStore((state) => state.selectedMonth);
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const totalThisMonth = getMonthlySpendings();
 
   return (
     // The Master Canvas Wrapper
     <div className="flex flex-col gap-8 px-6 lg:px-8 py-6">
-
+<DataLoader />
       <DashboardFilterBar />
       <Logout />
 
+
+      <h2 className="text-3xl font-bold text-zinc-900 mt-2">
+        
+      </h2>
 
       {/* ROW 1: The KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-6">
@@ -38,7 +52,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold">${totalIncome.toFixed(2)}</span>
+            <span className="text-3xl font-bold">${totalIncome.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
           </div>
 
           <div className="mt-4 text-sm text-emerald-400 flex items-center gap-1">
@@ -52,14 +66,14 @@ export default function DashboardPage() {
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200">
 
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-medium text-zinc-500">Total Spending</h2>
+            <h2 className="text-sm font-medium text-zinc-500">Total Spendings in {monthNames[selectedMonth]}</h2>
             <div className="p-2 bg-red-50 rounded-lg">
               <TrendingUp className="w-5 h-5 text-red-500 rotate-180" />
             </div>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-zinc-900">${totalSpendings.toFixed(2)}</span>
+            <span className="text-3xl font-bold text-zinc-900">${totalThisMonth.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
           </div>
 
           <div className="mt-4 text-sm text-zinc-500">

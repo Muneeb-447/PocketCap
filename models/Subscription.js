@@ -22,12 +22,15 @@ const subscriptionSchema = new mongoose.Schema({
   },
   frequency: {
     type: String,
-    enum: ['weekly', 'monthly', 'yearly'], 
+    enum: ['weekly', 'monthly', 'yearly'],
     required: true,
   },
   nextDueDate: {
     type: Date,
     required: true,
+  },
+  dueIn: {
+    type: Number
   },
   status: {
     type: String,
