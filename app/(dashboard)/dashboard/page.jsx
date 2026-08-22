@@ -15,11 +15,13 @@ export default function DashboardPage() {
 
   const getTotalIncome = useFinanceStore(state=>state.getTotalIncome)
   const getTotalSpendings = useFinanceStore(state=>state.getTotalSpendings)
-  const totalSavings = useFinanceStore(state=>state.totalSavings)
+  // const totalSavings = useFinanceStore(state=>state.totalSavings)
   const totalIncome = getTotalIncome()
   const totalSpendings = getTotalSpendings()
   const getMonthlySpendings = useFinanceStore((state) => state.getMonthlySpendings);
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
+  const getMonthlySavings = useFinanceStore(state=>state.getMonthlySavings)
+  const monthlySavings = getMonthlySavings();
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -33,7 +35,6 @@ export default function DashboardPage() {
 <DataLoader />
       <DashboardFilterBar />
       <Logout />
-
 
       <h2 className="text-3xl font-bold text-zinc-900 mt-2">
         
@@ -85,13 +86,13 @@ export default function DashboardPage() {
         {/* Card 3: Total Saved (Light Theme) */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-medium text-zinc-500">Total Saved</h2>
+            <h2 className="text-sm font-medium text-zinc-500">Total Saved in {monthNames[selectedMonth]}</h2>
             <div className="p-2 bg-emerald-50 rounded-lg">
               <PiggyBank className="w-5 h-5 text-emerald-600" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-zinc-900">${totalSavings.toFixed(2)}</span>
+            <span className="text-3xl font-bold text-zinc-900">${monthlySavings.toFixed(2)}</span>
           </div>
           <div className="mt-4 text-sm text-zinc-500">
             <span>Towards 2 active goals</span>

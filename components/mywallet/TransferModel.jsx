@@ -23,17 +23,16 @@ import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
 
-export function TransferModal(e) {
+export function TransferModal() {
 
   const wallets = useFinanceStore((state) => state.wallets);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
-  const totalSavings = useFinanceStore((state) => state.totalSavings);
+  const addSavingsTransaction = useFinanceStore(state=>state.addSavingsTransaction)
 
   const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
-  
   const [error, setError] = useState("");
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -67,11 +66,9 @@ export function TransferModal(e) {
       if(data.updatedFromWallet) updateWallet(data.updatedFromWallet);
       if(data.updatedToWallet) updateWallet(data.updatedToWallet);
       if(data.totalSavings !== undefined) {
-        // Update the totalSavings in the Zustand store
         setTotalSavings(data.totalSavings)
       }
-console.log(totalSavings)
-console.log("Store holds:", useFinanceStore.getState().totalSavings);
+      if(data.newTransaction) addSavingsTransaction(data.newTransaction)
     
       setForm({ amount: "", fromWalletId: "", toWalletId: "" });
       setOpen(false);
@@ -194,8 +191,8 @@ console.log("Store holds:", useFinanceStore.getState().totalSavings);
           </div>
 
           <DialogFooter>
-            <Button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Confirm Transfer
+            <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+              {isSubmitting ? "Transferring..." : "Confirm Transfer"}
             </Button>
           </DialogFooter>
 

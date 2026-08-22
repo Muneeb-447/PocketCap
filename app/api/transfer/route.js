@@ -3,6 +3,8 @@ import { auth } from "@/auth";
 import dbConnect from "@/lib/mongodb";
 import Wallet from "@/models/Wallet";
 import User from "@/models/User";
+import Transaction from "@/models/Transaction";
+import SavingsTransaction from "@/models/SavingsTransaction";
 
 export async function POST(request) {
     try {
@@ -27,64 +29,103 @@ export async function POST(request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
+       
+
         // --- SCENARIO 1: Wallet to Savings Pool ---
         if (toWalletId === "savings_wallet") {
-            // Find wallet AND ensure it has enough funds in one single query!
+
+            
+            // 1. Deduct from the regular wallet
             const fromWallet = await Wallet.findOneAndUpdate(
                 { _id: fromWalletId, user: dbUser._id, balance: { $gte: transferAmount } },
                 { $inc: { balance: -transferAmount } },
                 { new: true }
             );
 
+            // 2. If it fails (insufficient funds or bad ID), just stop. No rollback needed!
             if (!fromWallet) {
-                return NextResponse.json({ message: "Wallet not found or insufficient funds" }, { status: 400 });
+                return NextResponse.json({ message: "Source wallet not found or insufficient funds" }, { status: 400 });
             }
 
-            // Safely increment user's savings
+            // 3. Create the Savings Transaction record
+            const transaction = await SavingsTransaction.create({
+                user: dbUser._id,
+                name: "Transfer to Savings", // Made this more descriptive
+                amount: transferAmount,
+                date: new Date(),
+                type: 'addition' // Changed from deduction to addition
+            });
+
             const updatedUser = await User.findByIdAndUpdate(
                 dbUser._id,
                 { $inc: { totalSavings: transferAmount } },
                 { new: true }
             );
 
-            return NextResponse.json({ 
-                message: "Transferred to savings", 
-                updatedFromWallet: fromWallet, 
-                totalSavings: updatedUser.totalSavings 
+            return NextResponse.json({
+                message: "Transferred to savings",
+                updatedFromWallet: fromWallet,
+                newTransaction: transaction,
+                totalSavings: updatedUser.totalSavings,
             }, { status: 200 });
-        } 
-        
+        }
+
         // --- SCENARIO 2: Savings Pool to Wallet ---
         else if (fromWalletId === "savings_wallet") {
-            if (dbUser.totalSavings < transferAmount) {
+
+            // 1. Calculate true total savings
+            const savingsTransactions = await SavingsTransaction.find({ user: dbUser._id });
+
+            const currentTotalSavings = savingsTransactions.reduce((acc, transaction) => {
+                if (transaction.type === 'addition') {
+                    return acc + (transaction.amount || 0);
+                } else if (transaction.type === 'deduction') {
+                    return acc - (transaction.amount || 0);
+                }
+                return acc;
+            }, 0);
+
+            // 2. Check if they have enough money
+            if (currentTotalSavings < transferAmount) {
                 return NextResponse.json({ message: "Insufficient funds in savings" }, { status: 400 });
             }
 
-            const updatedUser = await User.findByIdAndUpdate(
-                dbUser._id,
-                { $inc: { totalSavings: -transferAmount } },
-                { new: true }
-            );
-
+            // 3. Add funds to the normal Wallet
             const toWallet = await Wallet.findOneAndUpdate(
                 { _id: toWalletId, user: dbUser._id },
                 { $inc: { balance: transferAmount } },
                 { new: true }
             );
 
+            // If wallet doesn't exist, stop immediately (no rollback needed because we haven't deducted anything yet!)
             if (!toWallet) {
-                // Rollback if wallet doesn't exist
-                await User.findByIdAndUpdate(dbUser._id, { $inc: { totalSavings: transferAmount } });
                 return NextResponse.json({ message: "Destination wallet not found" }, { status: 404 });
             }
 
-            return NextResponse.json({ 
-                message: "Transferred from savings", 
-                updatedToWallet: toWallet, 
-                totalSavings: updatedUser.totalSavings 
+            // 4. Record the withdrawal in the Savings Ledger
+            const transaction = await SavingsTransaction.create({
+                user: dbUser._id,
+                name: "Transfer to Wallet",
+                amount: transferAmount,
+                date: new Date(),
+                type: 'deduction' // <-- This subtracts from their savings!
+            });
+
+            // 5. Update the quick-cache total on the User model
+            const updatedUser = await User.findByIdAndUpdate(
+                dbUser._id,
+                { $inc: { totalSavings: -transferAmount } },
+                { new: true }
+            );
+
+            return NextResponse.json({
+                message: "Transferred from savings",
+                updatedToWallet: toWallet,
+                newTransaction: transaction,
+                totalSavings: updatedUser.totalSavings
             }, { status: 200 });
-        } 
-        
+        }
+
         // --- SCENARIO 3: Wallet to Wallet ---
         else {
             const fromWallet = await Wallet.findOneAndUpdate(
@@ -109,10 +150,10 @@ export async function POST(request) {
                 return NextResponse.json({ message: "Destination wallet not found" }, { status: 404 });
             }
 
-            return NextResponse.json({ 
-                message: "Wallet to wallet transfer successful", 
-                updatedFromWallet: fromWallet, 
-                updatedToWallet: toWallet 
+            return NextResponse.json({
+                message: "Wallet to wallet transfer successful",
+                updatedFromWallet: fromWallet,
+                updatedToWallet: toWallet
             }, { status: 200 });
         }
 

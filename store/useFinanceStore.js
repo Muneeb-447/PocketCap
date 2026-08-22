@@ -212,8 +212,53 @@ const useFinanceStore = create(
         const isExpense = transaction.type ? transaction.type === "expense" : true;
         return matchesMonth && matchesYear && isExpense;
       })
-      .reduce((acc , transaction)=> acc + (Number(transaction.amount) || 0),0)
-    }
+        .reduce((acc, transaction) => acc + (Number(transaction.amount) || 0), 0)
+    },
+    // ==========================================
+    // 1. STATE VARIABLES
+    // ==========================================
+    savingsTransactions: [],          // Stores all ledger history
+    isSavingsLoading: false,          // Loading state for fetching transactions
+    savingsError: null,               // Error tracking
+
+    // ==========================================
+    // 2. STATE ACTIONS (SETTERS / MUTATORS)
+    // ==========================================
+
+    // Set all fetched savings transactions
+    setSavingsTransactions: (savingsTransactions) => set({ savingsTransactions }),
+
+    // Add a single new transaction (used immediately after a successful transfer)
+    addSavingsTransaction: (newTransaction) =>
+      set((state) => ({
+        savingsTransactions: [newTransaction, ...state.savingsTransactions],
+      })),
+
+    // Calculates total savings balance (All-time)
+    getTotalSavingsBalance: () => {
+      const transactions = get().savingsTransactions || [];
+      return transactions.reduce((acc, t) => {
+        const amount = Number(t.amount) || 0;
+        return t.type === "addition" ? acc + amount : acc - amount;
+      }, 0);
+    },
+
+    // Calculates net savings for the currently selected month and year
+    getMonthlySavings: () => {
+      const { savingsTransactions = [], selectedMonth, selectedYear } = get();
+
+      return savingsTransactions
+        .filter((t) => {
+          const tDate = new Date(t.date || t.createdAt);
+          const matchesMonth = (tDate.getMonth() === selectedMonth);
+          const matchesYear = (tDate.getFullYear() === selectedYear);
+          return matchesMonth && matchesYear;
+        })
+        .reduce((acc, t) => {
+          const amount = Number(t.amount) || 0;
+          return t.type === "addition" ? acc + amount : acc - amount;
+        }, 0);
+    },
   }),
     {
       name: 'smart-spend-storage', // The name of the key in localStorage
