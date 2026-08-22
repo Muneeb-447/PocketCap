@@ -11,15 +11,49 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormError } from "../comp/ErrorMessage";
+import { Target, Plus } from "lucide-react";
+import useFinanceStore from "@/store/useFinanceStore";
 
-import { Target, Plus} from "lucide-react";
-
-export default function AddFundsModal({ goalName, amountRemaining }) {
+export default function AddFundsModal({ goalName, amountRemaining , goalId }) {
     const [amount, setAmount] = useState("");
-  
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const updateSavingsCard = useFinanceStore((state) => state.updateSavingsCard);
+
+    const handleAddFunds = async (id, amount) => {
+        if (!amount || Number(amount) <= 0) {
+            setError("Please enter an amount greater than zero.");
+            return; // Stops the function here so the fetch never runs
+        }
+        try {
+setIsSubmitting(true)
+            const res = await fetch(`/api/savings/addfunds?id=${id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ amountToAdd: amount }),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                setError(data.message || "Failed to add funds");
+                throw new Error(data.message || "Failed to add funds");
+            }
+
+            updateSavingsCard(data.savingsCard);
+
+        } catch (error) {
+            console.error("Error adding funds:", error.message);
+        }finally{
+            setIsSubmitting(false)
+        }
+    };
 
     return (
-        <Dialog> 
+        <Dialog>
             {/* 1. The Trigger Button - Now Emerald */}
             <DialogTrigger className="w-full" >
                 <Button className="w-full bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-5 transition-all group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">
@@ -36,7 +70,7 @@ export default function AddFundsModal({ goalName, amountRemaining }) {
                         Add Funds To Goals
                     </DialogTitle>
                 </DialogHeader>
-
+<FormError message={error} />
                 <div className="grid gap-2">
                     <Label className="text-zinc-700 font-medium">Amount <span className="text-xs text-zinc-500">($600 Remaining)</span></Label>
                     <div className="relative ">
@@ -53,7 +87,7 @@ export default function AddFundsModal({ goalName, amountRemaining }) {
                 </div>
 
                 <DialogFooter>
-                    <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+                    <Button type='button' className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" onClick={()=>{handleAddFunds(goalId , amount)}}>
                         Confirm Transfer
                     </Button>
                 </DialogFooter>

@@ -8,6 +8,7 @@ export default function DataLoader() {
   const setTransactions = useFinanceStore((state) => state.setTransactions);
 const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
 const setSavingsCards = useFinanceStore(state=>state.setSavingsCards)
+const updateSavingsCards = useFinanceStore(state=>state.updateSavingsCard)
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
@@ -52,7 +53,7 @@ const setSavingsCards = useFinanceStore(state=>state.setSavingsCards)
     };
 
     fetchDashboardData();
-  }, [setWallets, setIncomeSources , setTransactions , setSubscriptions , setSavingsCards]);
+  }, [setWallets, setIncomeSources , setTransactions , setSubscriptions , setSavingsCards , updateSavingsCards]);
 
 
   // Inside your DataLoader.jsx useEffect

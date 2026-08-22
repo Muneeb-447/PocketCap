@@ -11,11 +11,55 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import useFinanceStore from "@/store/useFinanceStore";
+import { FormError } from "../comp/ErrorMessage";
 
-import { Target, Plus , Minus } from "lucide-react";
+import { Target, Plus, Minus } from "lucide-react";
 
-export default function RemoveFundsModal({ goalName, amountRemaining }) {
+export default function RemoveFundsModal({ goalName, amountRemaining , goalId }) {
     const [amount, setAmount] = useState("");
+    const updateSavingsCard = useFinanceStore((state) => state.updateSavingsCard);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+
+    const handleRemoveFunds = async (id, amount) => {
+        const amountToRemove = Number(amount);
+
+        if (!amount || !Number.isFinite(amountToRemove) || amountToRemove <= 0) {
+            setError("Please enter a valid amount.");
+            return;
+        }
+
+        try {
+            setError("");
+            setIsSubmitting(true);
+            const res = await fetch(`/api/savings/removefunds?id=${id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ amountToRemove }),
+            });
+
+            const data = await res.json();
+            console.log("Remove Funds Response:", data);
+            console.log("Remove Funds Response Status:", res.status);
+
+            if (!res.ok) {
+                setError(data.message || "Failed to remove funds");
+                throw new Error(data.message || "Failed to remove funds");
+            }
+
+            updateSavingsCard(data.savingsCard);
+
+        } catch (error) {
+            console.error("Error removing funds:", error.message);
+        } finally {
+            setIsSubmitting(false)
+        }
+    };
+
 
 
     return (
@@ -37,8 +81,10 @@ export default function RemoveFundsModal({ goalName, amountRemaining }) {
                     </DialogTitle>
                 </DialogHeader>
 
+<FormError message={error} />
+
                 <div className="grid gap-2">
-                    <Label className="text-zinc-700 font-medium">Amount <span className="text-xs text-zinc-500">($600 Remaining)</span></Label>
+                    <Label className="text-zinc-700 font-medium">Amount <span className="text-xs text-zinc-500">(${amountRemaining ?? 0} Remaining)</span></Label>
                     <div className="relative ">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
                         <Input
@@ -53,8 +99,8 @@ export default function RemoveFundsModal({ goalName, amountRemaining }) {
                 </div>
 
                 <DialogFooter>
-                    <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-                        Confirm Transfer
+                    <Button type="button" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" onClick={() => handleRemoveFunds(goalId, amount)}>
+                        {isSubmitting ? "Removing..." : "Confirm Transfer"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

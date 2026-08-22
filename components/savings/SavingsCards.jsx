@@ -15,7 +15,7 @@ const SavingsCards = ({UpdateComponent}) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-
+ 
   const handleDelete = async (id) => {
 
     setIsSubmitting(true)
@@ -112,8 +112,8 @@ const SavingsCards = ({UpdateComponent}) => {
 
               {/* Bottom Row: Your original Add/Remove Modals layout */}
               <div className='flex flex-col gap-5'>
-                <AddFundsModal className="" goalName={goal.name} amountRemaining={amountRemaining} />
-                <RemoveFundsModal className="" goalName={goal.name} amountRemaining={amountRemaining} />
+                <AddFundsModal className="" goalName={goal.name} amountRemaining={amountRemaining} goalId={goal._id} />
+                <RemoveFundsModal className="" goalName={goal.name} amountRemaining={amountRemaining} goalId={goal._id} />
               </div>
 
             </CardContent>
