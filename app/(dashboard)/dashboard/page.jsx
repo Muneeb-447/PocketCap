@@ -10,6 +10,7 @@ import { DashboardFilterBar } from '@/components/comp/Filter';
 import Logout from '@/components/dashboard/Logout';
 import useFinanceStore from '@/store/useFinanceStore';
 import DataLoader from '@/components/DataLoader';
+import BarChart from '@/components/dashboard/BarChart';
 
 export default function DashboardPage() {
 
@@ -116,7 +117,7 @@ export default function DashboardPage() {
           {/* Placeholder: Recent Transactions Table */}
           <div className="">
             <ScheduledPayments />
-
+<BarChart />
           </div>
 
         </div>
