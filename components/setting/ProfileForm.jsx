@@ -1,11 +1,10 @@
 "use client"
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, UploadCloud, Pencil } from "lucide-react";
+import { Calendar as CalendarIcon, UploadCloud, Pencil , Loader2 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -19,24 +18,80 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FormError } from '../comp/ErrorMessage';
+import useFinanceStore from '@/store/useFinanceStore';
 
 export default function ProfileForm() {
 
-  const fileInputRef = useRef(null);
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
+  const [form, setForm] = useState({ firstName: "", lastName: "", dob: null, mobileNumber: "" })
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const user = useFinanceStore((state) => state.user);
+  const updateUser = useFinanceStore((state) => state.updateUser);
 
-  }
-
-  const handleFileChange = (event) => {
-    const file = event.target.files[0]
-    if (file) {
-      console.log("File selected:", file.name);
-      // Here is where you would upload it to your database/server!
+  useEffect(() => {
+    if (user) {
+      setForm({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        dob: user.dob ? new Date(user.dob) : null,
+        mobileNumber: user.mobileNumber || "",
+      });
     }
-  }
-  const [dob, setDob] = useState(new Date("2007-08-04"));
-  const [phone, setPhone] = useState()
+  }, [user]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    // Validation checks
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setError("First and last names are required.");
+      return;
+    }
+
+    if (!form.dob) {
+      setError("Please select your date of birth.");
+      return;
+    }
+
+    if (!form.mobileNumber.trim()) {
+      setError("Please enter a valid mobile number.");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+
+      const res = await fetch("/api/settings/profile", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          dob: form.dob,
+          mobileNumber: form.mobileNumber,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to update profile");
+      }
+
+      // Success handling (e.g., toast notification, redirect, or state update)
+                 updateUser(form);
+
+    } catch (err) {
+      console.error("Submission error:", err);
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   // 1. Build the custom replacement
   const CustomCountrySelect = ({ value, onChange, options, iconComponent: Icon }) => {
@@ -83,7 +138,7 @@ export default function ProfileForm() {
                 )}
                 {/* Renders text like: "Pakistan +92" */}
                 <span className="text-zinc-600 font-medium">
-                  {option.label} 
+                  {option.label}
                 </span>
               </div>
             </SelectItem>
@@ -106,74 +161,27 @@ export default function ProfileForm() {
         </Button>
       </div>
 
-      {/* 1. Avatar Upload Section */}
-      <div className="flex items-center gap-6 my-5">
-
-        <Avatar className="h-24 w-24 border-2 border-zinc-100">
-          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-
-          <AvatarFallback className="bg-emerald-100 text-emerald-700 text-2xl font-bold">
-            MR
-          </AvatarFallback>
-        </Avatar>
-
-        <div className="flex flex-col gap-3">
-
-          <div className="flex gap-3">
-
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-              accept="image/png, image/jpeg"
-            />
-            {/* 5. THE BEAUTIFUL BUTTON */}
-            <Button
-              type="button" // Important so it doesn't submit the main form!
-              onClick={handleUploadClick}
-              variant="outline"
-              className="h-9 px-4 border-zinc-200 text-zinc-700 hover:bg-zinc-50 font-medium"
-            >
-              <UploadCloud className="w-4 h-4 mr-2 text-zinc-500" />
-              Upload New
-            </Button>
-
-            <Button variant="ghost" className="h-9 px-4 text-red-600 hover:text-red-700 hover:bg-red-50 font-medium">
-              Remove
-            </Button>
-
-          </div>
-
-          <p className="text-xs text-zinc-500">
-            Recommended size: 256x256px | Maximum size: 2MB.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div className="h-px bg-zinc-100 w-full my-2"></div>
-
       {/* 2. Personal Information Form */}
-      <form className="grid grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
 
         {/* Name Field */}
         <div className="grid gap-3">
-          <Label htmlFor="fullName" className="text-zinc-700 font-medium">First Name</Label>
+          <Label htmlFor="firstName" className="text-zinc-700 font-medium">First Name</Label>
           <Input
-            id="fullName"
-            defaultValue="Muneeb ur Rehman"
+            id="firstName"
+            value={form.firstName}
+            onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
           />
         </div>
 
         {/*Last Name Field */}
         <div className="grid gap-3">
-          <Label htmlFor="fullName" className="text-zinc-700 font-medium">Last Name</Label>
+          <Label htmlFor="lastName" className="text-zinc-700 font-medium">Last Name</Label>
           <Input
-            id="fullName"
-            defaultValue="Muneeb ur Rehman"
+            id="lastName"
+            value={form.lastName}
+            onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
           />
         </div>
@@ -184,22 +192,23 @@ export default function ProfileForm() {
           <Label className="text-zinc-700 font-medium">Date of Birth</Label>
           <Popover>
 
-
             <PopoverTrigger
               className={cn(
                 "flex items-center w-full justify-start text-left font-normal py-2 text-sm px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors",
-                !dob && "text-zinc-500"
+                !form.dob && "text-zinc-500"
               )}
             >
               <CalendarIcon className="mr-3 h-4 w-4 text-zinc-500" />
-              {dob ? format(dob, "MMMM d, yyyy") : <span>Select a date</span>}
+              {form.dob ? format(form.dob, "MMMM d, yyyy") : <span>Select a date</span>}
             </PopoverTrigger>
 
             <PopoverContent className="w-auto p-0 rounded-xl border-zinc-200 shadow-md" align="start">
               <Calendar
                 mode="single"
-                selected={dob}
-                onSelect={setDob}
+                selected={form.dob}
+                onSelect={(selectedDate) => {
+                  setForm((prev) => ({ ...prev, dob: selectedDate }));
+                }}
                 disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
                 initialFocus
                 className="p-3"
@@ -223,8 +232,8 @@ export default function ProfileForm() {
               id="mobile"
               placeholder="300 1234567"
               defaultCountry="PK" // Auto-selects Pakistan flag by default!
-              value={phone}
-              onChange={setPhone}
+              value={form.mobileNumber}
+              onChange={(value) => setForm((prev) => ({ ...prev, mobileNumber: value || "", }))}
               countrySelectComponent={CustomCountrySelect}
               // We strip the default borders off the input so our wrapper handles the styling
               className="w-full h-10 [&>input]:border-none [&>input]:px-1 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full"
@@ -246,18 +255,21 @@ export default function ProfileForm() {
             <Input
               id="email"
               type="email"
-              defaultValue="muneeb@example.com"
+              disabled={true}
+              defaultValue={user?.email}
               className="border-zinc-200 pl-11 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
             />
           </div>
         </div>
 
+<FormError message={error} />
         {/* Save Actions */}
         <div className="flex items-center gap-4 mt-4 pt-4  border-t border-zinc-100 col-span-2">
-          <Button size='lg' disabled={true} className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
-            Save Changes
+          <Button disabled={isLoading} type="submit" size='lg' className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
+           {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+           Save Changes
           </Button>
-          <Button type="button" size='lg' disabled={true} variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
+          <Button type="button" size='lg' variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
             Cancel
           </Button>
         </div>

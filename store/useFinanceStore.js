@@ -16,6 +16,19 @@ const useFinanceStore = create(
     selectedMonth: new Date().getMonth(),
     selectedYear: new Date().getFullYear(),
 
+    // Inside your create((set) => ({ ... })) block in useFinanceStore.js
+
+user: null,
+
+// Set full user object on initial fetch
+setUser: (userData) => set({ user: userData }),
+
+// Merge updated profile or preference fields
+updateUser: (updatedFields) =>
+  set((state) => ({
+    user: state.user ? { ...state.user, ...updatedFields } : updatedFields,
+  })),
+
     setSelectedMonth: (month) => set({ selectedMonth: Number(month) }),
     setSelectedYear: (year) => set({ selectedYear: Number(year) }),
 

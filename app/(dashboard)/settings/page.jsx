@@ -1,9 +1,9 @@
 "use client"
 import React, { useState } from 'react';
 import { User, Bell, Shield, Settings2 } from "lucide-react";
-import ProfileForm from '@/components/comp/ProfileForm';
-import PreferencesForm from '@/components/comp/PreferencesForm';
-import SecurityForm from '@/components/comp/SecurityForm';
+import ProfileForm from '@/components/setting/ProfileForm';
+import PreferencesForm from '@/components/setting/PreferencesForm';
+import SecurityForm from '@/components/setting/SecurityForm';
 
 export default function SettingsPage() {
   // We use state to track which tab is currently active

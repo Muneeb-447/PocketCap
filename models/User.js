@@ -3,7 +3,11 @@ import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const userSchema = new Schema({
-  name: {
+  firstName: {
+    type: String,
+    trim: true
+  },
+  lastName: {
     type: String,
     trim: true
   },
@@ -20,10 +24,10 @@ const userSchema = new Schema({
     minlength: [8, 'Password must be at least 8 characters long'],
     // --- ADD THIS MATCH RULE ---
     match: [
-      /^(?=.*[a-zA-Z])(?=.*\d)/, 
+      /^(?=.*[a-zA-Z])(?=.*\d)/,
       'Password must contain at least one letter and one number'
     ],
-    select: false 
+    select: false
   },
   dateOfBirth: {
     type: Date, // 2. FIXED: Removed the (
@@ -43,12 +47,27 @@ const userSchema = new Schema({
   verifyCodeExpiry: {
     type: Date,
   },
+  currency: {
+    type: String,
+    enum: ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "CNY", "PKR", "INR", "BDT", "SGD", "HKD", "MYR", "IDR", "PHP", "THB", "KRW", "NZD", "AED", "SAR", "QAR", "KWD", "OMR", "BHD", "TRY", "BRL", "MXN", "ZAR", "EGP", "NGN"],
+    default: "PKR",
+  },
+  theme: {
+    type: String,
+    enum: ["light", "dark", "system"],
+    default: "system",
+  },
+  timezone: {
+    type: String,
+    default: "Asia/Karachi", // Valid IANA timezone string
+  },
 
-totalSavings: {
+
+  totalSavings: {
     type: Number,
     default: 0,
     min: [0.00, "Savings pool cannot be negative"]
-}
+  }
 }, {
   timestamps: true,
   // 4. ADDED: Tells Mongoose to include virtual fields when converting to JSON
