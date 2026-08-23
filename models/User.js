@@ -61,13 +61,19 @@ const userSchema = new Schema({
     type: String,
     default: "Asia/Karachi", // Valid IANA timezone string
   },
-
-
   totalSavings: {
     type: Number,
     default: 0,
     min: [0.00, "Savings pool cannot be negative"]
-  }
+  },
+  resetPasswordCode: {
+    type: String,
+    default: null,
+  },
+  resetPasswordExpiry: {
+    type: Date,
+    default: null,
+  },
 }, {
   timestamps: true,
   // 4. ADDED: Tells Mongoose to include virtual fields when converting to JSON

@@ -5,7 +5,7 @@ import User from "@/models/User";
 export async function POST(request) {
     try {
         const body = await request.json()
-        const { email, code } = body
+        const { email, code } = body 
 
         if (!email || !code) {
             return NextResponse.json({ message: "Email and verification code are required." }, { status: 400 });

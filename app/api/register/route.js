@@ -56,7 +56,7 @@ export async function POST(request) {
     const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // 2. Set the expiration time to 15 minutes from right now
-    const verifyCodeExpiry = new Date(Date.now() + 15 * 60 * 1000);
+    const verifyCodeExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
     const newUser = await User.create({
       email: email,
@@ -84,7 +84,7 @@ export async function POST(request) {
           <h2>Welcome to FinTrack!</h2>
           <p>Please use the verification code below to activate your account.</p>
           <h1 style="font-size: 40px; letter-spacing: 5px; color: #059669;">${verifyCode}</h1>
-          <p>This code will expire in 15 minutes.</p>
+          <p>This code will expire in 5 minutes.</p>
         </div>
       `,
     };

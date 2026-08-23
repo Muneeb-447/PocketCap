@@ -34,7 +34,7 @@ export default function ProfileForm() {
       setForm({
         firstName: user.firstName || "",
         lastName: user.lastName || "",
-        dob: user.dob ? new Date(user.dob) : null,
+        dob: user.dateOfBirth ? new Date(user.dateOfBirth) : null,
         mobileNumber: user.mobileNumber || "",
       });
     }
