@@ -14,23 +14,27 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
 
-  // Step 1 = Enter Email | Step 2 = Enter OTP | Step 3 = Set New Password
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Handler for Step 1: Send OTP
+  const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d)/;
+
+  // STEP 1: Send OTP
   const handleSendCode = async (e) => {
     e.preventDefault();
     setError("");
@@ -46,7 +50,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
 
       const data = await res.json();
@@ -61,7 +65,7 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  // Handler for Step 2: Verify OTP
+  // STEP 2: Verify OTP
   const handleVerifyCode = async (e) => {
     e.preventDefault();
     setError("");
@@ -77,7 +81,10 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/verify-reset-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          code: code.trim(),
+        }),
       });
 
       const data = await res.json();
@@ -91,7 +98,7 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  // Handler for Step 3: Set New Password
+  // STEP 3: Reset Password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError("");
@@ -99,6 +106,11 @@ export default function ForgotPasswordPage() {
 
     if (newPassword.length < 8) {
       setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (!passwordRegex.test(newPassword)) {
+      setError("Password must contain at least one letter and one number.");
       return;
     }
 
@@ -113,9 +125,10 @@ export default function ForgotPasswordPage() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           code: code.trim(),
-          newPassword,
+          newPassword: newPassword.trim(),
+          confirmPassword: confirmPassword.trim(),
         }),
       });
 
@@ -136,22 +149,21 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4 py-12">
       <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200 p-8 shadow-sm">
-        
         {/* Step Indicator Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">
             <span
-              className={`h-2 flex-1 rounded-full ${
+              className={`h-2 flex-1 rounded-full transition-colors ${
                 step >= 1 ? "bg-emerald-600" : "bg-zinc-200"
               }`}
             />
             <span
-              className={`h-2 flex-1 rounded-full ${
+              className={`h-2 flex-1 rounded-full transition-colors ${
                 step >= 2 ? "bg-emerald-600" : "bg-zinc-200"
               }`}
             />
             <span
-              className={`h-2 flex-1 rounded-full ${
+              className={`h-2 flex-1 rounded-full transition-colors ${
                 step >= 3 ? "bg-emerald-600" : "bg-zinc-200"
               }`}
             />
@@ -169,7 +181,7 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        {/* Status Alerts */}
+        {/* Alerts */}
         {error && (
           <div className="mb-6 flex items-center gap-2 p-3 rounded-xl text-sm bg-rose-50 text-rose-700 border border-rose-200">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -184,7 +196,7 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
-        {/* STEP 1: Enter Email */}
+        {/* STEP 1: Email */}
         {step === 1 && (
           <form onSubmit={handleSendCode} className="space-y-4">
             <div className="space-y-2">
@@ -216,7 +228,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        {/* STEP 2: Enter 6-digit OTP */}
+        {/* STEP 2: OTP */}
         {step === 2 && (
           <form onSubmit={handleVerifyCode} className="space-y-4">
             <div className="space-y-2">
@@ -249,7 +261,11 @@ export default function ForgotPasswordPage() {
 
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => {
+                setError("");
+                setSuccess("");
+                setStep(1);
+              }}
               className="w-full text-center text-xs text-zinc-500 hover:text-emerald-700 cursor-pointer pt-2"
             >
               Didn't receive a code? Try another email
@@ -257,7 +273,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        {/* STEP 3: Enter New Password */}
+        {/* STEP 3: Password */}
         {step === 3 && (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div className="space-y-2">
@@ -268,13 +284,20 @@ export default function ForgotPasswordPage() {
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <Input
                   id="newPassword"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="pl-10 h-11 rounded-xl border-zinc-200 focus-visible:ring-emerald-600"
+                  className="pl-10 pr-10 h-11 rounded-xl border-zinc-200 focus-visible:ring-emerald-600"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -286,7 +309,7 @@ export default function ForgotPasswordPage() {
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <Input
                   id="confirmPassword"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -307,7 +330,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        {/* Footer Link */}
+        {/* Footer */}
         <div className="mt-6 pt-4 border-t border-zinc-100 text-center">
           <Link
             href="/login"
