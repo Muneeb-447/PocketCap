@@ -12,6 +12,8 @@ import { Banknote } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import IncomeManager from "@/components/mywallet/IncomeManager";
+import { Wallet, Plus, ArrowLeftRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 
 export default function WalletDashboard() {
@@ -29,6 +31,7 @@ const getTotalAllocated = useFinanceStore((state) => state.getTotalAllocated);
 const getTotalIncome = useFinanceStore((state) => state.getTotalIncome);
 const getUnallocatedFunds = useFinanceStore(state=>state.getUnallocatedFunds)
 const totalSavings = useFinanceStore(state=>state.totalSavings)
+
 
 // 2. Call the function as a normal variable inside your component
 const activeWallets = getActiveWallets();
@@ -119,6 +122,43 @@ const activeWallets = getActiveWallets();
       </div>
 
       <div>
+
+{/* Wallets Headings banner */}
+<div className="w-full bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-sm mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {/* Left: Heading */}
+        <div className="flex items-center gap-3.5">
+          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
+            <Wallet className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-zinc-900 tracking-tight">
+              Wallets
+            </h1>
+            <p className="text-sm text-zinc-500 mt-0.5">
+              Manage your connected accounts, cards, and cash balances.
+            </p>
+          </div>
+        </div>
+
+        {/* Right: Two Fixed Button Slots */}
+        <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
+          <Button
+            variant="outline"
+            className="rounded-xl border-zinc-200 text-zinc-700 hover:bg-zinc-50 flex items-center gap-2"
+          >
+            <ArrowLeftRight className="w-4 h-4 text-zinc-500" />
+            Transfer
+          </Button>
+
+          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            Add Wallet
+          </Button>
+        </div>
+      </div>
+    </div>
+
 
         <div className="grid grid-rows-2 grid-cols-3 gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar ">
 
