@@ -85,7 +85,7 @@ const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger className="min-w-[320px] h-48 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+      <DialogTrigger className="min-w-70 max-h-40 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
         <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
           <Plus className="w-6 h-6" />
         </div>

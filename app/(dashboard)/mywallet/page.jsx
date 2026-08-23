@@ -120,21 +120,21 @@ const activeWallets = getActiveWallets();
 
       <div>
 
-        <div className="flex gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar">
+        <div className="grid grid-rows-2 grid-cols-3 gap-4 overflow-x-auto pb-6 py-1 snap-x hide-scrollbar ">
 
           {activeWallets.map((wallet) => (
             <Card
               key={wallet._id} // 1. CHANGED: MongoDB uses _id, not id
               style={{ backgroundColor: wallet.color }} // 2. CHANGED: Safely applies the hex code (e.g., #10B981) from the database
               className={cn(
-                "min-w-[320px] h-48 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-6 snap-center shrink-0 transition-transform hover:-translate-y-1"
+                "min-w-70 max-h-40 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-4.5 snap-center shrink-0 transition-transform "
 
               )}
             >
               {/* NEW CODE */}
               <div className="flex justify-between items-start">
                 <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
-                  <WalletIcon className="w-5 h-5 text-white" />
+                  <WalletIcon className="w-4 h-4 text-white" />
                 </div>
 
                 {/* Wrap the name and button in a flex container */}
@@ -149,7 +149,7 @@ const activeWallets = getActiveWallets();
                     className="p-1.5 bg-white/10 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all opacity-70 hover:opacity-100"
                     title="Delete Wallet"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

@@ -33,6 +33,9 @@ export default function ForgotPasswordPage() {
   const [success, setSuccess] = useState("");
 
   const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d)/;
+    const isLongEnough = (newPassword.length >= 8);
+    const hasLetterAndNumber = /^(?=.*[a-zA-Z])(?=.*\d)/.test(newPassword);
+    const isPasswordValid = isLongEnough && hasLetterAndNumber;
 
   // STEP 1: Send OTP
   const handleSendCode = async (e) => {
@@ -299,6 +302,24 @@ export default function ForgotPasswordPage() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+            <p className={`mt-0 text-sm font-medium transition-colors ${newPassword.length === 0
+                                ? "text-zinc-500"
+                                : isPasswordValid
+                                    ? "text-emerald-600"
+                                    : "text-amber-500"
+                                }`}>
+                                {newPassword.length === 0 && "Must be at least 8 characters"}
+
+                                {newPassword.length > 0 && !isLongEnough && (
+                                    `Too short! Add ${8 - newPassword.length} more characters.`
+                                )}
+
+                                {newPassword.length > 0 && isLongEnough && !hasLetterAndNumber && (
+                                    "Must contain one letter or one number."
+                                )}
+
+                                {isPasswordValid && "✓ Password looks good!"}
+                            </p>
             </div>
 
             <div className="space-y-2">
