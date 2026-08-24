@@ -55,12 +55,10 @@ setIsSubmitting(true)
     return (
         <Dialog>
             {/* 1. The Trigger Button - Now Emerald */}
-            <DialogTrigger className="w-full" >
-                <Button className="w-full bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-5 transition-all group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Funds
-                </Button>
-            </DialogTrigger>
+            <DialogTrigger className="w-full inline-flex items-center justify-center bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-2.5 px-4 font-medium text-sm transition-all group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700 cursor-pointer">
+  <Plus className="w-4 h-4 mr-2" />
+  <span>Add Funds</span>
+</DialogTrigger>
 
             <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
                 <DialogHeader>

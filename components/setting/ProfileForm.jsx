@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, UploadCloud, Pencil , Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, UploadCloud, Pencil, Loader2 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -83,7 +83,7 @@ export default function ProfileForm() {
       }
 
       // Success handling (e.g., toast notification, redirect, or state update)
-                 updateUser(form);
+      updateUser(form);
 
     } catch (err) {
       console.error("Submission error:", err);
@@ -169,7 +169,7 @@ export default function ProfileForm() {
           <Label htmlFor="firstName" className="text-zinc-700 font-medium">First Name</Label>
           <Input
             id="firstName"
-            value={form.firstName}
+            value={form.firstName ?? ""}
             onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
           />
@@ -180,7 +180,7 @@ export default function ProfileForm() {
           <Label htmlFor="lastName" className="text-zinc-700 font-medium">Last Name</Label>
           <Input
             id="lastName"
-            value={form.lastName}
+            value={form.lastName ?? ""}
             onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
           />
@@ -205,7 +205,7 @@ export default function ProfileForm() {
             <PopoverContent className="w-auto p-0 rounded-xl border-zinc-200 shadow-md" align="start">
               <Calendar
                 mode="single"
-                selected={form.dob}
+                selected={form.dob ?? undefined}
                 onSelect={(selectedDate) => {
                   setForm((prev) => ({ ...prev, dob: selectedDate }));
                 }}
@@ -232,7 +232,7 @@ export default function ProfileForm() {
               id="mobile"
               placeholder="300 1234567"
               defaultCountry="PK" // Auto-selects Pakistan flag by default!
-              value={form.mobileNumber}
+              value={form.mobileNumber ?? ""}
               onChange={(value) => setForm((prev) => ({ ...prev, mobileNumber: value || "", }))}
               countrySelectComponent={CustomCountrySelect}
               // We strip the default borders off the input so our wrapper handles the styling
@@ -256,18 +256,19 @@ export default function ProfileForm() {
               id="email"
               type="email"
               disabled={true}
-              defaultValue={user?.email}
+              value={user?.email ?? ""}
+              readOnly
               className="border-zinc-200 pl-11 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
             />
           </div>
         </div>
 
-<FormError message={error} />
+        <FormError message={error} />
         {/* Save Actions */}
         <div className="flex items-center gap-4 mt-4 pt-4  border-t border-zinc-100 col-span-2">
           <Button disabled={isLoading} type="submit" size='lg' className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
-           {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-           Save Changes
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            Save Changes
           </Button>
           <Button type="button" size='lg' variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
             Cancel

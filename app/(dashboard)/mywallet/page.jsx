@@ -86,7 +86,7 @@ export default function WalletDashboard() {
             <div className="flex items-baseline gap-2 mb-3">
               <h1
                 suppressHydrationWarning
-                className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 tracking-tighter"
+                className="text-3xl sm:text-4xl lg:text-[46px] font-bold  text-zinc-900 tracking-tighter"
               >
                 ${(totalIncome || 0).toFixed(2)}
               </h1>

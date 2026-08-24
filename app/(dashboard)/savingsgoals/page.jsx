@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState , useEffect } from "react";
 
 import AddGoalModal from "@/components/savings/AddGoalModel";
 import CashFlowChart from "@/components/savings/CashFlowChart";
@@ -14,8 +14,11 @@ export default function SavingsDashboard() {
   const wallets = useFinanceStore(state => state.wallets)
 
   const totalSavings = useFinanceStore(state => state.totalSavings)
-  const getAllocatedSavings = useFinanceStore(state => state.getAllocatedSavings)
-  const allocatedSavings = getAllocatedSavings();
+   const savingsCards = useFinanceStore((state) => state.savingsCards) || [];
+ const allocatedSavings = savingsCards.reduce(
+  (sum, card) => sum + (Number(card.savedAmount || card.balance || 0)),
+  0
+);
   const unallocatedSavings = totalSavings - allocatedSavings;
   const addSavingsCard = useFinanceStore((state) => state.addSavingsCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,6 +26,8 @@ export default function SavingsDashboard() {
   const [isOpen, setIsOpen] = useState(false);
 
   const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -92,7 +97,7 @@ export default function SavingsDashboard() {
               Total Savings
             </h2>
             <div className="flex items-baseline gap-2 mb-3">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-zinc-900 tracking-tighter">
+              <h1 suppressHydrationWarning className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-zinc-900 tracking-tighter ">
                 ${totalSavings.toFixed(2)}
               </h1>
             </div>
@@ -128,9 +133,10 @@ export default function SavingsDashboard() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-2 gap-4 mb-6">
 
         <div>
+          <h1 className="text-3xl font-semibold">Goals</h1>
           <p className="text-sm text-zinc-500 mt-1">Track your progress toward your financial targets.</p>
         </div>
 

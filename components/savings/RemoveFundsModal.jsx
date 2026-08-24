@@ -65,12 +65,10 @@ export default function RemoveFundsModal({ goalName, amountRemaining , goalId })
     return (
         <Dialog>
 
-            <DialogTrigger className="w-full" >
-                <Button className="w-full bg-zinc-50  text-zinc-900 border border-zinc-200 shadow-sm rounded-xl py-5 transition-all hover:border-red-200 hover:bg-zinc-100 hover:text-red-700">
-                    <Minus className="w-4 h-4 mr-2" />
-                    Remove Funds
-                </Button>
-            </DialogTrigger>
+           <DialogTrigger className="w-full inline-flex items-center justify-center bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-red-200 hover:text-red-700 shadow-sm rounded-xl py-2.5 px-4 font-medium  text-sm transition-all cursor-pointer">
+  <Minus className="w-4 h-4 mr-2" />
+  <span>Remove Funds</span>
+</DialogTrigger>
 
             <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
 

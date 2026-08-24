@@ -43,13 +43,15 @@ const chartConfig = {
 
 export default function CashFlowChart() {
   return (
-    <Card className="w-full border-zinc-200 shadow-sm rounded-2xl">
-      <CardHeader>
+    <div className="w-full mt-5 ">
+      <CardHeader className="mb-6">
         <CardTitle className="text-xl font-bold text-zinc-900">Cash Flow Overview</CardTitle>
         <CardDescription>Income vs. Expenses (Last 6 Months)</CardDescription>
       </CardHeader>
-      
-      <CardContent>
+
+      <div className="shadow-sm border">
+
+      <CardContent className={"px-3 "}>
         {/* 3. The Shadcn Wrapper */}
         <ChartContainer config={chartConfig} className="h-75 w-full">
           <BarChart data={chartData} margin={{ top: 20, right: 0, left: -10, bottom: 0 }}>
@@ -62,7 +64,7 @@ export default function CashFlowChart() {
               axisLine={false}
               tickFormatter={(value) => value.slice(0, 3)} // Turns "August" into "Aug"
               className="text-xs font-medium text-zinc-500"
-            />
+              />
             
             <YAxis 
               tickLine={false}
@@ -83,7 +85,7 @@ export default function CashFlowChart() {
         </ChartContainer>
       </CardContent>
 
-      <CardFooter className="flex-col items-start gap-2 text-sm border-t border-zinc-100 pt-6">
+      <CardFooter className="flex-col  rounded-none  items-start gap-2 text-sm   px-3 pt-6">
         <div className="flex items-center gap-2 font-semibold text-emerald-600">
           Savings rate up 14% this month <TrendingUp className="h-4 w-4" />
         </div>
@@ -91,6 +93,7 @@ export default function CashFlowChart() {
           Showing total cash flow for the last 6 months.
         </div>
       </CardFooter>
-    </Card>
+              </div>
+    </div>
   )
 }
