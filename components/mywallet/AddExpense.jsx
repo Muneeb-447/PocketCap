@@ -26,7 +26,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
 
 
-export function AddExpenseModal() {
+export function AddExpenseModal({trigger}) {
 
   const wallets = useFinanceStore(state => state.wallets)
     const updateWallet = useFinanceStore((state) => state.updateWallet);
@@ -77,10 +77,12 @@ const [open, setOpen] = useState(false);
   return (
     <Dialog>
       {/* 1. The Trigger Button */}
-      <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-  <ArrowDownCircle className="w-5 h-5" />
+      {trigger ? trigger :(
+       <DialogTrigger className="group inline-flex items-center gap-2 px-3.5 py-2 bg-zinc-50 hover:bg-rose-50/60 text-zinc-700 hover:text-rose-600 border border-zinc-200/80 hover:border-rose-200 rounded-xl text-sm font-medium transition-all cursor-pointer">
+  <ArrowDownCircle className="w-4 h-4 text-rose-400 group-hover:text-rose-500 transition-colors" />
   <span>Add Expense</span>
 </DialogTrigger>
+      )}
 
       {/* 2. The Pop-up Modal */}
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">

@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
 
-export function TransferModal() {
+export function TransferModal({trigger}) {
 
   const wallets = useFinanceStore((state) => state.wallets);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
@@ -81,10 +81,11 @@ export function TransferModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
+     { trigger? (trigger):(
       <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
         <ArrowRightLeft className="w-5 h-5" />
         <span>Transfer</span>
-      </DialogTrigger>
+      </DialogTrigger>)}
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>

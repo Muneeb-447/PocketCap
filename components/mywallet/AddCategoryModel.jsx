@@ -18,14 +18,14 @@ import { FormError } from "../comp/ErrorMessage";
 
 
 // We now pass the budget numbers as props to this component!
-export function AddCategoryModal() {
+export function AddCategoryModal({ trigger }) {
 
   const [form, setForm] = useState({ name: "", balance: "" });
 
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const filterWallets = useFinanceStore((state) => state.filterWalltets);
-const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
 
   const totalAllocated = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
@@ -85,12 +85,14 @@ const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger className="min-w-70 max-h-40 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
-        <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
-          <Plus className="w-6 h-6" />
-        </div>
-        <span className="font-semibold">Create New Category</span>
-      </DialogTrigger>
+      {trigger ? trigger : (
+        <DialogTrigger className="min-w-70 max-h-40 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+          <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
+            <Plus className="w-6 h-6" />
+          </div>
+          <span className="font-semibold">Create New Category</span>
+        </DialogTrigger>
+      )}
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <form onSubmit={handleSubmit}>

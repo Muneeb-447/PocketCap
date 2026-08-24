@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Wallet as WalletIcon, Trash2 } from "lucide-react";
+import { Wallet as WalletIcon, Trash2, ArrowRightLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/mywallet/AddExpense";
 import { TransferModal } from "@/components/mywallet/TransferModel";
@@ -13,6 +13,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
 import IncomeManager from "@/components/mywallet/IncomeManager";
 import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 
 export default function WalletDashboard() {
   const [isMounted, setIsMounted] = useState(false);
@@ -38,12 +39,12 @@ export default function WalletDashboard() {
     (sum, wallet) => sum + (Number(wallet.balance) || 0),
     0
   );
- const totalIncome = incomeSources.reduce(
-  (sum, source) => sum + (Number(source.amount) || 0),
-  0
-);
+  const totalIncome = incomeSources.reduce(
+    (sum, source) => sum + (Number(source.amount) || 0),
+    0
+  );
 
-const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
+  const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
 
 
   const handleDeleteWallet = async (walletId) => {
@@ -133,7 +134,7 @@ const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
 
       <div>
         {/* Wallets Banner */}
-        <div className="w-full bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-sm mb-6">
+        <div className="w-full bg-white border border-zinc-200/80 rounded-2xl px-6 py-4  mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
@@ -144,24 +145,28 @@ const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
                   Wallets
                 </h1>
                 <p className="text-sm text-zinc-500 mt-0.5">
-                  Manage your connected accounts, cards, and cash balances.
+                  Manage your connected cards, and cash balances.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
-              <Button
-                variant="outline"
-                className="rounded-xl border-zinc-200 text-zinc-700 hover:bg-zinc-50 flex items-center gap-2"
-              >
-                <ArrowLeftRight className="w-4 h-4 text-zinc-500" />
-                Transfer
-              </Button>
+              <TransferModal
+                trigger={
+                  <DialogTrigger className="group inline-flex items-center gap-2 px-4 py-2 border border-zinc-200 rounded-xl text-sm font-medium text-zinc-700 hover:text-blue-600 bg-white hover:bg-blue-50 transition-all shadow-xs cursor-pointer hover:border-blue-200">
+                    <ArrowLeftRight className="w-4 h-4 text-blue-400 group-hover:text-blue-500 transition-colors" />
+                    <span>Transfer</span>
+                  </DialogTrigger>
+                } />
 
-              <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-2">
-                <Plus className="w-4 h-4" />
-                Add Wallet
-              </Button>
+        <AddExpenseModal />
+
+              <AddCategoryModal
+                trigger={<DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors cursor-pointer">
+                  <Plus className="w-4 h-4" />
+                  <span>Add Wallet</span>
+                </DialogTrigger>} />
+
             </div>
           </div>
         </div>
@@ -214,9 +219,6 @@ const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
           <AddCategoryModal />
         </div>
 
-        <div className="pt-6">
-          <TransferModal />
-        </div>
       </div>
 
       {/* Income Table */}
@@ -225,8 +227,7 @@ const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
       </div>
 
       {/* Quick Actions */}
-      <div className="flex flex-wrap gap-4 mt-8 mb-12">
-        <AddExpenseModal />
+      <div className="flex flex-wrap gap-4 mt-8 mb-6">
       </div>
 
       <RecentLogs />
