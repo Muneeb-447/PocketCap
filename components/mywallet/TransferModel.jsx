@@ -28,7 +28,7 @@ export function TransferModal() {
   const wallets = useFinanceStore((state) => state.wallets);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
-  const addSavingsTransaction = useFinanceStore(state=>state.addSavingsTransaction)
+  const addSavingsTransaction = useFinanceStore(state => state.addSavingsTransaction)
 
   const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,14 +62,14 @@ export function TransferModal() {
         throw new Error(data.message || "Failed to transfer funds");
       }
 
-      
-      if(data.updatedFromWallet) updateWallet(data.updatedFromWallet);
-      if(data.updatedToWallet) updateWallet(data.updatedToWallet);
-      if(data.totalSavings !== undefined) {
+
+      if (data.updatedFromWallet) updateWallet(data.updatedFromWallet);
+      if (data.updatedToWallet) updateWallet(data.updatedToWallet);
+      if (data.totalSavings !== undefined) {
         setTotalSavings(data.totalSavings)
       }
-      if(data.newTransaction) addSavingsTransaction(data.newTransaction)
-    
+      if (data.newTransaction) addSavingsTransaction(data.newTransaction)
+
       setForm({ amount: "", fromWalletId: "", toWalletId: "" });
       setOpen(false);
     } catch (err) {
@@ -81,12 +81,9 @@ export function TransferModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger >
-        {/* Blue for Neutral internal movement */}
-        <Button className="bg-blue-500 hover:bg-blue-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
-          <ArrowRightLeft className="w-5 h-5" />
-          <span className="font-medium text-base">Transfer</span>
-        </Button>
+      <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+        <ArrowRightLeft className="w-5 h-5" />
+        <span>Transfer</span>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">

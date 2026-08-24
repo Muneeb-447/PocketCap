@@ -63,12 +63,10 @@ export function AddIncomeModal() {
   return (
     <Dialog>
       {/* Added asChild to prevent HTML button-in-button errors */}
-      <DialogTrigger >
-        <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
-          <ArrowUpCircle className="w-5 h-5" />
-          <span className="font-medium text-base">Add Income</span>
-        </Button>
-      </DialogTrigger>
+     <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+  <ArrowUpCircle className="w-5 h-5" />
+  <span>Add Income</span>
+</DialogTrigger>
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <form onSubmit={handleSubmit}>

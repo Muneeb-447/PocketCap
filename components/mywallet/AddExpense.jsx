@@ -77,12 +77,10 @@ const [open, setOpen] = useState(false);
   return (
     <Dialog>
       {/* 1. The Trigger Button */}
-      <DialogTrigger >
-        <Button className="bg-red-500 hover:bg-red-600 text-white rounded-xl flex items-center gap-2 px-6 py-6 shadow-sm transition-all hover:shadow-md">
-          <ArrowDownCircle className="w-5 h-5" />
-          <span className="font-medium text-base">Add Expense</span>
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+  <ArrowDownCircle className="w-5 h-5" />
+  <span>Add Expense</span>
+</DialogTrigger>
 
       {/* 2. The Pop-up Modal */}
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
