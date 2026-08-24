@@ -15,14 +15,14 @@ import PiChart from '@/components/dashboard/PiChart';
 
 export default function DashboardPage() {
 
-  const getTotalIncome = useFinanceStore(state=>state.getTotalIncome)
-  const getTotalSpendings = useFinanceStore(state=>state.getTotalSpendings)
+  const getTotalIncome = useFinanceStore(state => state.getTotalIncome)
+  const getTotalSpendings = useFinanceStore(state => state.getTotalSpendings)
   // const totalSavings = useFinanceStore(state=>state.totalSavings)
   const totalIncome = getTotalIncome()
   const totalSpendings = getTotalSpendings()
   const getMonthlySpendings = useFinanceStore((state) => state.getMonthlySpendings);
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
-  const getMonthlySavings = useFinanceStore(state=>state.getMonthlySavings)
+  const getMonthlySavings = useFinanceStore(state => state.getMonthlySavings)
   const monthlySavings = getMonthlySavings();
 
   const monthNames = [
@@ -33,17 +33,17 @@ export default function DashboardPage() {
 
   return (
     // The Master Canvas Wrapper
-    <div className="flex flex-col gap-8 px-6 lg:px-8 py-6">
-<DataLoader />
+    <div className="flex flex-col gap-8 px-4 lg:px-6 py-6">
+      <DataLoader />
       <DashboardFilterBar />
       <Logout />
 
       <h2 className="text-3xl font-bold text-zinc-900 mt-2">
-        
+
       </h2>
 
       {/* ROW 1: The KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-4.5">
         {/* Card 1: Total Balance (Dark Theme) */}
         <div className="bg-zinc-800 text-white rounded-2xl p-6 shadow-sm border border-zinc-800">
 
@@ -105,37 +105,41 @@ export default function DashboardPage() {
 
       {/* Rows 2 & 3 will go down here later! */}
 
-      <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
+      <div className='grid grid-cols-1 lg:grid-cols-3 gap-4.5'>
 
         {/* LEFT COLUMN: The "Heavy" Data (Spans 2 columns on desktop) */}
         <div className="lg:col-span-2 flex flex-col gap-8">
 
           {/* Placeholder: Working Capital Chart */}
-          <div className="h-100">
+          {/* <div className="h-100">
             <WorkingCapitalChart />
-          </div>
+          </div> */}
 
           {/* Placeholder: Recent Transactions Table */}
           <div className="">
-            <ScheduledPayments />
-<BarChart />
-<PiChart />
+            <PiChart />
+          </div>
+
+          <div>
+
+            <BarChart />
           </div>
 
         </div>
 
         <div className='flex flex-col gap-8'>
 
-          <div className=" flex flex-col gap-1 ">
+          <div className=" flex flex-col gap-8 ">
 
-            {/* <div className='h-78'>
-              <MyWallet />
-            </div> */}
-
-            <div className='h-160'>
-              <RecentTransactions />
+            <div className='h-119'>
+              <ScheduledPayments />
 
             </div>
+
+            <div className='h-119'>
+              <RecentTransactions />
+            </div>
+
 
           </div>
 
