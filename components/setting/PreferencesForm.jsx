@@ -13,11 +13,12 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import useFinanceStore from '@/store/useFinanceStore';
+import { cn } from "@/lib/utils";
 
 export default function PreferencesForm() {
     const [isLoading, setIsLoading] = useState(false);
     const [feedback, setFeedback] = useState({ type: "", message: "" });
-
+    const [isEditing, setIsEditing] = useState(false)
     const user = useFinanceStore((state) => state.user);
     const updateUser = useFinanceStore((state) => state.updateUser);
     const [form, setForm] = useState({ currency: "", timezone: "", theme: "" })
@@ -26,6 +27,12 @@ export default function PreferencesForm() {
         setForm((prev) => ({ ...prev, [name]: value, }))
         setFeedback({ type: "", message: "" });
     }
+
+    const themeOptions = [
+        { id: "light", label: "Light", icon: Sun },
+        { id: "dark", label: "Dark", icon: Moon },
+        { id: "system", label: "System", icon: Monitor },
+    ];
 
     useEffect(() => {
         if (user) {
@@ -77,7 +84,8 @@ export default function PreferencesForm() {
 
                 <div className='flex items-center justify-between'>
                     <h2 className="text-lg font-bold text-zinc-900">App Preferences</h2>
-                    <Button variant='outline' className='w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2'>
+                    <Button onClick={() => { setIsEditing((prev) => !prev) }}
+                        variant='outline' className='w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2'>
 
                         <Pencil className='h-4 w-4 text-emerald-700' />
                         <span className='text-sm font-semibold text-emerald-700'>Edit</span>
@@ -93,9 +101,9 @@ export default function PreferencesForm() {
                 {/* 1. Currency Dropdown */}
                 <div className="grid gap-3">
                     <Label className="text-zinc-700 font-medium">Primary Currency</Label>
-                    <Select value={form.currency}
+                    <Select value={form.currency} disabled={!isEditing}
                         onValueChange={(value) => handleSelectChange("currency", value)}>
-                        <SelectTrigger className="w-full h-12 py-4.5 rounded-xl border-zinc-200 focus:ring-emerald-600">
+                        <SelectTrigger disabled={!isEditing} className="w-full h-12 py-4.5 rounded-xl border-zinc-200 focus:ring-emerald-600">
                             <SelectValue placeholder="Select a currency" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl border-zinc-200 max-h-60">
@@ -112,7 +120,7 @@ export default function PreferencesForm() {
                 {/* 2. Timezone Dropdown */}
                 <div className="grid gap-3">
                     <Label className="text-zinc-700 font-medium">Timezone</Label>
-                    <Select value={form.timezone}
+                    <Select value={form.timezone} disabled={!isEditing}
                         onValueChange={(value) => handleSelectChange("timezone", value)}>
                         <SelectTrigger className="w-full h-12 py-4.5 rounded-xl border-zinc-200 focus:ring-emerald-600">
                             <SelectValue placeholder="Select a timezone" />
@@ -126,53 +134,43 @@ export default function PreferencesForm() {
                 </div>
 
                 {/* 3. Theme Selector (Custom Card Layout) */}
-                <div className="grid gap-3">
-                    <Label className="text-zinc-700 font-medium mb-1">Appearance</Label>
-                    <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-4">
+                    {themeOptions.map(({ id, label, icon: Icon }) => {
+                        const isSelected = form.theme === id;
 
-                        {/* Light Mode Card */}
-                        <button
-                            type="button"
-                            onClick={() => setForm((prev) => ({ ...prev, theme: "light" }))}
-                            className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${form.theme === "light" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-zinc-200 hover:border-zinc-300 text-zinc-600"
-                                }`}
-                        >
-                            <Sun className="w-6 h-6" />
-                            <span className="text-sm font-semibold">Light</span>
-                        </button>
-
-                        {/* Dark Mode Card */}
-                        <button
-                            type="button"
-                            onClick={() => setForm((prev) => ({ ...prev, theme: "dark" }))}
-
-                            className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${form.theme === "dark" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-zinc-200 hover:border-zinc-300 text-zinc-600"
-                                }`}
-                        >
-                            <Moon className="w-6 h-6" />
-                            <span className="text-sm font-semibold">Dark</span>
-                        </button>
-
-                        {/* System Mode Card */}
-                        <button
-                            type="button"
-                            onClick={() => setForm((prev) => ({ ...prev, theme: "system" }))}
-
-                            className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${form.theme === "system" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-zinc-200 hover:border-zinc-300 text-zinc-600"
-                                }`}
-                        >
-                            <Monitor className="w-6 h-6" />
-                            <span className="text-sm font-semibold">System</span>
-                        </button>
-
-                    </div>
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                disabled={!isEditing}
+                                onClick={() => setForm((prev) => ({ ...prev, theme: id }))}
+                                className={cn(
+                                    "flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer",
+                                    // Selected state vs Unselected state
+                                    isSelected
+                                        ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                                        : "border-zinc-200 text-zinc-600 hover:border-zinc-300",
+                                    // Disabled state overrides
+                                    !isEditing && [
+                                        "cursor-not-allowed",
+                                        isSelected
+                                            ? "opacity-75 border-emerald-600/70 bg-emerald-50/50"
+                                            : "opacity-50 hover:border-zinc-200 bg-zinc-50/50"
+                                    ]
+                                )}
+                            >
+                                <Icon className="w-6 h-6" />
+                                <span className="text-sm font-semibold">{label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {feedback.message && (
                     <div
                         className={`flex items-center gap-2 p-3 rounded-xl text-sm ${feedback.type === "success"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-rose-50 text-rose-700 border border-rose-200"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-rose-50 text-rose-700 border border-rose-200"
                             }`}
                     >
                         {feedback.type === "success" ? (
@@ -188,7 +186,7 @@ export default function PreferencesForm() {
                 <div className="flex items-center gap-4 mt-2 pt-6 border-t border-zinc-200">
                     <Button type="submit" disabled={isLoading} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 h-10">
                         {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Save Preferences
+                        Save Preferences
                     </Button>
                 </div>
 

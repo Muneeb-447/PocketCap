@@ -21,6 +21,7 @@ import {
 import { FormError } from '../comp/ErrorMessage';
 import useFinanceStore from '@/store/useFinanceStore';
 
+
 export default function ProfileForm() {
 
   const [form, setForm] = useState({ firstName: "", lastName: "", dob: null, mobileNumber: "" })
@@ -28,6 +29,7 @@ export default function ProfileForm() {
   const [error, setError] = useState("");
   const user = useFinanceStore((state) => state.user);
   const updateUser = useFinanceStore((state) => state.updateUser);
+  const [isEditing, setIsEditing] = useState(false)
 
   useEffect(() => {
     if (user) {
@@ -94,12 +96,12 @@ export default function ProfileForm() {
   };
 
   // 1. Build the custom replacement
-  const CustomCountrySelect = ({ value, onChange, options, iconComponent: Icon }) => {
+  const CustomCountrySelect = ({ value, onChange, options, iconComponent: Icon , disabled }) => {
     return (
-      <Select value={value} onValueChange={onChange}>
+      <Select value={value} onValueChange={onChange} disabled={!isEditing}>
 
         {/* The Trigger: Compact, just the flag and the built-in Shadcn arrow */}
-        <SelectTrigger className="w-fit h-full border-none shadow-none focus:ring-0 bg-transparent px-2 gap-1 text-sm font-medium">
+        <SelectTrigger className="w-fit h-full border-none shadow-none focus:ring-0 disabled:opacity-100 disabled:bg-zinc-100 bg-transparent px-2 gap-1 text-sm font-medium ">
           {value && Icon ? (
             /* 🟢 FIX: Added this flex wrapper to put them side-by-side */
             <div className="flex items-center gap-1.5">
@@ -154,7 +156,7 @@ export default function ProfileForm() {
       <div className='flex items-center justify-between border-b border-zinc-100 pb-4 '>
         <h2 className="text-lg font-bold text-zinc-900  ">Profile Information</h2>
 
-        <Button variant='outline' className='w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2'>
+        <Button type="button" variant="outline" onClick={() => setIsEditing((prev) => !prev)} className="w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2">
 
           <Pencil className='h-4 w-4 text-emerald-700' />
           <span className='text-sm font-semibold text-emerald-700'>Edit</span>
@@ -169,6 +171,7 @@ export default function ProfileForm() {
           <Label htmlFor="firstName" className="text-zinc-700 font-medium">First Name</Label>
           <Input
             id="firstName"
+            disabled={!isEditing}
             value={form.firstName ?? ""}
             onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
@@ -180,6 +183,7 @@ export default function ProfileForm() {
           <Label htmlFor="lastName" className="text-zinc-700 font-medium">Last Name</Label>
           <Input
             id="lastName"
+            disabled={!isEditing}
             value={form.lastName ?? ""}
             onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value }))}
             className="border-zinc-200 focus-visible:ring-emerald-600 py-5  focus-visible:ring-2 rounded-xl"
@@ -193,9 +197,11 @@ export default function ProfileForm() {
           <Popover>
 
             <PopoverTrigger
+              disabled={!isEditing}
               className={cn(
                 "flex items-center w-full justify-start text-left font-normal py-2 text-sm px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors",
-                !form.dob && "text-zinc-500"
+                !form.dob && "text-zinc-500",
+                !isEditing && "opacity-60 bg-zinc-100 cursor-not-allowed pointer-events-none "
               )}
             >
               <CalendarIcon className="mr-3 h-4 w-4 text-zinc-500" />
@@ -205,6 +211,7 @@ export default function ProfileForm() {
             <PopoverContent className="w-auto p-0 rounded-xl border-zinc-200 shadow-md" align="start">
               <Calendar
                 mode="single"
+
                 selected={form.dob ?? undefined}
                 onSelect={(selectedDate) => {
                   setForm((prev) => ({ ...prev, dob: selectedDate }));
@@ -227,16 +234,22 @@ export default function ProfileForm() {
           </Label>
 
           {/* We use focus-within on this wrapper to give the whole box the Emerald ring when typing! */}
-          <div className="flex items-center justify-center border border-zinc-200 rounded-xl px-1 bg-white focus-within:ring-2 text-sm focus-within:ring-emerald-600 focus-within:border-emerald-600 transition-all">
+          <div className={cn(
+            "flex items-center justify-center border border-zinc-200 rounded-xl px-1 bg-white text-sm transition-all",
+            isEditing
+              ? "focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-emerald-600"
+              : "opacity-50 bg-zinc-50 "
+          )}>
             <PhoneInput
               id="mobile"
+              disabled={!isEditing}
               placeholder="300 1234567"
               defaultCountry="PK" // Auto-selects Pakistan flag by default!
               value={form.mobileNumber ?? ""}
               onChange={(value) => setForm((prev) => ({ ...prev, mobileNumber: value || "", }))}
               countrySelectComponent={CustomCountrySelect}
               // We strip the default borders off the input so our wrapper handles the styling
-              className="w-full h-10 [&>input]:border-none [&>input]:px-1 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full"
+              className="w-full h-10  [&>input]:border-none [&>input]:px-1 [&>input]:focus:ring-0 [&>input]:bg-transparent [&>input]:h-full [&>input]:outline-none [&>input]:w-full disabled:cursor-not-allowed"
             />
           </div>
 
@@ -266,11 +279,11 @@ export default function ProfileForm() {
         <FormError message={error} />
         {/* Save Actions */}
         <div className="flex items-center gap-4 mt-4 pt-4  border-t border-zinc-100 col-span-2">
-          <Button disabled={isLoading} type="submit" size='lg' className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
+          <Button disabled={isLoading || !isEditing} type="submit" size='lg' className="bg-emerald-600 h-10 hover:bg-emerald-700 text-white rounded-xl px-6">
             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Changes
           </Button>
-          <Button type="button" size='lg' variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
+          <Button disabled={isLoading || !isEditing}  type="button" size='lg' variant="ghost" className="text-zinc-500 hover:text-zinc-900 rounded-xl border-zinc-400 px-4">
             Cancel
           </Button>
         </div>
