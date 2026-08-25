@@ -1,105 +1,64 @@
-import React from 'react'
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import React from "react";
 import Link from "next/link";
-import { Sparkles, CreditCard, ShieldCheck, BookOpen, Menu, Search } from "lucide-react";
+import { Sparkles, CreditCard, ShieldCheck, BookOpen } from "lucide-react";
 
 const Navbar = () => {
     const navItems = [
-        { label: "Features", href: "#features", icon: Sparkles },
-        { label: "Pricing", href: "#pricing", icon: CreditCard },
-        { label: "Security", href: "#security", icon: ShieldCheck },
-        { label: "Blog", href: "#blog", icon: BookOpen },
+        { label: "Features", href: "/#features", icon: Sparkles },
+        { label: "Pricing", href: "/#pricing", icon: CreditCard },
+        { label: "Security", href: "/#security", icon: ShieldCheck },
+        { label: "How It Works", href: "/#how-it-works", icon: BookOpen },
     ];
+    
+
     return (
-        // Changed border-b color to zinc-200 for a cleaner line
-        <nav className='sticky top-0 z-50 flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white/80 backdrop-blur-md px-6'>
+        <header className="sticky top-0 z-50 flex h-16 w-full items-center  mx-auto  border-b border-zinc-200 bg-white/80 backdrop-blur-md px-4 md:px-6 xl:px-8 2xl:px-10 text-zinc-900">
+            <div className="max-w-7xl w-full mx-auto flex justify-between">
 
-            {/* Left Part  */}
-            <div className="flex items-center gap-4">
-                {/* Mobile Hamburger Button */}
-                <Sheet>
-                    {/* FUNCTIONAL: Do not change this render prop structure */}
-                    <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" />}>
-                        <Menu className="h-5 w-5" />
-                    </SheetTrigger>
-                    <SheetContent side="left" >
-                        <SheetHeader className="mb-6 text-left">
-                            <SheetTitle className="text-emerald-600 font-bold text-xl">FinTrack</SheetTitle>
-                        </SheetHeader>
-                        
-                        {/* Mobile Links */}
-                        <div className="flex flex-col gap-4">
-                             {navItems.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    // UI Change: text-slate-600 -> text-zinc-600
-                                    <Button key={item.label} variant="ghost" className="justify-start gap-3 text-zinc-600" >
-                                        <Link href={item.href} className='flex items-center gap-3'>
-                                            {/* UI Change: text-slate-400 -> text-zinc-400 */}
-                                            <Icon className="h-5 w-5 text-zinc-400" />
-                                            {item.label}
-                                        </Link>
-                                    </Button>
-                                )
-                             })}
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                <Link
+                    href="/"
+                    className="font-bold text-xl text-emerald-600 tracking-tight shrink-0"
+                >
+                    FinTrack
+                </Link>
 
-                <div className="font-bold text-xl text-emerald-600 tracking-tight ">FinTrack</div>
-            </div>
-
-            {/* Right Part  */}
-            <div className='flex items-center justify-center gap-10'>
-                {/* Navigation Icons  */}
-                <div className='gap-5 hidden md:flex'>
+                {/* 2. Desktop Navigation (Hidden on mobile) */}
+                <nav className="hidden md:flex items-center gap-1">
                     {navItems.map((item) => {
                         const Icon = item.icon;
                         return (
-                                <Button 
+                            <Link
                                 key={item.label}
-                                variant="ghost"
-                                size="default"
-                                // UI Change: Replaced slate with zinc, added smooth transition
-                                className="group flex items-center gap-2 text-zinc-600 hover:text-emerald-600 hover:bg-emerald-50/50 transition-colors"
-                                
+                                href={item.href}
+                                className="group flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-600 hover:text-emerald-600 hover:bg-emerald-50/50 rounded-lg transition-colors"
                             >
-                                <Link href={item.href} className='flex items-center justify-center gap-1.5'>
-                                    <Icon className="h-4 w-4 text-zinc-400 transition-colors group-hover:text-emerald-600" />
-                                    <span className="font-medium">{item.label}</span>
-                                </Link>
-                            </Button>
+                                <Icon className="h-4 w-4 text-zinc-400 transition-colors group-hover:text-emerald-600" />
+                                <span>{item.label}</span>
+                            </Link>
                         );
                     })}
-                </div>
-                
-                {/* Buttons to Join In  */}
-                <div className='flex gap-4'>
-                    <Button
-                        variant="outline"
-                        size="lg" // Changed from lg to sm/default so it fits better in a 14h navbar
-                        // UI Change: Branded hover state instead of harsh black
-                        className="rounded-none border-zinc-300 font-semibold text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-600 transition-colors "
-                    >
-                        <Link href="/login">Log In</Link>
-                    </Button>
+                </nav>
 
-                    <Button
-                        variant="default"
-                        size="lg" // Matches the Sign Up button size
-                        // UI Change: Deepened the emerald to 600 for better contrast/accessibility
-                        className="rounded-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors shadow-sm shadow-emerald-600/20"
+                {/* 3. Action Buttons (Responsive & fully direct Links) */}
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <Link
+                        href="/login"
+                        className="inline-flex items-center justify-center text-sm font-medium text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50/50 px-3.5 py-2 rounded-lg transition-colors"
                     >
-                        <Link href="/signup">Get Started Free</Link>
+                        Log In
+                    </Link>
 
-                        
-                    </Button>
+                    <Link
+                        href="/signup"
+                        className="px-3 sm:px-4 py-2 text-sm font-medium rounded-lg bg-emerald-600 text-white"
+                    >
+                        Get Started
+                    </Link>
                 </div>
             </div>
-        </nav>
-    )
-}
 
-export default Navbar
+        </header>
+    );
+};
+
+export default Navbar;

@@ -17,74 +17,74 @@ export default function Home() {
     <div className="flex flex-1 flex-col  bg-zinc-50">
 
       {/* Container to center everything and set max width */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-20 flex flex-col lg:flex-row items-center w-full gap-10 py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 flex flex-col lg:flex-row items-center w-full gap-10 lg:gap-12 py-10 sm:py-14 lg:py-20">
 
-        {/* LEFT SIDE: Hero Text (No longer a Card) */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-center space-y-8">
+  {/* LEFT SIDE: Hero Text */}
+  <div className="w-full lg:w-1/2 flex flex-col justify-center items-center lg:items-start space-y-8">
 
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">
-              Your finances, <br />
-              <span className="text-emerald-600">without</span> the noise.
-            </h1>
-            <p className="text-lg  text-zinc-600 max-w-lg leading-relaxed">
-              FinTrack connects your budgets, mess dues, and daily expenses in one data-dense dashboard built for students who actually pay attention to their money.
-            </p>
-          </div>
+    <div className="space-y-4 text-center lg:text-left">
+      <h1 className="text-3xl xs:text-4xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-tight">
+        Your finances, <br />
+        <span className="text-emerald-600">without</span> the noise.
+      </h1>
+      <p className="text-base sm:text-lg text-zinc-600 max-w-lg leading-relaxed">
+        PocketCap connects your budgets, mess dues, and daily expenses in one data-dense dashboard built for students who actually pay attention to their money.
+      </p>
+    </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-4">
-            <Button
-              variant="default"
-              size="lg"
-              className="h-12 px-8 font-medium text-lg shadow-lg shadow-emerald-600/20 rounded-none bg-emerald-600 hover:bg-emerald-700 text-white"
-            >
-              View Live Dashboard <BsArrowRight className="w-5 h-5 ml-2 " strokeWidth={0.5} />
-            </Button>
+    {/* Action Buttons */}
+    <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full sm:w-auto">
+      <Button
+        variant="default"
+        size="lg"
+        className="w-full sm:w-auto h-12 px-6 sm:px-8 font-medium text-base sm:text-lg shadow-lg shadow-emerald-600/20 rounded-none bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer"
+      >
+        View Live Dashboard <BsArrowRight className="w-5 h-5 ml-2 shrink-0" strokeWidth={0.5} />
+      </Button>
 
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-12 px-7 rounded-none border-zinc-300 bg-transparent text-lg font-medium text-zinc-900 hover:border-emerald-500 hover:text-emerald-700  hover:bg-transparent"
-            >
-              <Link className="flex items-center justify-center" href={'/dashboard'}>
-              Watch Demo <Play className="w-5 h-5 ml-2" fill="currentColor" />
-              </Link>
-            </Button>
-          </div>
+      <Button
+        variant="outline"
+        size="lg"
+        className="w-full sm:w-auto h-12 px-6 sm:px-7 rounded-none border-zinc-300 bg-transparent text-base sm:text-lg font-medium text-zinc-900 hover:border-emerald-500 hover:text-emerald-700 hover:bg-transparent cursor-pointer"
+      >
+        <Link className="flex items-center justify-center w-full" href={'/dashboard'}>
+          Watch Demo <Play className="w-5 h-5 ml-2 shrink-0" fill="currentColor" />
+        </Link>
+      </Button>
+    </div>
 
-          {/* Trust Badges */}
-          <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-zinc-500">
-            <div className="flex items-center gap-2">
-              <CurvyCheck className="h-4 w-4 text-emerald-500" />
-              <span>No credit card required</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CurvyCheck className="h-4 w-4 text-emerald-500" />
-              <span>Bank-grade encryption</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CurvyCheck className="h-4 w-4 text-emerald-500" />
-              <span>Cancel anytime</span>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT SIDE: Animated Widget */}
-        <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
-          <AnimatedWidget />
-        </div>
-
+    {/* Trust Badges */}
+    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-5 sm:gap-6 pt-2 text-xs text-zinc-500">
+      <div className="flex items-center gap-2 shrink-0">
+        <CurvyCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+        <span>No credit card required</span>
       </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <CurvyCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+        <span>Bank-grade encryption</span>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <CurvyCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+        <span>Cancel anytime</span>
+      </div>
+    </div>
+  </div>
+
+  {/* RIGHT SIDE: Animated Widget */}
+  <div className="w-full lg:w-1/2 flex justify-center lg:justify-end overflow-hidden sm:overflow-visible">
+    <AnimatedWidget />
+  </div>
+
+</div>
 
       <div>
         <StatsBanner />
       </div>
 
-      <div>
+      <div id="features" >
         <FeaturesGrid />
       </div>
-<div className="py-24 max-w-7xl mx-auto  border-zinc-200">
+<div id="how-it-works" className="py-24 max-w-7xl mx-auto  border-zinc-200">
       
       {/* Your exact header code */}
       <div className="flex flex-col items-center justify-center text-center mb-16">
@@ -143,7 +143,7 @@ export default function Home() {
         <TestimonialsSection />
       </div>
 
-      <div>
+      <div id="pricing" >
 <PaymentCard />
       </div>
 
