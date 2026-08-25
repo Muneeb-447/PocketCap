@@ -1,13 +1,14 @@
 import React from "react";
 import Link from "next/link";
 import { Sparkles, CreditCard, ShieldCheck, BookOpen } from "lucide-react";
+import { MessageCircleQuestion } from "lucide-react";
 
 const Navbar = () => {
     const navItems = [
         { label: "Features", href: "/#features", icon: Sparkles },
-        { label: "Pricing", href: "/#pricing", icon: CreditCard },
-        { label: "Security", href: "/#security", icon: ShieldCheck },
         { label: "How It Works", href: "/#how-it-works", icon: BookOpen },
+        { label: "Pricing", href: "/#pricing", icon: CreditCard },
+        { label: "FAQ's", href: "/#faq", icon: MessageCircleQuestion },
     ];
     
 

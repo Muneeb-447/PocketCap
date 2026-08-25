@@ -17,7 +17,7 @@ export function StatsBanner() {
         <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70">
           
           {/* Stat 1: Speed */}
-          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-6 sm:py-8 text-center border-r border-zinc-200/70 ">
+          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-5 sm:py-6 text-center border-r border-zinc-200/70 ">
             <h4 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 tracking-tight tabular-nums">
               {calculationDelay.toLocaleString()}
               <span className="text-emerald-600">s</span>
@@ -28,7 +28,7 @@ export function StatsBanner() {
           </div>
 
           {/* Stat 2: Privacy */}
-          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-6 sm:py-8 text-center">
+          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-5 sm:py-6 text-center">
             <h4 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 tracking-tight tabular-nums">
               {dataPrivacy.toLocaleString()}
               <span className="text-emerald-600">%</span>
@@ -39,7 +39,7 @@ export function StatsBanner() {
           </div>
 
           {/* Stat 3: Setup Speed */}
-          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-6 sm:py-8 text-center border-r border-zinc-200/70 ">
+          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-5 sm:py-6 text-center border-r border-zinc-200/70 ">
             <h4 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 tracking-tight tabular-nums">
               {setupMinutes.toLocaleString()}
               <span className="text-emerald-600">-Min</span>
@@ -50,7 +50,7 @@ export function StatsBanner() {
           </div>
 
           {/* Stat 4: Live Tracking */}
-          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-6 sm:py-8 text-center">
+          <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-5 sm:py-6.5 text-center">
             <h4 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 tracking-tight tabular-nums">
               {uptimeHours.toLocaleString()}
               <span className="text-emerald-600">/7</span>
