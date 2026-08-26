@@ -60,7 +60,7 @@ const PaymentCard = () => {
                             </p>
 
                             <Button
-                                asChild
+                                
                                 variant="outline"
                                 size="lg"
                                 className="w-full h-10 sm:h-11 md:h-12 rounded-xl bg-white font-bold text-xs sm:text-sm md:text-base border border-zinc-300 text-zinc-800 hover:border-emerald-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-colors shadow-xs"
