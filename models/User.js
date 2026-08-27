@@ -52,6 +52,10 @@ const userSchema = new Schema({
     enum: ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "CNY", "PKR", "INR", "BDT", "SGD", "HKD", "MYR", "IDR", "PHP", "THB", "KRW", "NZD", "AED", "SAR", "QAR", "KWD", "OMR", "BHD", "TRY", "BRL", "MXN", "ZAR", "EGP", "NGN"],
     default: "PKR",
   },
+  image: {
+      type: String,
+      default: "", // Stores avatar URL from Google/GitHub/Uploads
+    },
   theme: {
     type: String,
     enum: ["light", "dark", "system"],

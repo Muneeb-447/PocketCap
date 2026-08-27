@@ -34,6 +34,12 @@ const chartConfig = {
   },
 }
 
+const formatCompactCurrency = (value) => {
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
+  if (value >= 1_000) return `$${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`
+  return `$${value}`
+}
+
 const BarChart = () => {
   const transactions = useFinanceStore((state) => state.transactions) || []
   const incomeSources = useFinanceStore((state) => state.incomeSources) || []
@@ -106,49 +112,58 @@ const BarChart = () => {
   }, [transactions, incomeSources, savingsTransactions])
 
   return (
-    <Card className="w-full border-zinc-200 shadow-sm rounded-2xl">
-      <CardHeader>
-        <CardTitle className="text-xl font-bold text-zinc-900">Cash Flow Overview</CardTitle>
-        <CardDescription>Income vs. Expenses vs. Savings (Last 6 Months)</CardDescription>
+    <Card className="w-full border-zinc-200 shadow-sm rounded-2xl overflow-hidden">
+      <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-4">
+        <CardTitle className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">
+          Cash Flow Overview
+        </CardTitle>
+        <CardDescription className="text-xs sm:text-sm text-zinc-500">
+          Income vs. Expenses vs. Savings (Last 6 Months)
+        </CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-72 w-full">
-          <RechartsBarChart data={chartData} margin={{ top: 20, right: 0, left: -10, bottom: 0 }}>
+      <CardContent className="p-2 sm:p-6 pt-0 sm:pt-0">
+        <ChartContainer config={chartConfig} className="h-60 sm:h-72 md:h-80 w-full min-w-0">
+          <RechartsBarChart
+            data={chartData}
+            margin={{ top: 12, right: 8, left: 2, bottom: 0 }}
+            barGap={2}
+          >
             <CartesianGrid vertical={false} stroke="#f4f4f5" />
 
             <XAxis
               dataKey="month"
               tickLine={false}
-              tickMargin={10}
+              tickMargin={8}
               axisLine={false}
-              className="text-xs font-medium text-zinc-500"
+              className="text-[10px] sm:text-xs font-medium text-zinc-500"
             />
 
             <YAxis
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `$${value}`}
-              className="text-xs font-medium text-zinc-500"
+              tickFormatter={formatCompactCurrency}
+              width={40}
+              className="text-[10px] sm:text-xs font-medium text-zinc-500"
             />
 
             <ChartTooltip
-              cursor={false}
+              cursor={{ fill: "rgba(0, 0, 0, 0.04)" }}
               content={<ChartTooltipContent indicator="dot" />}
             />
 
-            <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="savings" fill="var(--color-savings)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={32} />
+            <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[3, 3, 0, 0]} maxBarSize={32} />
+            <Bar dataKey="savings" fill="var(--color-savings)" radius={[3, 3, 0, 0]} maxBarSize={32} />
           </RechartsBarChart>
         </ChartContainer>
       </CardContent>
 
-      <CardFooter className="flex-col items-start gap-2 text-sm border-t border-zinc-100 pt-6">
-        <div className="flex items-center gap-2 font-semibold text-emerald-600">
-          Monthly Performance <TrendingUp className="h-4 w-4" />
+      <CardFooter className="flex-col items-start gap-1.5 sm:gap-2 text-xs sm:text-sm border-t border-zinc-100 p-4 sm:p-6 pt-3 sm:pt-4">
+        <div className="flex items-center gap-1.5 font-semibold text-emerald-600">
+          Monthly Performance <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
         </div>
-        <div className="text-zinc-500">
+        <div className="text-zinc-500 leading-relaxed text-[11px] sm:text-xs md:text-sm">
           Showing income, spending, and savings trends across the last 6 months.
         </div>
       </CardFooter>

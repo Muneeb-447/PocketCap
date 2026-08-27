@@ -1,285 +1,278 @@
-
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware'; // Add this line
+import { persist } from 'zustand/middleware';
 
 const useFinanceStore = create(
-  persist((set, get) => ({
-    // ==========================================
-    // 1. THE RAW STATE (Holds EVERYTHING)
-    // ==========================================
-    wallets: [],
-    transactions: [],
-    incomeSources: [],
-    isLoading: false,
-    subscriptions: [],
-    totalSavings: 0,
-    selectedMonth: new Date().getMonth(),
-    selectedYear: new Date().getFullYear(),
+  persist(
+    (set, get) => ({
+      // ==========================================
+      // 1. RAW STATE
+      // ==========================================
+      wallets: [],
+      transactions: [],
+      incomeSources: [],
+      isLoading: false,
+      subscriptions: [],
+      totalSavings: 0,
+      savingsCards: [],
+      savingsTransactions: [],
+      isSavingsLoading: false,
+      savingsError: null,
+      user: null,
 
-    // Inside your create((set) => ({ ... })) block in useFinanceStore.js
+      // Filter States
+      selectedMonth: new Date().getMonth(), // 0-11 or "all"
+      selectedYear: new Date().getFullYear(), // e.g. 2026 or "all"
+      selectedCategory: "all", // e.g. "food", "bills", or "all"
 
-user: null,
+      // ==========================================
+      // 2. USER & FILTER ACTIONS
+      // ==========================================
+      setUser: (userData) => set({ user: userData }),
 
-// Set full user object on initial fetch
-setUser: (userData) => set({ user: userData }),
+      updateUser: (updatedFields) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, ...updatedFields } : updatedFields,
+        })),
 
-// Merge updated profile or preference fields
-updateUser: (updatedFields) =>
-  set((state) => ({
-    user: state.user ? { ...state.user, ...updatedFields } : updatedFields,
-  })),
+      setSelectedMonth: (month) =>
+        set({ selectedMonth: month === "all" ? "all" : Number(month) }),
 
-    setSelectedMonth: (month) => set({ selectedMonth: Number(month) }),
-    setSelectedYear: (year) => set({ selectedYear: Number(year) }),
+      setSelectedYear: (year) =>
+        set({ selectedYear: year === "all" ? "all" : Number(year) }),
 
+      setSelectedCategory: (category) =>
+        set({ selectedCategory: category || "all" }),
 
-    // ==========================================
-    // 2. WALLET ACTIONS (Pure CRUD)
-    // ==========================================
-    setWallets: (wallets) => set({ wallets }),
+      // ==========================================
+      // 3. WALLET ACTIONS (CRUD)
+      // ==========================================
+      setWallets: (wallets) => set({ wallets }),
 
-    addWallet: (newWallet) => set((state) => ({
-      wallets: [...state.wallets, newWallet]
-    })),
+      addWallet: (newWallet) =>
+        set((state) => ({
+          wallets: [...state.wallets, newWallet],
+        })),
 
-    updateWallet: (updatedWallet) => set((state) => ({
-      wallets: state.wallets.map((w) =>
-        w._id === updatedWallet._id ? updatedWallet : w
-      )
-    })),
+      updateWallet: (updatedWallet) =>
+        set((state) => ({
+          wallets: state.wallets.map((w) =>
+            w._id === updatedWallet._id ? updatedWallet : w
+          ),
+        })),
 
-    removeWallet: (walletId) => set((state) => ({
-      wallets: state.wallets.filter((w) => w._id !== walletId)
-    })),
+      removeWallet: (walletId) =>
+        set((state) => ({
+          wallets: state.wallets.filter((w) => w._id !== walletId),
+        })),
 
-    // ==========================================
-    // 3. INCOME ACTIONS
-    // ==========================================
-    setIncomeSources: (sources) => set({ incomeSources: sources }),
+      // ==========================================
+      // 4. INCOME ACTIONS
+      // ==========================================
+      setIncomeSources: (sources) => set({ incomeSources: sources }),
 
-    addIncomeSource: (newSource) => set((state) => ({
-      incomeSources: [...state.incomeSources, newSource]
-    })),
+      addIncomeSource: (newSource) =>
+        set((state) => ({
+          incomeSources: [...state.incomeSources, newSource],
+        })),
 
-    updateIncomeSource: (updatedSource) => set((state) => ({
-      incomeSources: state.incomeSources.map((source) =>
-        source._id === updatedSource._id ? updatedSource : source
-      )
-    })),
+      updateIncomeSource: (updatedSource) =>
+        set((state) => ({
+          incomeSources: state.incomeSources.map((source) =>
+            source._id === updatedSource._id ? updatedSource : source
+          ),
+        })),
 
-    deleteIncomeSource: (id) => set((state) => ({
-      incomeSources: state.incomeSources.filter((source) => source._id !== id)
-    })),
+      deleteIncomeSource: (id) =>
+        set((state) => ({
+          incomeSources: state.incomeSources.filter((source) => source._id !== id),
+        })),
 
-    // ==========================================
-    // 4. TRANSACTION ACTIONS
-    // ==========================================
-    setTransactions: (transactions) => set({ transactions }),
+      // ==========================================
+      // 5. TRANSACTION ACTIONS
+      // ==========================================
+      setTransactions: (transactions) => set({ transactions }),
 
+      addTransaction: (newTransaction) =>
+        set((state) => ({
+          transactions: [newTransaction, ...state.transactions],
+        })),
 
-    addTransaction: (newTransaction) => set((state) => ({
-      transactions: [newTransaction, ...state.transactions]
-    })),
+      // ==========================================
+      // 6. SUBSCRIPTION ACTIONS
+      // ==========================================
+      setSubscriptions: (subscriptions) => set({ subscriptions }),
 
-    // ==========================================
-    // 5. DYNAMIC CALCULATORS & GETTERS
-    // ==========================================
+      addSubscription: (newSubscription) =>
+        set((state) => ({
+          subscriptions: [...(state.subscriptions || []), newSubscription],
+        })),
 
-    // Only returns wallets that have NOT been archived
-    getActiveWallets: () => {
-      return get().wallets.filter((wallet) => wallet && wallet.isArchive === false);
-    },
+      updateSubscription: (updatedSubscription) =>
+        set((state) => ({
+          subscriptions: state.subscriptions.map((sub) =>
+            sub._id === updatedSubscription._id ? updatedSubscription : sub
+          ),
+        })),
 
-    getTotalAllocated: () => {
-      // Only calculate money from ACTIVE wallets
-      const activeWallets = get().getActiveWallets();
-      return activeWallets.reduce((acc, wallet) => acc + (wallet.balance || 0), 0);
-    },
+      removeSubscription: (subscriptionId) =>
+        set((state) => ({
+          subscriptions: state.subscriptions.filter((sub) => sub._id !== subscriptionId),
+        })),
 
-    getTotalIncome: () => {
-      const sources = get().incomeSources || [];
-      return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
-    },
+      // ==========================================
+      // 7. SAVINGS POOL, GOALS & TRANSACTIONS
+      // ==========================================
+      setTotalSavings: (amount) => set({ totalSavings: Number(amount) }),
 
-    getTotalSpendings: () => {
-      const transactions = get().transactions || [];
-      return transactions.reduce((acc, transaction) => acc + (transaction.amount || 0), 0)
-    },
+      setSavingsCards: (cards) => set({ savingsCards: cards }),
 
+      addSavingsCard: (newCard) =>
+        set((state) => ({
+          savingsCards: [...state.savingsCards, newCard],
+        })),
 
-    getUnallocatedFunds: () => {
-      const totalIncome = get().getTotalIncome();
-      const totalAllocated = get().getTotalAllocated();
-      const totalSavings = get().totalSavings || 0;
-      return totalIncome - totalAllocated - totalSavings;
-    },
+      updateSavingsCard: (updatedCard) =>
+        set((state) => ({
+          savingsCards: state.savingsCards.map((card) =>
+            card._id === updatedCard._id ? updatedCard : card
+          ),
+        })),
 
-    // ==========================================
-    // 2. SUBSCRIPTION ACTIONS
-    // ==========================================
-    setSubscriptions: (subscriptions) => set({ subscriptions }),
+      removeSavingsCard: (cardId) =>
+        set((state) => ({
+          savingsCards: state.savingsCards.filter((card) => card._id !== cardId),
+        })),
 
-    addSubscription: (newSubscription) => set((state) => ({
-      subscriptions: [...state.subscriptions || [], newSubscription]
-    })),
+      setSavingsTransactions: (savingsTransactions) => set({ savingsTransactions }),
 
-    updateSubscription: (updatedSubscription) => set((state) => ({
-      subscriptions: state.subscriptions.map((sub) =>
-        sub._id === updatedSubscription._id ? updatedSubscription : sub
-      )
-    })),
+      addSavingsTransaction: (newTransaction) =>
+        set((state) => ({
+          savingsTransactions: [newTransaction, ...state.savingsTransactions],
+        })),
 
-    removeSubscription: (subscriptionId) => set((state) => ({
-      subscriptions: state.subscriptions.filter((sub) => sub._id !== subscriptionId)
-    })),
+      // ==========================================
+      // 8. DYNAMIC CALCULATORS & GETTERS
+      // ==========================================
+      getActiveWallets: () => {
+        return (get().wallets || []).filter((wallet) => wallet && wallet.isArchive === false);
+      },
 
+      getTotalAllocated: () => {
+        const activeWallets = get().getActiveWallets();
+        return activeWallets.reduce((acc, wallet) => acc + (wallet.balance || 0), 0);
+      },
 
-    // -----------------------------------------
-    // 1. THE MAIN POOL (Single Number)
-    // -----------------------------------------
-    // This is the total raw money you've transferred into savings.
+      getTotalIncome: () => {
+        const sources = get().incomeSources || [];
+        return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
+      },
 
-    setTotalSavings: (amount) => set({ totalSavings: Number(amount) }),
+      getTotalSpendings: () => {
+        const transactions = get().transactions || [];
+        return transactions.reduce((acc, transaction) => acc + (Number(transaction.amount) || 0), 0);
+      },
 
-    // -----------------------------------------
-    // 2. THE SAVINGS CARDS (Array)
-    // -----------------------------------------
-    // This holds all your individual goal cards (Car, Home, etc.)
-    savingsCards: [],
+      getUnallocatedFunds: () => {
+        const totalIncome = get().getTotalIncome();
+        const totalAllocated = get().getTotalAllocated();
+        const totalSavings = get().totalSavings || 0;
+        return totalIncome - totalAllocated - totalSavings;
+      },
 
-    setSavingsCards: (cards) => set({ savingsCards: cards }),
+      getAllocatedSavings: () => {
+        return (get().savingsCards || []).reduce(
+          (acc, card) => acc + (card.savedAmount || 0),
+          0
+        );
+      },
 
-    addSavingsCard: (newCard) => set((state) => ({
-      savingsCards: [...state.savingsCards, newCard]
-    })),
+      getUnallocatedSavings: () => {
+        return (get().totalSavings || 0) - get().getAllocatedSavings();
+      },
 
-    updateSavingsCard: (updatedCard) => set((state) => ({
-      savingsCards: state.savingsCards.map((card) =>
-        card._id === updatedCard._id ? updatedCard : card
-      )
-    })),
+      getTotalSavingsTarget: () => {
+        return (get().savingsCards || []).reduce(
+          (acc, card) => acc + (card.targetAmount || 0),
+          0
+        );
+      },
 
-    removeSavingsCard: (cardId) => set((state) => ({
-      savingsCards: state.savingsCards.filter((card) => card._id !== cardId)
-    })),
+      getActiveSubscriptions: () => {
+        return (get().subscriptions || []).filter((sub) => sub && sub.status === 'active');
+      },
 
-    // -----------------------------------------
-    // 3. THE CALCULATIONS (Getters)
-    // -----------------------------------------
+      getTotalMonthlySubscriptions: () => {
+        const activeSubs = get().getActiveSubscriptions();
+        return activeSubs.reduce((acc, sub) => {
+          let normalizedMonthlyAmount = sub.amount || 0;
+          if (sub.frequency === 'weekly') {
+            normalizedMonthlyAmount = sub.amount * 4.333;
+          } else if (sub.frequency === 'yearly') {
+            normalizedMonthlyAmount = sub.amount / 12;
+          }
+          return acc + normalizedMonthlyAmount;
+        }, 0);
+      },
 
-    // ALOCATED: Sums up the funds sitting inside all the individual cards
-    getAllocatedSavings: () => {
-      return (get().savingsCards || []).reduce(
-        (acc, card) => acc + (card.savedAmount || 0),
-        0
-      );
-    },
-
-    // UNALLOCATED: Main Savings Pool - Allocated Funds
-    // UNALLOCATED: Main Savings Pool - Allocated Funds
-    getUnallocatedSavings: () => {
-      // Changed totalSavingsPool to totalSavings to match your state variable!
-      return (get().totalSavings || 0) - get().getAllocatedSavings();
-    },
-
-    // (Optional) Total target goal across all cards combined
-    getTotalSavingsTarget: () => {
-      return (get().savingsCards || []).reduce(
-        (acc, card) => acc + (card.targetAmount || 0),
-        0
-      );
-    },
-
-    // ==========================================
-    // 3. DYNAMIC CALCULATORS & GETTERS
-    // ==========================================
-
-    // Filter out 'paused' or 'cancelled' subscriptions
-    getActiveSubscriptions: () => {
-      return get().subscriptions.filter((sub) => sub && sub.status === 'active');
-    },
-
-    // Normalizes weekly, monthly, and yearly bills into a single monthly estimate
-    getTotalMonthlySubscriptions: () => {
-      const activeSubs = get().getActiveSubscriptions();
-
-      return activeSubs.reduce((acc, sub) => {
-        let normalizedMonthlyAmount = sub.amount || 0;
-
-        if (sub.frequency === 'weekly') {
-          normalizedMonthlyAmount = sub.amount * 4.333; // Average weeks in a month
-        } else if (sub.frequency === 'yearly') {
-          normalizedMonthlyAmount = sub.amount / 12;
-        }
-
-        return acc + normalizedMonthlyAmount;
-      }, 0);
-    },
-
-    getMonthlySpendings: () => {
-      const { transactions = [], selectedMonth, selectedYear } = get()
-      return transactions.filter(transaction => {
-        const tDate = new Date(transaction.date || transaction.createdAt)
-        const matchesMonth = (tDate.getMonth() === selectedMonth);
-        const matchesYear = (tDate.getFullYear() === selectedYear);
-        const isExpense = transaction.type ? transaction.type === "expense" : true;
-        return matchesMonth && matchesYear && isExpense;
-      })
-        .reduce((acc, transaction) => acc + (Number(transaction.amount) || 0), 0)
-    },
-    // ==========================================
-    // 1. STATE VARIABLES
-    // ==========================================
-    savingsTransactions: [],          // Stores all ledger history
-    isSavingsLoading: false,          // Loading state for fetching transactions
-    savingsError: null,               // Error tracking
-
-    // ==========================================
-    // 2. STATE ACTIONS (SETTERS / MUTATORS)
-    // ==========================================
-
-    // Set all fetched savings transactions
-    setSavingsTransactions: (savingsTransactions) => set({ savingsTransactions }),
-
-    // Add a single new transaction (used immediately after a successful transfer)
-    addSavingsTransaction: (newTransaction) =>
-      set((state) => ({
-        savingsTransactions: [newTransaction, ...state.savingsTransactions],
-      })),
-
-    // Calculates total savings balance (All-time)
-    getTotalSavingsBalance: () => {
-      const transactions = get().savingsTransactions || [];
-      return transactions.reduce((acc, t) => {
-        const amount = Number(t.amount) || 0;
-        return t.type === "addition" ? acc + amount : acc - amount;
-      }, 0);
-    },
-
-    // Calculates net savings for the currently selected month and year
-    getMonthlySavings: () => {
-      const { savingsTransactions = [], selectedMonth, selectedYear } = get();
-
-      return savingsTransactions
-        .filter((t) => {
-          const tDate = new Date(t.date || t.createdAt);
-          const matchesMonth = (tDate.getMonth() === selectedMonth);
-          const matchesYear = (tDate.getFullYear() === selectedYear);
-          return matchesMonth && matchesYear;
-        })
-        .reduce((acc, t) => {
+      getTotalSavingsBalance: () => {
+        const transactions = get().savingsTransactions || [];
+        return transactions.reduce((acc, t) => {
           const amount = Number(t.amount) || 0;
           return t.type === "addition" ? acc + amount : acc - amount;
         }, 0);
-    },
-  }),
+      },
+
+      // --- FILTERED SELECTORS FOR DASHBOARD ---
+
+      // Returns transactions matching the selected month, year, and category
+      getFilteredTransactions: () => {
+        const { transactions = [], selectedMonth, selectedYear, selectedCategory } = get();
+
+        return transactions.filter((transaction) => {
+          const tDate = new Date(transaction.date || transaction.createdAt);
+          const matchesMonth =
+            selectedMonth === "all" || tDate.getMonth() === Number(selectedMonth);
+          const matchesYear =
+            selectedYear === "all" || tDate.getFullYear() === Number(selectedYear);
+          const matchesCategory =
+            selectedCategory === "all" ||
+            (transaction.category || "").toLowerCase() === selectedCategory.toLowerCase();
+
+          return matchesMonth && matchesYear && matchesCategory;
+        });
+      },
+
+      // Monthly/Filtered Spendings computed from transactions
+      getMonthlySpendings: () => {
+        const filtered = get().getFilteredTransactions();
+        return filtered
+          .filter((tx) => (tx.type ? tx.type === "expense" : true))
+          .reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
+      },
+
+      // Monthly/Filtered Savings computed from the savingsTransactions ledger
+      getMonthlySavings: () => {
+        const { savingsTransactions = [], selectedMonth, selectedYear } = get();
+
+        return savingsTransactions
+          .filter((t) => {
+            const tDate = new Date(t.date || t.createdAt);
+            const matchesMonth =
+              selectedMonth === "all" || tDate.getMonth() === Number(selectedMonth);
+            const matchesYear =
+              selectedYear === "all" || tDate.getFullYear() === Number(selectedYear);
+            return matchesMonth && matchesYear;
+          })
+          .reduce((acc, t) => {
+            const amount = Number(t.amount) || 0;
+            return t.type === "addition" ? acc + amount : acc - amount;
+          }, 0);
+      },
+    }),
     {
-      name: 'smart-spend-storage', // The name of the key in localStorage
+      name: 'smart-spend-storage',
     }
   )
 );
-
-
-
 
 export default useFinanceStore;

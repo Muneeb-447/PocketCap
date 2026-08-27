@@ -1,20 +1,31 @@
 "use client"
-import React, { useState } from 'react';
-import { User, Bell, Shield, Settings2 } from "lucide-react";
+import React, { useState, useEffect } from 'react';
+import { User, Shield, Settings2 } from "lucide-react";
 import ProfileForm from '@/components/setting/ProfileForm';
 import PreferencesForm from '@/components/setting/PreferencesForm';
 import SecurityForm from '@/components/setting/SecurityForm';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function SettingsPage() {
-  // We use state to track which tab is currently active
-  const [activeTab, setActiveTab] = useState("profile");
 
+
+  const router = useRouter();
+      const searchParams = useSearchParams();
+     const activeTab = searchParams.get("tab") || "profile";
+
+  const handleTabChange = (val) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", val);
+    router.replace(`?${params.toString()}`, { scroll: false });
+  };
   // Our vertical navigation menu
   const menuItems = [
     { id: "profile", label: "Profile", icon: User },
     { id: "preferences", label: "Preferences", icon: Settings2 },
     { id: "security", label: "Security", icon: Shield },
   ];
+
+  
 
   return (
     <div className="  gap-8 max-w-5xl mx-auto w-full px-12 py-6">
@@ -31,7 +42,7 @@ export default function SettingsPage() {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+               onClick={() => handleTabChange(item.id)}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-left
                   ${isActive 
                     ? "bg-emerald-50 text-emerald-700" 
