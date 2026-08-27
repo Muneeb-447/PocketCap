@@ -7,17 +7,19 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar"
 export default function DashboardLayout({ children }) {
   return <>
 
-  <div className="flex flex-1 ">
-<DashboardSidebar />
+    <div className="flex  h-screen w-full overflow-hidden bg-zinc-50">
 
-  <div className="flex flex-col flex-1">
-    <SessionProvider>
+      <DashboardSidebar className="h-full shrink-0" />
 
-  <Navbar />
-  {children}
-    </SessionProvider>
-  </div>
+      <div className="flex flex-col flex-1 h-full min-w-0 overflow-hidden">
+        <SessionProvider>
+          <Navbar  />
+          <main className=" overflow-y-auto flex flex-1 flex-col">
+            {children}
+          </main>
+        </SessionProvider>
+      </div>
 
-  </div>
+    </div>
   </>
 }

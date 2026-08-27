@@ -71,7 +71,7 @@ export function Navbar() {
     };
 
     return (
-        <nav className="flex h-16 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-3 sm:px-6 sticky top-0 z-30">
+        <nav className="flex h-15 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-3 sm:px-6 sticky top-0 z-30">
             
             {/* Left Section: Mobile Drawer & Page Title */}
             <div className="flex items-center gap-2 sm:gap-4">
