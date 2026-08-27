@@ -2,7 +2,6 @@
 import React, { useState , useEffect } from "react";
 
 import AddGoalModal from "@/components/savings/AddGoalModel";
-import CashFlowChart from "@/components/savings/CashFlowChart";
 import SavingsCards from "@/components/savings/SavingsCards";
 import { Banknote } from "lucide-react";
 import { Sparkles, TrendingUp, PieChart, PiggyBank } from "lucide-react";
@@ -147,7 +146,7 @@ export default function SavingsDashboard() {
       <div className="py-4">
         <SavingsCards />
       </div>
-      <CashFlowChart />
+      {/* <CashFlowChart /> */}
     </div>
   );
 }

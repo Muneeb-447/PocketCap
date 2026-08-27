@@ -26,7 +26,7 @@ export default function DashboardPage() {
 
   return (
     // Master Canvas Wrapper
-    <div className="flex flex-col gap-6 sm:gap-8 px-3 sm:px-4 lg:px-6 py-4 sm:py-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-6 sm:gap-8 px-3 sm:px-4  py-4 sm:py-6 max-w-7xl mx-auto w-full">
       <DataLoader />
       <DashboardFilterBar />
 
@@ -105,7 +105,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
         {/* LEFT COLUMN: The Charts Area (Spans 2 columns on desktop) */}
         <div className="lg:col-span-2 flex flex-col gap-6 sm:gap-8 min-w-0">
           <div className="w-full overflow-hidden">

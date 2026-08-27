@@ -29,7 +29,7 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car , PiggyBank } from "lucide-react";
+import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car, PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 
 export default function AddGoalModal() {
@@ -93,10 +93,10 @@ export default function AddGoalModal() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {/* 1. The Trigger Button - Now Emerald */}
-     <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-  <Plus className="w-4 h-4" />
-  <span>New Goal</span>
-</DialogTrigger>
+      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+        <Plus className="w-4 h-4" />
+        <span>New Goal</span>
+      </DialogTrigger>
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
@@ -143,16 +143,25 @@ export default function AddGoalModal() {
 
               <div className="grid gap-2">
                 <Label className="text-zinc-700 font-medium">Category Icon</Label>
-                <Select value={form.categoryIcon} onValueChange={(val) => setForm(prev => ({ ...prev, categoryIcon: val }))}>
-                  {/* Focus Ring - Now Emerald */}
-                  <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-600">
+                <Select
+                  value={form.categoryIcon}
+                  onValueChange={(val) =>
+                    setForm((prev) => ({ ...prev, categoryIcon: val }))
+                  }
+                >
+                  <SelectTrigger className="w-full h-11 rounded-xl border-zinc-200 focus:ring-emerald-600">
                     <SelectValue placeholder="Select icon" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-zinc-200 shadow-md max-h-60">
 
+                  <SelectContent
+                    position="popper"
+                    className="rounded-xl border-zinc-200 shadow-md max-h-60 z-50"
+                  >
                     {/* Category 1: Major Goals */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Major Goals</SelectLabel>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                        Major Goals
+                      </SelectLabel>
                       <SelectItem value="home">🏠 Real Estate</SelectItem>
                       <SelectItem value="car">🚗 Vehicle</SelectItem>
                       <SelectItem value="education">🎓 Education</SelectItem>
@@ -164,7 +173,9 @@ export default function AddGoalModal() {
 
                     {/* Category 2: Tech & Hobbies */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Tech & Hobbies</SelectLabel>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                        Tech & Hobbies
+                      </SelectLabel>
                       <SelectItem value="laptop">💻 Tech / Gadgets</SelectItem>
                       <SelectItem value="camera">📷 Photography</SelectItem>
                       <SelectItem value="gamepad">🎮 Gaming</SelectItem>
@@ -174,7 +185,9 @@ export default function AddGoalModal() {
 
                     {/* Category 3: Essentials & Funds */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Essentials & Funds</SelectLabel>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                        Essentials & Funds
+                      </SelectLabel>
                       <SelectItem value="emergency">🚨 Emergency Fund</SelectItem>
                       <SelectItem value="health">🏥 Medical / Health</SelectItem>
                       <SelectItem value="piggybank">🐖 General Savings</SelectItem>
@@ -184,11 +197,12 @@ export default function AddGoalModal() {
 
                     {/* Category 4: Lifestyle */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Lifestyle</SelectLabel>
+                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                        Lifestyle
+                      </SelectLabel>
                       <SelectItem value="plane">✈️ Travel</SelectItem>
                       <SelectItem value="gift">🎁 Gifts</SelectItem>
                     </SelectGroup>
-
                   </SelectContent>
                 </Select>
               </div>
