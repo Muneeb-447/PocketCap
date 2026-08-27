@@ -230,7 +230,7 @@ export default function TransactionsPage() {
                       </TableCell>
 
                       <TableCell className="py-2.5 sm:py-3 md:py-4 hidden md:table-cell text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
-                        <span className="truncate block max-w-[140px] lg:max-w-none">
+                        <span className="truncate block max-w-35 lg:max-w-none">
                           {wallets.find((w) => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
                         </span>
                       </TableCell>
@@ -285,7 +285,7 @@ export default function TransactionsPage() {
           className="bg-white rounded-2xl border border-zinc-200 shadow-xs p-1 sm:p-3 md:p-4 overflow-hidden min-w-0"
         >
           <div className="overflow-x-auto w-full -mx-1 sm:mx-0">
-            <Table className="min-w-[340px] sm:min-w-full">
+            <Table className="min-w-85 sm:min-w-full">
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-zinc-100">
                   <TableHead className="w-48 sm:w-64 md:w-72 text-xs sm:text-sm px-2.5 sm:px-4">Subscription / Bill</TableHead>
@@ -309,7 +309,7 @@ export default function TransactionsPage() {
                   filteredSubscriptions.map((sub) => (
                     <TableRow key={sub._id} className="border-zinc-100 group">
                       <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-[180px] xs:max-w-[240px] sm:max-w-none">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
                           <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
                             <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           </div>
