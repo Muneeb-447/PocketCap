@@ -22,6 +22,16 @@ import { Plus, CalendarClock, Loader2 } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
 import { FormError } from "../comp/ErrorMessage";
+import { format, addYears } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export default function ScheduledExpenseModal() {
     const wallets = useFinanceStore(state => state.wallets);
@@ -37,7 +47,7 @@ export default function ScheduledExpenseModal() {
         amount: "",
         walletId: "",
         frequency: "monthly",
-        nextDueDate: ""
+        nextDueDate: null
     });
 
     // 2. The Submit Handler
@@ -110,7 +120,7 @@ export default function ScheduledExpenseModal() {
                             <Label className="text-zinc-700 font-medium">Bill Name</Label>
                             <Input
                                 placeholder="e.g., Spotify, Electricity"
-                                className="py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500"
+                                className="py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2"
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                             />
@@ -124,7 +134,8 @@ export default function ScheduledExpenseModal() {
                                     <Input
                                         type="number"
                                         placeholder="0.00"
-                                        className="pl-8 py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500"
+                                        className="pl-8 py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2"
+                                        
                                         value={form.amount}
                                         onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                     />
@@ -133,12 +144,39 @@ export default function ScheduledExpenseModal() {
 
                             <div className="grid gap-2">
                                 <Label className="text-zinc-700 font-medium">Next Due Date</Label>
-                                <Input
-                                    type="date"
-                                    className="py-5 border-zinc-200 rounded-xl text-zinc-600 block w-full focus-visible:ring-emerald-500"
-                                    value={form.nextDueDate}
-                                    onChange={(e) => setForm({ ...form, nextDueDate: e.target.value })}
-                                />
+                                <Popover>
+                                    <PopoverTrigger >
+                                        <Button
+                                            variant="outline"
+                                            className={cn(
+                                                "w-full h-11 justify-start text-left font-normal rounded-xl border-zinc-200 focus-visible:ring-emerald-500",
+                                                !form.nextDueDate && "text-zinc-500"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4 text-zinc-500" />
+                                            {form.nextDueDate ? (
+                                                format(form.nextDueDate, "PPP")
+                                            ) : (
+                                                <span>Pick a due date</span>
+                                            )}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0 rounded-xl border-zinc-200 shadow-lg" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={form.nextDueDate}
+                                            onSelect={(date) => setForm((prev) => ({ ...prev, nextDueDate: date }))}
+                                            disabled={(date) => {
+                                                const today = new Date();
+                                                today.setHours(0, 0, 0, 0);
+                                                const maxDate = addYears(today, 2);
+                                                return date < today || date > maxDate;
+                                            }}
+                                            initialFocus
+                                            className="rounded-xl"
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                         </div>
 
@@ -172,7 +210,7 @@ export default function ScheduledExpenseModal() {
                                     <SelectContent className="rounded-xl border-zinc-200 shadow-md">
                                         {wallets.filter(w => !w.isArchive).map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
-                                                {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                                                {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -186,7 +224,7 @@ export default function ScheduledExpenseModal() {
                         <Button
                             type="Submit"
                             disabled={isLoading}
-                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all shadow-lg shadow-emerald-100"
+                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all "
                         >
                             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Save Bill"}
                         </Button>

@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export function TransferModal({trigger}) {
 
@@ -143,7 +144,7 @@ export function TransferModal({trigger}) {
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
                       {wallets.filter(w => w.isArchive === false).map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
-                          {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -178,7 +179,7 @@ export function TransferModal({trigger}) {
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
                       {wallets.filter(w => w.isArchive === false).map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)}>
-                          {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
                         </SelectItem>
                       ))}
                     </SelectGroup>

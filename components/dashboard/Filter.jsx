@@ -67,7 +67,7 @@ export function DashboardFilterBar({ isSignedIn = true }) {
   };
 
   return (
-    <div className="w-full bg-white border-b border-zinc-200 pb-5 transition-all">
+    <div className="w-full bg-zinc0100 border-b border-zinc-200 pb-5 transition-all">
       {/* Top Row: Toggle Button & Dropdowns */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Button

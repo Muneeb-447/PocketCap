@@ -3,6 +3,7 @@
 import { useCountUp } from "@/hooks/use-count-up";
 import { Card, CardContent } from "@/components/ui/card";
 import { Wallet, ShoppingCart, Home, Receipt } from "lucide-react";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export function AnimatedWidget() {
     // 1. Initialize animated numbers
@@ -28,7 +29,7 @@ export function AnimatedWidget() {
                 </div>
 
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 tracking-tight tabular-nums">
-                    Rs {budget.toLocaleString()}
+                    {formatSmartCurrency(budget)}
                 </h2>
 
                 {/* Visual Progress Bar (Original custom CSS bar) */}
@@ -55,7 +56,7 @@ export function AnimatedWidget() {
                         <ShoppingCart className="w-4 h-4 text-zinc-400 mb-0.5 sm:mb-1 shrink-0" />
                         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Grocery</span>
                         <span className="text-xs sm:text-sm font-bold text-zinc-900 tabular-nums truncate max-w-full">
-                            Rs {grocery.toLocaleString()}
+                            {formatSmartCurrency(grocery)}
                         </span>
                     </div>
 
@@ -63,7 +64,7 @@ export function AnimatedWidget() {
                         <Home className="w-4 h-4 text-zinc-400 mb-0.5 sm:mb-1 shrink-0" />
                         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Rent</span>
                         <span className="text-xs sm:text-sm font-bold text-zinc-900 tabular-nums truncate max-w-full">
-                            Rs {rent.toLocaleString()}
+                            {formatSmartCurrency(rent)}
                         </span>
                     </div>
 
@@ -71,7 +72,7 @@ export function AnimatedWidget() {
                         <Receipt className="w-4 h-4 text-zinc-400 mb-0.5 sm:mb-1 shrink-0" />
                         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Bills</span>
                         <span className="text-xs sm:text-sm font-bold text-zinc-900 tabular-nums truncate max-w-full">
-                            Rs {bills.toLocaleString()}
+                            {formatSmartCurrency(bills)}
                         </span>
                     </div>
                 </div>
@@ -82,7 +83,7 @@ export function AnimatedWidget() {
                         Total Remaining
                     </span>
                     <span className="text-emerald-600 font-extrabold text-lg sm:text-xl tabular-nums">
-                        Rs {remaining.toLocaleString()}
+                        {formatSmartCurrency(remaining)}
                     </span>
                 </div>
 

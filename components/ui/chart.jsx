@@ -3,6 +3,7 @@ import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
 import { cn } from "@/lib/utils"
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = {
@@ -208,9 +209,7 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
-                          {typeof item.value === "number"
-                            ? item.value.toLocaleString()
-                            : String(item.value)}
+                          {formatSmartCurrency(item.value)}
                         </span>
                       )}
                     </div>

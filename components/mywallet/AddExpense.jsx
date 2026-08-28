@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowDownCircle, Receipt } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 
 export function AddExpenseModal({trigger}) {
@@ -186,7 +187,7 @@ const [open, setOpen] = useState(false);
                 <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
                   {wallets.filter(w=>w.isArchive === false).map((wallet) => (
                       <SelectItem key={wallet._id} value={String(wallet._id)}>
-                        {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                        {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
                       </SelectItem>
                     ))}
                 </SelectContent>

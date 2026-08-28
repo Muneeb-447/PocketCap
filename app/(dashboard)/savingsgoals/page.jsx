@@ -7,7 +7,7 @@ import { Banknote } from "lucide-react";
 import { Sparkles, TrendingUp, PieChart, PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
-
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export default function SavingsDashboard() {
   const wallets = useFinanceStore(state => state.wallets)
@@ -97,7 +97,9 @@ export default function SavingsDashboard() {
             </h2>
             <div className="flex items-baseline gap-2 mb-3">
               <h1 suppressHydrationWarning className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-zinc-900 tracking-tighter ">
-                ${totalSavings.toFixed(2)}
+                
+              {formatSmartCurrency(totalSavings)}
+
               </h1>
             </div>
             <p className="text-xs font-semibold text-emerald-700 py-1">Overall savings pool</p>
@@ -110,7 +112,8 @@ export default function SavingsDashboard() {
               Unallocated Savings
             </h2>
             <h1 className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3">
-              ${unallocatedSavings.toFixed(2)}
+              {formatSmartCurrency(unallocatedSavings)}
+
             </h1>
             <span className="text-xs font-medium text-zinc-400 mt-2">
               Ready for a goal
@@ -124,7 +127,8 @@ export default function SavingsDashboard() {
               Allocated Savings
             </h2>
             <h1 className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3">
-              ${allocatedSavings.toFixed(2)}
+           
+              {formatSmartCurrency(allocatedSavings)}
             </h1>
             <p className="text-xs font-medium text-zinc-400 mt-2">Locked in specific cards</p>
           </div>

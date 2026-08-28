@@ -14,6 +14,7 @@ import DataLoader from "@/components/DataLoader";
 import IncomeManager from "@/components/mywallet/IncomeManager";
 import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export default function WalletDashboard() {
   const [isMounted, setIsMounted] = useState(false);
@@ -88,7 +89,8 @@ export default function WalletDashboard() {
                 suppressHydrationWarning
                 className="text-3xl sm:text-4xl lg:text-[46px] font-bold  text-zinc-900 tracking-tighter"
               >
-                ${(totalIncome || 0).toFixed(2)}
+               
+                {formatSmartCurrency(totalIncome)}
               </h1>
             </div>
             <p className="text-xs font-semibold text-emerald-700 py-1">
@@ -106,7 +108,8 @@ export default function WalletDashboard() {
               suppressHydrationWarning
               className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3"
             >
-              ${(unallocatedFunds || 0).toFixed(2)}
+              
+              {formatSmartCurrency(unallocatedFunds)}
             </h1>
             <span className="text-xs font-medium text-zinc-400 mt-2">
               Assign these funds
@@ -123,7 +126,9 @@ export default function WalletDashboard() {
               suppressHydrationWarning
               className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3"
             >
-              ${(totalAllocated || 0).toFixed(2)}
+             
+              {formatSmartCurrency(totalAllocated)}
+
             </h1>
             <p className="text-xs font-medium text-zinc-400 mt-2">
               Across all envelopes
@@ -208,7 +213,8 @@ export default function WalletDashboard() {
                       <p className="text-sm opacity-80">Current Balance</p>
                     </div>
                     <h3 className="text-3xl font-bold tracking-tight">
-                      ${(wallet.balance || 0).toFixed(2)}
+              {formatSmartCurrency(wallet.balance)}
+
                     </h3>
                   </div>
                 </Card>

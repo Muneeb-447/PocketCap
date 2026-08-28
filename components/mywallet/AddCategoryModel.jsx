@@ -15,6 +15,7 @@ import { Plus, LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 
 // We now pass the budget numbers as props to this component!
@@ -109,11 +110,11 @@ export function AddCategoryModal({ trigger }) {
             <div className="flex justify-between items-end">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
-                <h4 className="text-2xl font-bold text-zinc-900">${unallocated.toFixed(2)}</h4>
+                <h4 className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(unallocated)}</h4>
               </div>
               <div className="text-right">
-                <p className="text-xs text-zinc-500 font-medium">Total Income: ${totalIncome.toFixed(2)}</p>
-                <p className="text-xs text-zinc-500 font-medium">Allocated: ${totalAllocated.toFixed(2)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Total Income: {formatSmartCurrency(totalIncome)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(totalAllocated)}</p>
               </div>
             </div>
             {/* Progress Bar showing how much of the pie is eaten up */}

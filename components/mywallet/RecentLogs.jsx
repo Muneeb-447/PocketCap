@@ -13,6 +13,7 @@ import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 
 // 1. Mock Data (Later, this comes from your MongoDB 'Transactions' collection)
@@ -86,7 +87,7 @@ export function RecentLogs() {
                 {/* Amount (Conditional Color Formatting) */}
                 <TableCell className="py-4 text-right font-semibold">
                   <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
-                    {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)}
+                    {tx.type === 'expense' ? '-' : '+'}{formatSmartCurrency(tx.amount || 0)}
                   </span>
                 </TableCell>
 

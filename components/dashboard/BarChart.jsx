@@ -3,6 +3,7 @@
 import React, { useMemo } from "react"
 import { TrendingUp } from "lucide-react"
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency"
 
 import {
   Card,
@@ -35,9 +36,7 @@ const chartConfig = {
 }
 
 const formatCompactCurrency = (value) => {
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
-  if (value >= 1_000) return `$${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`
-  return `$${value}`
+  return formatSmartCurrency(value)
 }
 
 const BarChart = () => {

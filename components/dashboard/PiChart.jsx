@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { PieChart, Pie, Cell, Label } from "recharts";
+import { PieChart, Pie, Cell, Label, ResponsiveContainer } from "recharts";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 import {
   Card,
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/chart";
 import useFinanceStore from "@/store/useFinanceStore";
 import { PieChart as PieChartIcon } from "lucide-react";
-
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 // Dynamic Palette Mapping for Categories
 const CATEGORY_COLORS = {
   // Living & Essentials
@@ -49,8 +49,7 @@ const CATEGORY_COLORS = {
 export default function CategoryPieChart() {
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const selectedYear = useFinanceStore((state) => state.selectedYear);
-    const { filteredTransactions } = useFilteredFinance();
-
+  const { filteredTransactions } = useFilteredFinance();
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -63,11 +62,10 @@ export default function CategoryPieChart() {
       : `${monthNames[selectedMonth]} ${selectedYear !== "all" ? selectedYear : ""}`.trim();
 
   const { chartData, totalSpending, chartConfig } = useMemo(() => {
-    // const transactions = getFilteredTransactions ? getFilteredTransactions() : [];
     const categoryTotals = {};
     let total = 0;
 
-    filteredTransactions
+    (filteredTransactions || [])
       .filter((t) => (t.type ? t.type === "expense" : true))
       .forEach((t) => {
         const cat = t.category?.toLowerCase() || "other";
@@ -76,14 +74,12 @@ export default function CategoryPieChart() {
         total += amt;
       });
 
-    // Construct Recharts dataset
     const data = Object.entries(categoryTotals).map(([category, amount]) => ({
       category,
       amount,
       fill: CATEGORY_COLORS[category] || CATEGORY_COLORS.other,
     }));
 
-    // Build the shadcn ChartConfig object dynamically
     const config = {
       amount: { label: "Amount" },
     };
@@ -99,22 +95,26 @@ export default function CategoryPieChart() {
   }, [filteredTransactions, selectedMonth, selectedYear]);
 
   return (
-    <Card className="w-full  shadow-sm overflow-hidden  flex flex-col">
-      <CardHeader className="items-center py-2 px-4 sm:px-6  pb-0">
-        <CardTitle className="text-xl font-bold text-zinc-900">Spending by Category</CardTitle>
-        <CardDescription>Breakdown ({currentPeriodLabel})</CardDescription>
+    <Card className="w-full h-full border border-zinc-200 shadow-xs rounded-2xl bg-white overflow-hidden flex flex-col min-w-0">
+      <CardHeader className="items-center px-4 sm:px-5 py-1 pb-0  shrink-0">
+        <CardTitle className="text-base sm:text-lg font-bold text-zinc-900 truncate max-w-full">
+          Spending by Category
+        </CardTitle>
+        <CardDescription className="text-xs sm:text-sm text-zinc-500">
+          Breakdown ({currentPeriodLabel})
+        </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex-1 pb-0">
+      <CardContent className="flex-1 px-2 sm:px-4  pb-3 flex items-center justify-center min-h-55">
         {chartData.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-zinc-400 text-xs sm:text-sm">
+          <div className="flex flex-col items-center justify-center py-8 text-zinc-400 text-xs sm:text-sm text-center">
             <PieChartIcon className="w-8 h-8 sm:w-10 sm:h-10 mb-2 stroke-[1.5] text-zinc-300" />
             <p>No expense data found for {currentPeriodLabel}.</p>
           </div>
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="mx-auto aspect-square max-h-73"
+            className="w-full aspect-square max-h-60 sm:max-h-65 mx-auto"
           >
             <PieChart>
               <ChartTooltip
@@ -125,9 +125,9 @@ export default function CategoryPieChart() {
                 data={chartData}
                 dataKey="amount"
                 nameKey="category"
-                innerRadius={65}
-                outerRadius={95}
-                strokeWidth={4}
+                innerRadius="60%"
+                outerRadius="85%"
+                strokeWidth={3}
                 stroke="#ffffff"
               >
                 {chartData.map((entry, index) => (
@@ -145,15 +145,15 @@ export default function CategoryPieChart() {
                         >
                           <tspan
                             x={viewBox.cx}
-                            y={viewBox.cy}
-                            className="fill-zinc-900 text-2xl font-bold"
+                            y={(viewBox.cy || 0) - 2}
+                            className="fill-zinc-900 text-base sm:text-xl font-bold tracking-tight"
                           >
-                            ${totalSpending.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {formatSmartCurrency(totalSpending)}
                           </tspan>
                           <tspan
                             x={viewBox.cx}
-                            y={(viewBox.cy || 0) + 20}
-                            className="fill-zinc-500 text-xs font-medium"
+                            y={(viewBox.cy || 0) + 16}
+                            className="fill-zinc-500 text-[10px] sm:text-xs font-medium"
                           >
                             Total Spent
                           </tspan>
@@ -169,17 +169,21 @@ export default function CategoryPieChart() {
       </CardContent>
 
       {chartData.length > 0 && (
-        <CardFooter className="flex-col gap-2 text-sm border-t border-zinc-100 pt-4">
-          <div className="flex flex-wrap items-center justify-center gap-3">
+        <CardFooter className="flex-col gap-2 border-t border-zinc-100 p-3 sm:p-4 mt-auto">
+          {/* Constrained scrollable height for many categories on mobile */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-h-24 sm:max-h-28 overflow-y-auto w-full px-1">
             {chartData.map((item) => (
-              <div key={item.category} className="flex items-center gap-1.5 text-xs text-zinc-600">
+              <div
+                key={item.category}
+                className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-600 bg-zinc-50/70 px-2 py-0.5 rounded-md border border-zinc-100"
+              >
                 <span
-                  className="h-2.5 w-2.5 rounded-full shrink-0"
+                  className="h-2 w-2 rounded-full shrink-0"
                   style={{ backgroundColor: item.fill }}
                 />
                 <span className="capitalize">{item.category}</span>
-                <span className="font-semibold text-zinc-900">
-                  (${Number(item.amount).toFixed(2)})
+                <span className="font-semibold text-zinc-900 tabular-nums">
+                  {formatSmartCurrency(item.amount)}
                 </span>
               </div>
             ))}

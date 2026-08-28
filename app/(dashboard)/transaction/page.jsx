@@ -29,6 +29,7 @@ import {
 import RowActions from "@/components/mywallet/RowActions";
 import DataLoader from "@/components/DataLoader";
 import EditSubscriptionModal from "@/components/dashboard/EditSubscriptionModal";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export default function TransactionsPage() {
   const router = useRouter();
@@ -170,14 +171,14 @@ export default function TransactionsPage() {
           className="bg-white rounded-2xl border border-zinc-200 shadow-xs p-1 sm:p-3 md:p-4 flex flex-col min-w-0"
         >
           <div className="overflow-x-auto w-full -mx-1 sm:mx-0">
-            <Table className="min-w-[340px] sm:min-w-full">
+            <Table className="min-w-85 sm:min-w-full">
               <TableHeader>
                 <TableRow className="border-zinc-100 hover:bg-transparent">
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm px-2.5 sm:px-4">Transaction</TableHead>
-                  <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm hidden md:table-cell px-2 sm:px-4">Wallet</TableHead>
+                  <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm  px-2 sm:px-4">Wallet</TableHead>
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm hidden sm:table-cell px-2 sm:px-4">Date</TableHead>
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm text-right px-2.5 sm:px-4">Amount</TableHead>
-                  <TableHead className="w-8 sm:w-10 px-1 sm:px-2"></TableHead>
+                  
                 </TableRow>
               </TableHeader>
 
@@ -192,13 +193,12 @@ export default function TransactionsPage() {
                   filteredRecent.map((tx) => (
                     <TableRow key={tx._id} className="border-zinc-100 group">
                       <TableCell className="py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-[180px] xs:max-w-[240px] sm:max-w-none">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
                           <div
-                            className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${
-                              tx.type === "expense"
+                            className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${tx.type === "expense"
                                 ? "bg-red-50 text-red-600"
                                 : "bg-emerald-50 text-emerald-600"
-                            }`}
+                              }`}
                           >
                             {tx.type === "expense" ? (
                               <ArrowDownRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -213,7 +213,7 @@ export default function TransactionsPage() {
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <Badge
                                 variant="secondary"
-                                className="bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-[9px] sm:text-[10px] px-1.5 py-0 capitalize truncate max-w-[120px] sm:max-w-none"
+                                className="bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-[9px] sm:text-[10px] px-1.5 py-0 capitalize truncate max-w-30 sm:max-w-none"
                               >
                                 {tx.category || "General"}
                               </Badge>
@@ -229,7 +229,7 @@ export default function TransactionsPage() {
                         </div>
                       </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 hidden md:table-cell text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
+                      <TableCell className="py-2.5 sm:py-3 md:py-4  text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
                         <span className="truncate block max-w-35 lg:max-w-none">
                           {wallets.find((w) => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
                         </span>
@@ -245,19 +245,10 @@ export default function TransactionsPage() {
 
                       <TableCell className="py-2.5 sm:py-3 md:py-4 text-right font-semibold text-xs sm:text-sm tabular-nums px-2.5 sm:px-4 shrink-0">
                         <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
-                          {tx.type === "expense" ? "-" : "+"}${Number(tx.amount || 0).toFixed(2)}
+                          {tx.type === "expense" ? "-" : "+"}{formatSmartCurrency(tx.amount || 0)}
                         </span>
                       </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 text-right px-1 sm:px-2 shrink-0">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 sm:h-8 sm:w-8 text-zinc-400 sm:opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <MoreHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                        </Button>
-                      </TableCell>
                     </TableRow>
                   ))
                 )}
@@ -289,10 +280,10 @@ export default function TransactionsPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-zinc-100">
                   <TableHead className="w-48 sm:w-64 md:w-72 text-xs sm:text-sm px-2.5 sm:px-4">Subscription / Bill</TableHead>
-                  <TableHead className="hidden md:table-cell text-xs sm:text-sm px-2 sm:px-4">Wallet</TableHead>
+                  <TableHead className="text-xs sm:text-sm px-2 sm:px-4">Wallet</TableHead>
                   <TableHead className="hidden md:table-cell text-xs sm:text-sm px-2 sm:px-4">Frequency</TableHead>
-                  <TableHead className="hidden sm:table-cell text-xs sm:text-sm px-2 sm:px-4">Next Due</TableHead>
-                  <TableHead className="hidden lg:table-cell text-xs sm:text-sm px-2 sm:px-4">Status</TableHead>
+                  <TableHead className=" text-xs sm:text-sm px-2 sm:px-4">Next Due</TableHead>
+                  <TableHead className=" text-xs sm:text-sm px-2 sm:px-4">Status</TableHead>
                   <TableHead className="text-right text-xs sm:text-sm px-2.5 sm:px-4">Amount</TableHead>
                   <TableHead className="w-8 sm:w-10 px-1 sm:px-2"></TableHead>
                 </TableRow>
@@ -310,6 +301,7 @@ export default function TransactionsPage() {
                     <TableRow key={sub._id} className="border-zinc-100 group">
                       <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
+                          
                           <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
                             <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           </div>
@@ -320,9 +312,8 @@ export default function TransactionsPage() {
                             <div className="flex items-center gap-1.5">
                               <Badge
                                 variant="secondary"
-                                className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider px-1.5 py-0 w-fit shrink-0 ${
-                                  sub.dueIn <= 3 ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
-                                }`}
+                                className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider px-1.5 py-0 w-fit shrink-0 ${sub.dueIn <= 3 ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
+                                  }`}
                               >
                                 {sub.dueIn <= 1 ? "Due Soon" : `In ${sub.dueIn}d`}
                               </Badge>
@@ -335,8 +326,8 @@ export default function TransactionsPage() {
                         </div>
                       </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 hidden md:table-cell text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
-                        <span className="truncate block max-w-[140px] lg:max-w-none">
+                      <TableCell className="py-2.5 sm:py-3 md:py-4 text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
+                        <span className="truncate block max-w-35 lg:max-w-none">
                           {wallets.find((w) => String(w._id) === String(sub.wallet))?.cardName || "Unknown Wallet"}
                         </span>
                       </TableCell>
@@ -345,7 +336,7 @@ export default function TransactionsPage() {
                         {sub.frequency}
                       </TableCell>
 
-                      <TableCell className="text-zinc-500 text-xs sm:text-sm hidden sm:table-cell py-2.5 sm:py-3 md:py-4 px-2 sm:px-4 whitespace-nowrap">
+                      <TableCell className="text-zinc-500 text-xs sm:text-sm  py-2.5 sm:py-3 md:py-4 px-2 sm:px-4 whitespace-nowrap">
                         {new Date(sub.nextDueDate).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -353,29 +344,28 @@ export default function TransactionsPage() {
                         })}
                       </TableCell>
 
-                      <TableCell className="hidden lg:table-cell py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
+                      <TableCell className=" py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
                         <Badge
                           variant="secondary"
-                          className={`font-normal text-[10px] capitalize px-1.5 py-0.5 ${
-                            sub.status === "active"
+                          className={`font-normal text-[10px] capitalize px-1.5 py-0.5 ${sub.status === "active"
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-amber-50 text-amber-700"
-                          }`}
+                            }`}
                         >
                           {sub.status}
                         </Badge>
                       </TableCell>
 
                       <TableCell className="text-right font-bold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
-                        -${(sub.amount || 0).toFixed(2)}
+                        -{formatSmartCurrency(sub.amount || 0)}
                       </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 text-right px-1 sm:px-2 shrink-0">
+                      <TableCell className="text-right shrink-0">
                         <RowActions
                           item={sub}
                           onDelete={handleDeleteSubscription}
                           UpdateComponent={EditSubscriptionModal}
-                          editLabel="Edit Subscription"
+                          editLabel="Edit"
                         />
                       </TableCell>
                     </TableRow>

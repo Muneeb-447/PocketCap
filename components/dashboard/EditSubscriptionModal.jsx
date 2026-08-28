@@ -22,6 +22,7 @@ import { Plus, CalendarClock, Loader2 } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
 import { FormError } from "../comp/ErrorMessage";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
 export default function EditSubscriptionModal( {source , onClose}) {
     const wallets = useFinanceStore(state => state.wallets);
@@ -168,7 +169,7 @@ export default function EditSubscriptionModal( {source , onClose}) {
                                 <SelectContent className="rounded-xl border-zinc-200 shadow-md">
                                     {wallets.filter(w => !w.isArchive).map((wallet) => (
                                         <SelectItem key={wallet._id} value={String(wallet._id)}>
-                                            {wallet.cardName} (${(wallet.balance || 0).toFixed(2)})
+                                            {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

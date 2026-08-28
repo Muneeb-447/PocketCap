@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Button } from '../ui/button'; 
+import { Button } from '../ui/button';
 import { EditIncomeModal } from './EditIncomeModal'; // Make sure this matches your actual file name!
 
-const RowActions = ({ item, onDelete, editLabel = "Edit" , UpdateComponent}) => {
+const RowActions = ({ item, onDelete, editLabel = "Edit", UpdateComponent }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    
+
     // 1. Brought this state back!
-    const [isEditOpen, setIsEditOpen] = useState(false); 
+    const [isEditOpen, setIsEditOpen] = useState(false);
     const [menuStyle, setMenuStyle] = useState({});
-    
+
     const buttonRef = useRef(null);
     const menuRef = useRef(null);
 
@@ -37,7 +37,7 @@ const RowActions = ({ item, onDelete, editLabel = "Edit" , UpdateComponent}) => 
         if (!isMenuOpen && buttonRef.current) {
             const rect = buttonRef.current.getBoundingClientRect();
             const spaceBelow = window.innerHeight - rect.bottom;
-            
+
             if (spaceBelow < 190) {
                 setMenuStyle({
                     position: 'fixed',
@@ -57,45 +57,45 @@ const RowActions = ({ item, onDelete, editLabel = "Edit" , UpdateComponent}) => 
 
     // 2. Updated this to trigger the local modal state
     const handleEditClick = () => {
-        setIsMenuOpen(false); 
-        setIsEditOpen(true); 
+        setIsMenuOpen(false);
+        setIsEditOpen(true);
     };
 
     const handleDeleteClick = () => {
-        setIsMenuOpen(false); 
-        onDelete(item._id); 
+        setIsMenuOpen(false);
+        onDelete(item._id);
     };
 
     return (
-        <> 
-            <Button 
-                ref={buttonRef} 
-                variant="ghost" 
-                size="icon" 
-                onClick={toggleMenu} 
-                className="h-8 w-8 text-zinc-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+        <>
+            <Button
+                ref={buttonRef}
+                variant="ghost"
+                size="icon"
+                onClick={toggleMenu}
+                className="h-8 w-8 text-zinc-400 opacity-100 lg:opacity-0  lg:group-hover:opacity-100 focus:opacity-100 transition-opacity"
             >
                 <MoreHorizontal className="w-4 h-4" />
             </Button>
 
             {isMenuOpen && typeof document !== 'undefined' && createPortal(
-                <div 
-                    ref={menuRef} 
-                    style={menuStyle} 
+                <div
+                    ref={menuRef}
+                    style={menuStyle}
                     className="z-50 w-40 rounded-xl bg-white shadow-lg border border-zinc-200 overflow-hidden text-left animate-in fade-in zoom-in-95 duration-100"
                 >
                     <div className="p-1">
-                        
+
                         {/* 3. Restored the actual clickable button */}
-                        <button 
+                        <button
                             onClick={handleEditClick}
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
                         >
                             <Pencil className="w-4 h-4" />
                             <span>{editLabel}</span>
                         </button>
-                        
-                        <button 
+
+                        <button
                             onClick={handleDeleteClick}
                             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                         >

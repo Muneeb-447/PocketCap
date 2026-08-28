@@ -9,6 +9,7 @@ import DataLoader from '@/components/DataLoader';
 import BarChart from '@/components/dashboard/BarChart';
 import PiChart from '@/components/dashboard/PiChart';
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
+import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
 export default function DashboardPage() {
   const { totalIncome, totalSpendings, monthlySavings, filteredTransactions } = useFilteredFinance();
 
@@ -44,7 +45,7 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight break-all">
-                ${totalIncome.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                 {formatSmartCurrency(totalIncome)}
               </span>
             </div>
           </div>
@@ -69,7 +70,7 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-zinc-900 tracking-tight break-all">
-                ${totalSpendings.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                {formatSmartCurrency(totalSpendings)}
               </span>
             </div>
           </div>
@@ -93,7 +94,8 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-zinc-900 tracking-tight break-all">
-                ${monthlySavings.toFixed(2)}
+       
+                {formatSmartCurrency(monthlySavings)}
               </span>
             </div>
           </div>
@@ -119,7 +121,7 @@ export default function DashboardPage() {
 
         {/* RIGHT COLUMN: Transactions & Subscriptions */}
         <div className="flex flex-col gap-6 sm:gap-8 min-w-0">
-          <div className="h-119 w-full">
+          <div className="h-116.5 w-full">
             <ScheduledPayments />
           </div>
 

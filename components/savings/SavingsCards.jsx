@@ -7,6 +7,7 @@ import RemoveFundsModal from './RemoveFundsModal';
 import useFinanceStore from '@/store/useFinanceStore';
 import RowActions from '../mywallet/RowActions';
 import EditGoalModal from './EditGoalModal';
+import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
 import { TrendingUp, AlertCircle, PiggyBank, Home, Car, GraduationCap, Heart, Baby, Laptop, Camera, Gamepad2, ShieldAlert, Stethoscope, Plane, Gift } from "lucide-react";
 import { CheckCircle2 } from "lucide-react";
 
@@ -124,8 +125,8 @@ const SavingsCards = ({ UpdateComponent }) => {
 
               <div className="flex items-end justify-between mt-2">
                 <div>
-                  <span className="text-2xl font-bold text-zinc-900">${goal.savedAmount.toLocaleString()}</span>
-                  <span className="text-sm text-zinc-500 font-medium"> / ${goal.targetAmount.toLocaleString()}</span>
+                  <span className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(goal.savedAmount)}</span>
+                  <span className="text-sm text-zinc-500 font-medium"> / {formatSmartCurrency(goal.targetAmount)}</span>
                 </div>
               </div>
             </div>
@@ -134,7 +135,7 @@ const SavingsCards = ({ UpdateComponent }) => {
             <div className="space-y-2 mb-8">
               <div className="flex justify-between text-xs font-semibold text-zinc-600">
                 <span>{progressPercentage}% Completed</span>
-                <span>${amountRemaining.toLocaleString()} to go</span>
+                <span>{formatSmartCurrency(amountRemaining)} to go</span>
               </div>
               {/* Tailwind trick to override default Shadcn color to Emerald */}
               <Progress

@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "@/components/DataLoader";
+import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
 import RowActions from './RowActions';
 import EditIncomeModal  from './EditIncomeModal';
@@ -94,7 +95,7 @@ const IncomeManager = () => {
                                     </TableCell>
 
                                     <TableCell className="py-4 text-right font-semibold text-emerald-600">
-                                        +${(item.amount || 0).toFixed(2)}
+                                        +{formatSmartCurrency(item.amount || 0)}
                                     </TableCell>
 
                                     {/* Action Menu (Three dots) */}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import useFinanceStore from '@/store/useFinanceStore';
 import { PiggyBank } from "lucide-react";
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
+import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
 
 export default function RecentTransactions() {
   const allTransactions = useFinanceStore((state) => state.transactions) || [];
@@ -70,7 +71,7 @@ export default function RecentTransactions() {
 
               {/* Right Side: Price */}
               <div className="text-xs sm:text-sm font-bold text-zinc-900 shrink-0 tabular-nums text-right">
-                ${(transaction.amount || 0).toFixed(2)}
+                {formatSmartCurrency(transaction.amount || 0)}
               </div>
             </div>
           ))

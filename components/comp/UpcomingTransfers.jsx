@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CalendarClock, Music, Home, MonitorPlay, Wifi } from "lucide-react";
+import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
 
 // 1. Upgraded to 4 data points to fill the space better
 const upcoming = [
@@ -76,7 +77,8 @@ export default function UpcomingTransfers() {
               </div>
 
               <div className="text-sm font-bold text-zinc-900">
-                ${item.amount.toFixed(2)}
+               
+                {formatSmartCurrency(item.amount)}
               </div>
               
             </div>
