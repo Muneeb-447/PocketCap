@@ -102,17 +102,17 @@ export default function DashboardPage() {
             <span>Towards 2 active goals</span>
           </div>
         </div>
-      </div>
+      </div> 
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
         {/* LEFT COLUMN: The Charts Area (Spans 2 columns on desktop) */}
         <div className="lg:col-span-2 flex flex-col gap-6 sm:gap-8 min-w-0">
-          <div className="w-full overflow-hidden">
+          <div className="w-full  ">
             <PiChart />
           </div>
 
-          <div className="w-full overflow-hidden">
+          <div className="w-full  ">
             <BarChart />
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             <ScheduledPayments />
           </div>
 
-          <div className="h-145 w-full">
+          <div className="h-139.5 w-full">
             <RecentTransactions />
           </div>
         </div>

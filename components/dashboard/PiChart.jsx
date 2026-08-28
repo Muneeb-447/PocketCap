@@ -47,10 +47,9 @@ const CATEGORY_COLORS = {
 };
 
 export default function CategoryPieChart() {
-  const getFilteredTransactions = useFinanceStore((state) => state.getFilteredTransactions);
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const selectedYear = useFinanceStore((state) => state.selectedYear);
-    const { totalIncome, totalSpendings, monthlySavings, filteredTransactions } = useFilteredFinance();
+    const { filteredTransactions } = useFilteredFinance();
 
 
   const monthNames = [
@@ -100,8 +99,8 @@ export default function CategoryPieChart() {
   }, [filteredTransactions, selectedMonth, selectedYear]);
 
   return (
-    <Card className="w-full border-zinc-200 shadow-sm rounded-2xl flex flex-col">
-      <CardHeader className="items-center pb-0">
+    <Card className="w-full  shadow-sm overflow-hidden  flex flex-col">
+      <CardHeader className="items-center py-2 px-4 sm:px-6  pb-0">
         <CardTitle className="text-xl font-bold text-zinc-900">Spending by Category</CardTitle>
         <CardDescription>Breakdown ({currentPeriodLabel})</CardDescription>
       </CardHeader>
@@ -115,7 +114,7 @@ export default function CategoryPieChart() {
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="mx-auto aspect-square max-h-75"
+            className="mx-auto aspect-square max-h-73"
           >
             <PieChart>
               <ChartTooltip

@@ -113,7 +113,7 @@ const BarChart = () => {
 
   return (
     <Card className="w-full border-zinc-200 shadow-sm rounded-2xl overflow-hidden">
-      <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-4">
+      <CardHeader className="px-4 py-2 sm:px-6 pb-2 sm:pb-4">
         <CardTitle className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight">
           Cash Flow Overview
         </CardTitle>

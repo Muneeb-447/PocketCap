@@ -14,7 +14,7 @@ const DashboardSidebar = () => {
 
             <div className="px-4 pt-2 pb-6">
                 <Link href="/" className="inline-block  text-xl font-bold text-emerald-600 tracking-tight ">
-                    FinTrack
+                    PocketCap
                 </Link>
 
             </div>

@@ -15,7 +15,7 @@ export default function RecentTransactions() {
   // Sort by newest date first and limit to 8 items
   const recentTransactions = [...filteredTransactions]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 8);
+    .slice(0, 7);
 
   return (
     <Card className="flex flex-col h-full p-0 border-zinc-200 shadow-sm rounded-2xl overflow-hidden">
@@ -35,7 +35,7 @@ export default function RecentTransactions() {
       </CardHeader>
  
       {/* List Area */}
-      <CardContent className="p-4 sm:p-6 flex flex-col gap-4 sm:gap-6 overflow-y-auto">
+      <CardContent className="p-4 sm:px-5 py-2 flex flex-col gap-4 sm:gap-6 overflow-y-auto">
         {recentTransactions.length === 0 ? (
           <div className="text-center py-6 text-zinc-400 text-xs sm:text-sm">
             No recent transactions found.

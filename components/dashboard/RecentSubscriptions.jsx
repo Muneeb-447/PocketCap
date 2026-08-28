@@ -37,7 +37,7 @@ export default function ScheduledPayments() {
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-6 grid gap-3 sm:gap-4 overflow-y-auto min-w-0">
+      <CardContent className="px-4 sm:px-5 py-2 grid gap-3 sm:gap-4 overflow-y-auto min-w-0">
         {subscriptions.length === 0 ? (
           <div className="text-center py-6 text-zinc-400 text-xs sm:text-sm">
             No upcoming bills scheduled.
