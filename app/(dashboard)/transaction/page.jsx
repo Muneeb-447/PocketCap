@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 import useFinanceStore from "@/store/useFinanceStore";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
-
+import { Trash , Trash2  } from "lucide-react";
 import { DashboardFilterBar } from "@/components/dashboard/Filter";
 import {
   ArrowUpRight,
@@ -122,6 +122,39 @@ export default function TransactionsPage() {
     }
   };
 
+  const handleDeleteTransaction = async (transactionId) => {
+    const isConfirmed = window.confirm(
+      "Are you sure you want to delete this transaction? This will reverse the wallet balance."
+    );
+    if (!isConfirmed) return;
+
+    try {
+      const res = await fetch(`/api/transaction?id=${transactionId}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to delete transaction");
+      }
+
+      // 1. Remove transaction from Zustand store
+      useFinanceStore.getState().deleteTransaction(transactionId);
+
+      // if (data.refundAmount !== 0) {
+
+      // }
+      // 2. Update wallet balance in Zustand store if returned by backend
+      if (data.updatedWallet) {
+        useFinanceStore.getState().updateWallet(data.updatedWallet);
+      }
+    } catch (error) {
+      console.error("Delete transaction error:", error);
+      alert(error.message || "Could not delete transaction. Please try again.");
+    }
+  };
+
   const handleTabChange = (val) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", val);
@@ -178,7 +211,10 @@ export default function TransactionsPage() {
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm  px-2 sm:px-4">Wallet</TableHead>
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm hidden sm:table-cell px-2 sm:px-4">Date</TableHead>
                   <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm text-right px-2.5 sm:px-4">Amount</TableHead>
-                  
+                  <TableHead className="w-12 text-right pr-4">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+
                 </TableRow>
               </TableHeader>
 
@@ -196,8 +232,8 @@ export default function TransactionsPage() {
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
                           <div
                             className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${tx.type === "expense"
-                                ? "bg-red-50 text-red-600"
-                                : "bg-emerald-50 text-emerald-600"
+                              ? "bg-red-50 text-red-600"
+                              : "bg-emerald-50 text-emerald-600"
                               }`}
                           >
                             {tx.type === "expense" ? (
@@ -247,6 +283,18 @@ export default function TransactionsPage() {
                         <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
                           {tx.type === "expense" ? "-" : "+"}{formatSmartCurrency(tx.amount || 0)}
                         </span>
+                      </TableCell>
+
+                      <TableCell className="py-3 sm:py-4 text-right pr-4">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteTransaction(tx._id)}
+                          className="h-8 w-8 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                          title="Delete Transaction"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </TableCell>
 
                     </TableRow>
@@ -301,7 +349,7 @@ export default function TransactionsPage() {
                     <TableRow key={sub._id} className="border-zinc-100 group">
                       <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
-                          
+
                           <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
                             <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           </div>
@@ -348,8 +396,8 @@ export default function TransactionsPage() {
                         <Badge
                           variant="secondary"
                           className={`font-normal text-[10px] capitalize px-1.5 py-0.5 ${sub.status === "active"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-amber-50 text-amber-700"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-amber-50 text-amber-700"
                             }`}
                         >
                           {sub.status}

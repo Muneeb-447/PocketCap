@@ -106,3 +106,60 @@ export async function GET(request) {
         return NextResponse.json({ message: "Server error while fetching transactions" }, { status: 500 });
     }
 }
+
+
+export async function DELETE(request) {
+    try {
+        // 1. Authenticate user
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ message: "User is Unauthorized" }, { status: 401 });
+        }
+
+        await dbConnect();
+
+        // 2. Extract transaction ID from the URL search parameters
+        const { searchParams } = new URL(request.url);
+        const transactionId = searchParams.get("id");
+
+        if (!transactionId) {
+            return NextResponse.json({ message: "Transaction ID is required" }, { status: 400 });
+        }
+
+        // 3. Verify user exists
+        const dbUser = await User.findOne({ email: session.user.email });
+        if (!dbUser) {
+            return NextResponse.json({ message: "User not found" }, { status: 404 });
+        }
+
+        // 4. Find the transaction (ensuring it belongs to this user for security)
+        const transaction = await Transaction.findOne({ _id: transactionId, user: dbUser._id });
+        if (!transaction) {
+            return NextResponse.json({ message: "Transaction not found or unauthorized" }, { status: 404 });
+        }
+
+        // 5. Reverse the wallet balance (Crucial step for financial accuracy)
+        const wallet = await Wallet.findById(transaction.wallet);
+        let refundAmount = 0;
+
+        if (wallet) {   
+                wallet.balance += transaction.amount; // Refund the spent amount  
+            await wallet.save();
+        } else {
+            refundAmount = transaction.amount;
+        }
+
+        // 6. Delete the transaction
+        await Transaction.deleteOne({ _id: transactionId });
+
+        return NextResponse.json({ 
+            message: "Transaction deleted successfully",
+            updatedWallet: wallet,
+            refundAmount
+        }, { status: 200 });
+
+    } catch (error) {
+        console.error("Delete Transaction Error:", error);
+        return NextResponse.json({ message: "Server error while deleting transaction" }, { status: 500 });
+    }
+}

@@ -43,7 +43,7 @@ const useFinanceStore = create(
       setSelectedCategory: (category) =>
         set({ selectedCategory: category || "all" }),
 
-      // ==========================================
+      // ========================================== 
       // 3. WALLET ACTIONS (CRUD)
       // ==========================================
       setWallets: (wallets) => set({ wallets }),
@@ -97,6 +97,12 @@ const useFinanceStore = create(
           transactions: [newTransaction, ...state.transactions],
         })),
 
+        deleteTransaction: (transactionId) =>
+  set((state) => ({
+    transactions: state.transactions.filter(
+      (tx) => String(tx._id) !== String(transactionId)
+    ),
+  })),
       // ==========================================
       // 6. SUBSCRIPTION ACTIONS
       // ==========================================
