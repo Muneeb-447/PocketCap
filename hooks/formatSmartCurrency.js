@@ -1,13 +1,19 @@
-import { format } from "date-fns";
 
-export const formatSmartCurrency = (amount , threshold =10000)=>{
+import { CURRENCY_SYMBOLS } from "@/components/setting/options";
+import useFinanceStore from "@/store/useFinanceStore";
+
+export const formatSmartCurrency = (amount ,threshold =10000)=>{
+  const userCurrency = useFinanceStore.getState().user?.currency || "USD";
+  const symbol = CURRENCY_SYMBOLS[userCurrency] || "$";
+
 const num = Number(amount) || 0;
 if(Math.abs(num) < threshold){
-    return`$${num.toLocaleString("en-US",{
+    return`${symbol} ${num.toLocaleString("en-US",{
         minimumFractionDigits: 2,
         maximumFractionDigits : 2,
     })}`
 }
+
 
 const suffixes = [
     { value: 1e9, symbol: "B" },
@@ -19,7 +25,7 @@ const suffixes = [
 
   if (matched) {
     const formatted = (num / matched.value).toFixed(1).replace(/\.0$/, "")
-    return `$${formatted}${matched.symbol}`
+    return `${symbol} ${formatted}${matched.symbol}`
   }
-  return `$${num.toFixed(2)}`;
+  return `${symbol} ${num.toFixed(2)}`;
 }

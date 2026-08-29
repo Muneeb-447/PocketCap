@@ -1,156 +1,98 @@
 "use client";
-import React, { useState , useEffect } from "react";
+import React from "react";
 
 import AddGoalModal from "@/components/savings/AddGoalModel";
 import SavingsCards from "@/components/savings/SavingsCards";
-import { Banknote } from "lucide-react";
-import { Sparkles, TrendingUp, PieChart, PiggyBank } from "lucide-react";
-import useFinanceStore from "@/store/useFinanceStore";
+import { Sparkles, PieChart, PiggyBank } from "lucide-react";
 import DataLoader from "@/components/DataLoader";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 
 export default function SavingsDashboard() {
-  const wallets = useFinanceStore(state => state.wallets)
-
-  const totalSavings = useFinanceStore(state => state.totalSavings)
-   const savingsCards = useFinanceStore((state) => state.savingsCards) || [];
- const allocatedSavings = savingsCards.reduce(
-  (sum, card) => sum + (Number(card.savedAmount || card.balance || 0)),
-  0
-);
-  const unallocatedSavings = totalSavings - allocatedSavings;
-  const addSavingsCard = useFinanceStore((state) => state.addSavingsCard);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-
-  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
-
-
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError("")
-
-    if (!form.name || !form.targetAmount || !form.targetDate) {
-      setError("Please fill in all required fields.");
-      setIsSubmitting(false);
-      return;
-    }
-    if (Number(form.targetAmount) <= 0) {
-      setError("Target amount must be greater than zero.");
-      setIsSubmitting(false);
-      return;
-    }
-
-    try {
-      setIsSubmitting(true)
-      const res = await fetch("/api/savings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to create savings goal");
-      }
-
-      // Instantly inject the new card into your UI via Zustand!
-      addSavingsCard(data.savingsCard);
-
-      // Reset the form and close the modal
-      setForm({
-        name: "",
-        targetAmount: "",
-        targetDate: null,
-        categoryIcon: "PiggyBank"
-      });
-      setIsOpen(false);
-
-    } catch (err) {
-      setError(err.message || "An unexpected error occurred");
-    } finally {
-      setIsSubmitting(false);
-    }
-
-  }
-
-  // const unallocatedSavings = totalSavingsPool - allocatedSavings;
+  const { unallocatedSavings, allocatedSavings, totalSavings } = useFilteredFinance();
 
   return (
-    <div className=" px-4 w-full max-w-5xl mx-auto py-8">
+    <div className="px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 max-w-7xl mx-auto w-full min-w-0">
       <DataLoader />
-      <div className="mb-8 relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-zinc-200 shadow-sm">
-        {/* Subtle Background Glow Effect */}
-        <div className="absolute top-1/2 left-15 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* 3-Column Stats Container */}
+      {/* 3-Column Stats Container */}
+<div className="mb-6 sm:mb-8 relative overflow-hidden bg-white p-4 sm:p-5 md:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-zinc-200 shadow-xs">
+  {/* Background Glow Effect */}
+  <div className="absolute top-1/2 left-10 sm:left-15 w-64 sm:w-96 h-64 sm:h-96 bg-emerald-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
-        {/* The 3-Column Stats Grid */}
-        <div className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-3 gap-8 lg:gap-12 items-start sm:items-center">
+  {/* Responsive Grid: Stacks vertically up to 768px, then divides cleanly into 3 columns */}
+  <div className="relative z-10 grid grid-cols-3 md:grid-cols-3 gap-4 md:gap-0 md:divide-x md:divide-zinc-100">
 
-          {/* 1. The Starting Pool: Total Savings */}
-          <div>
-            <h2 className="flex items-center gap-2 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">
-              <PiggyBank className="w-4 h-4" />
-              Total Savings
-            </h2>
-            <div className="flex items-baseline gap-2 mb-3">
-              <h1 suppressHydrationWarning className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-zinc-900 tracking-tighter ">
-                
-              {formatSmartCurrency(totalSavings)}
+    {/* 1. Total Savings */}
+    <div className="min-w-0 flex flex-col justify-between md:pr-4 lg:pr-6 xl:pr-8">
+      <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+        <PiggyBank className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+        <span className="truncate">Total Savings</span>
+      </h2>
+      <div className="my-0.5 min-w-0">
+        <h1 
+          className="text-xl sm:text-[26px] md:text-[27px] lg:text-3xl xl:text-4xl font-bold text-zinc-900 tracking-tight leading-tight tabular-nums wrap-break-word"
+        >
+          {formatSmartCurrency(totalSavings)}
+        </h1>
+      </div>
+      <p className="text-[11px] sm:text-xs hidden sm:inline font-semibold text-emerald-700 truncate">
+        Overall savings pool
+      </p>
+    </div>
 
-              </h1>
-            </div>
-            <p className="text-xs font-semibold text-emerald-700 py-1">Overall savings pool</p>
-          </div>
+    {/* 2. Unallocated Savings */}
+    <div className="pt-3 md:pt-0 border-t border-zinc-100 md:border-t-0 md:px-4 lg:px-6 xl:px-8 min-w-0 flex flex-col justify-between">
+      <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs  font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+        <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-500" />
+        <span className="truncate">Unallocated</span>
+      </h2>
+      <div className="my-0.5 min-w-0">
+        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words">
+          {formatSmartCurrency(unallocatedSavings)}
+        </h1>
+      </div>
+      <span className="text-[11px] sm:text-xs hidden sm:inline font-medium text-zinc-400 truncate">
+        Ready for a goal
+      </span>
+    </div>
 
-          {/* 2. The Action Item: Unallocated Savings */}
-          <div className="sm:border-l sm:border-zinc-100 sm:pl-8 lg:pl-12">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">
-              <Sparkles className="w-4 h-4" />
-              Unallocated Savings
-            </h2>
-            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3">
-              {formatSmartCurrency(unallocatedSavings)}
+    {/* 3. Allocated Savings */}
+    <div className="pt-3 md:pt-0 border-t border-zinc-100 md:border-t-0 md:pl-4 lg:pl-6 xl:pl-8 min-w-0 flex flex-col justify-between">
+      <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+        <PieChart className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-500" />
+        <span className="truncate">Allocated</span>
+      </h2>
+      <div className="my-0.5 min-w-0">
+        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words">
+          {formatSmartCurrency(allocatedSavings)}
+        </h1>
+      </div>
+      <p className="text-[11px] sm:text-xs hidden sm:inline font-medium text-zinc-400 truncate">
+        Across all goals
+      </p>
+    </div>
 
-            </h1>
-            <span className="text-xs font-medium text-zinc-400 mt-2">
-              Ready for a goal
-            </span>
-          </div>
+  </div>
+</div>
+      {/* Header & Action Row */}
+      <div className="flex flex-row items-center justify-between px-1 gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">Goals</h1>
+          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+            Track your progress toward your financial targets.
+          </p>
+        </div>
 
-          {/* 3. The Result: Allocated Savings */}
-          <div className="sm:border-l sm:border-zinc-100 sm:pl-8 lg:pl-12">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">
-              <PieChart className="w-4 h-4" />
-              Allocated Savings
-            </h2>
-            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-800 tracking-tight mb-3">
-           
-              {formatSmartCurrency(allocatedSavings)}
-            </h1>
-            <p className="text-xs font-medium text-zinc-400 mt-2">Locked in specific cards</p>
-          </div>
-
+        <div className="shrink-0 ">
+          <AddGoalModal />
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-2 gap-4 mb-6">
-
-        <div>
-          <h1 className="text-3xl font-semibold">Goals</h1>
-          <p className="text-sm text-zinc-500 mt-1">Track your progress toward your financial targets.</p>
-        </div>
-
-        <AddGoalModal/>
-      </div>
-
-      {/* 2. The Goal Cards Grid */}
-      <div className="py-4">
+      {/* Goal Cards Grid */}
+      <div className="py-2 sm:py-4">
         <SavingsCards />
       </div>
-      {/* <CashFlowChart /> */}
     </div>
   );
 }

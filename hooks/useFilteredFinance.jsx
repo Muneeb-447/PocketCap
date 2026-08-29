@@ -8,6 +8,9 @@ export function useFilteredFinance() {
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const selectedYear = useFinanceStore((state) => state.selectedYear);
   const selectedCategory = useFinanceStore((state) => state.selectedCategory);
+   const savingsCards = useFinanceStore((state) => state.savingsCards) || [];
+
+
 
   // 1. Filtered Transactions
   const filteredTransactions = useMemo(() => {
@@ -57,6 +60,29 @@ export function useFilteredFinance() {
     return incomeSources.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   }, [incomeSources]);
 
+   const allocatedSavings = useMemo (()=>{
+    return (savingsCards || []).reduce((sum, card) => sum + (Number(card.savedAmount || card.balance || 0)),0)},[savingsCards])
+
+
+const totalSavings = useMemo(() => {
+  return savingsTransactions.reduce((total, item) => {
+    const amount = Number(item.amount) || 0;
+    
+    // If you track type explicitly:
+    if (item.type === "deduction" ) {
+      return total - amount;
+    }
+    if(item.type === "addition"){
+      return total + amount;
+    }
+  }, 0);
+}, [savingsTransactions]);
+
+  const unallocatedSavings = useMemo(() => {
+  return Math.max(0, (Number(totalSavings) || 0) - (Number(allocatedSavings) || 0));
+}, [totalSavings, allocatedSavings]);
+
+
   return {
     filteredTransactions,
     totalSpendings,
@@ -65,5 +91,8 @@ export function useFilteredFinance() {
     selectedMonth,
     selectedYear,
     selectedCategory,
+    totalSavings,
+    allocatedSavings,
+    unallocatedSavings
   };
 }

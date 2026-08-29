@@ -234,7 +234,7 @@ export default function AddGoalModal() {
             </div>
 
           </div>
-
+ 
 
           <DialogFooter>
             <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" >

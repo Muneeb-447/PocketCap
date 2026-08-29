@@ -37,23 +37,27 @@ export const timezoneOptions = [
 
 
 export const currencyOptions = [
-        { code: "PKR", label: "PKR - Pakistani Rupee", symbol: "Rs" },
-        { code: "USD", label: "USD - US Dollar", symbol: "$" },
-        { code: "EUR", label: "EUR - Euro", symbol: "€" },
-        { code: "GBP", label: "GBP - British Pound", symbol: "£" },
-        { code: "INR", label: "INR - Indian Rupee", symbol: "₹" },
-        { code: "AED", label: "AED - UAE Dirham", symbol: "AED" },
-        { code: "SAR", label: "SAR - Saudi Riyal", symbol: "SAR" },
-        { code: "CAD", label: "CAD - Canadian Dollar", symbol: "CA$" },
-        { code: "AUD", label: "AUD - Australian Dollar", symbol: "A$" },
-        { code: "JPY", label: "JPY - Japanese Yen", symbol: "¥" },
-        { code: "CNY", label: "CNY - Chinese Yuan", symbol: "¥" },
-        { code: "SGD", label: "SGD - Singapore Dollar", symbol: "S$" },
-        { code: "BDT", label: "BDT - Bangladeshi Taka", symbol: "৳" },
-        { code: "QAR", label: "QAR - Qatari Riyal", symbol: "QAR" },
-        { code: "KWD", label: "KWD - Kuwaiti Dinar", symbol: "KWD" },
-        { code: "TRY", label: "TRY - Turkish Lira", symbol: "₺" },
-        { code: "MYR", label: "MYR - Malaysian Ringgit", symbol: "RM" },
-        { code: "BRL", label: "BRL - Brazilian Real", symbol: "R$" },
-        { code: "ZAR", label: "ZAR - South African Rand", symbol: "R" },
-    ];
+  { code: "PKR", label: "PKR - Pakistani Rupee", symbol: "Rs" },
+  { code: "USD", label: "USD - US Dollar", symbol: "$" },
+  { code: "EUR", label: "EUR - Euro", symbol: "€" },
+  { code: "GBP", label: "GBP - British Pound", symbol: "£" },
+  { code: "INR", label: "INR - Indian Rupee", symbol: "₹" },
+  { code: "AED", label: "AED - UAE Dirham", symbol: "AED" },
+  { code: "SAR", label: "SAR - Saudi Riyal", symbol: "SAR" },
+  { code: "CAD", label: "CAD - Canadian Dollar", symbol: "CA$" },
+  { code: "AUD", label: "AUD - Australian Dollar", symbol: "A$" },
+  { code: "JPY", label: "JPY - Japanese Yen", symbol: "¥" },
+  { code: "CNY", label: "CNY - Chinese Yuan", symbol: "¥" },
+  { code: "SGD", label: "SGD - Singapore Dollar", symbol: "S$" },
+  { code: "BDT", label: "BDT - Bangladeshi Taka", symbol: "৳" },
+  { code: "QAR", label: "QAR - Qatari Riyal", symbol: "QAR" },
+  { code: "KWD", label: "KWD - Kuwaiti Dinar", symbol: "KWD" },
+  { code: "TRY", label: "TRY - Turkish Lira", symbol: "₺" },
+  { code: "MYR", label: "MYR - Malaysian Ringgit", symbol: "RM" },
+  { code: "BRL", label: "BRL - Brazilian Real", symbol: "R$" },
+  { code: "ZAR", label: "ZAR - South African Rand", symbol: "R" },
+];
+
+export const CURRENCY_SYMBOLS = Object.fromEntries(
+  currencyOptions.map((item) => [item.code, item.symbol])
+);
