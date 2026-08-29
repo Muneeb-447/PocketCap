@@ -11,9 +11,6 @@
 }
 
 @theme inline {
-  /* --breakpoint-xs: 400px;
-  --breakpoint-2xs: 500px;
-  --breakpoint-xxl: 1400px; */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -135,23 +132,78 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
-}
 
-html {
-  scroll-behavior: smooth;
-}
-/* In your globals.css */
-@layer base {
+  /* Remove number input spinners across browsers */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-
   input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
   }
 }
 
+@layer utilities {
+  /* Modern Minimalist Scrollbar */
+  .scrollbar-modern {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d8 transparent;
+  }
+  .scrollbar-modern::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-modern::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .scrollbar-modern::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-modern::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 9999px;
+  }
+  .scrollbar-modern::-webkit-scrollbar-thumb:hover {
+    background: #a1a1aa;
+  }
+
+  /* Emerald Scrollbar */
+  .scrollbar-emerald {
+    scrollbar-width: thin;
+    scrollbar-color: #a7f3d0 transparent;
+  }
+  .scrollbar-emerald::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-thumb {
+    background: #a7f3d0;
+    border-radius: 9999px;
+  }
+  .scrollbar-emerald::-webkit-scrollbar-thumb:hover {
+    background: #10b981;
+  }
+
+  /* Hidden Scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

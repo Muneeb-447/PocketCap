@@ -79,8 +79,8 @@ const [open, setOpen] = useState(false);
     <Dialog>
       {/* 1. The Trigger Button */}
       {trigger ? trigger :(
-       <DialogTrigger className="group inline-flex items-center gap-2 px-3.5 py-2 bg-zinc-50 hover:bg-rose-50/60 text-zinc-700 hover:text-rose-600 border border-zinc-200/80 hover:border-rose-200 rounded-xl text-sm font-medium transition-all cursor-pointer">
-  <ArrowDownCircle className="w-4 h-4 text-rose-400 group-hover:text-rose-500 transition-colors" />
+       <DialogTrigger className="group inline-flex w-full items-center gap-2 px-3.5 py-2 bg-zinc-50 hover:bg-rose-50/60 text-zinc-700 hover:text-rose-600 border border-zinc-200/80 hover:border-rose-200 rounded-xl text-sm font-medium transition-all cursor-pointer">
+  <ArrowDownCircle className="w-4 h-4 text-rose-400 hidden 2xs:inline group-hover:text-rose-500 transition-colors" />
   <span>Add Expense</span>
 </DialogTrigger>
       )}

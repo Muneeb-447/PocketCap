@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }) {
       <div className="flex flex-col flex-1 h-full min-w-0 overflow-hidden">
         <SessionProvider>
           <Navbar  />
-          <main className=" overflow-y-auto flex flex-1 flex-col">
+          <main className=" overflow-y-auto scrollbar-modern flex flex-1 flex-col">
             {children}
           </main>
         </SessionProvider>
