@@ -87,6 +87,7 @@ export function Navbar() {
                             </SheetHeader>
                             <SidebarNavigation onItemClick={() => setIsOpen(false)} />
                         </SheetContent>
+                        
                     </Sheet>
 
                     <Link href="/dashboard" className="inline-block text-lg sm:text-xl font-bold text-emerald-600 tracking-tight pl-1">

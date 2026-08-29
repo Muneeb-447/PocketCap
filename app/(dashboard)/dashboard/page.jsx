@@ -10,6 +10,7 @@ import BarChart from '@/components/dashboard/BarChart';
 import PiChart from '@/components/dashboard/PiChart';
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
 import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
+
 export default function DashboardPage() {
   const { totalIncome, totalSpendings, monthlySavings, filteredTransactions } = useFilteredFinance();
 

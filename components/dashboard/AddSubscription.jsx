@@ -33,7 +33,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 
-export default function ScheduledExpenseModal() {
+export default function AddSubscription({trigger}) {
     const wallets = useFinanceStore(state => state.wallets);
 
     // 1. Setup the state
@@ -96,12 +96,15 @@ export default function ScheduledExpenseModal() {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DataLoader />
-            <DialogTrigger
+              {trigger ? trigger : (
+                    <DialogTrigger
                 className="inline-flex items-center justify-center gap-1 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 cursor-pointer"
             >
                 <Plus className="w-4 h-4" />
                 <span>New</span>
             </DialogTrigger>
+                  )}
+            
 
             <DialogContent className="sm:max-w-md rounded-2xl border-zinc-200 shadow-xl">
                 <form onSubmit={handleSubmit}>

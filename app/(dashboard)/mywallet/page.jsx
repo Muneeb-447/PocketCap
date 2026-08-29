@@ -16,6 +16,7 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import RowActions from "@/components/mywallet/RowActions";
 import { EditeCategoryModal } from "@/components/mywallet/EditCategory";
+import AddSubscription from "@/components/dashboard/AddSubscription";
 
 export default function WalletDashboard() {
   const [isMounted, setIsMounted] = useState(false);
@@ -28,9 +29,9 @@ export default function WalletDashboard() {
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const totalSavings = useFinanceStore((state) => state.totalSavings || 0);
-  const getMonthlySpendings = useFinanceStore(state=>state.getMonthlySpendings)
+  const getMonthlySpendings = useFinanceStore(state => state.getMonthlySpendings)
   const monthlySpendings = getMonthlySpendings()
-console.log("hell0",totalSavings)
+  console.log("hell0", totalSavings)
   const activeWallets = wallets.filter((w) => !w.isArchive);
 
   const totalAllocated = activeWallets.reduce(
@@ -42,7 +43,7 @@ console.log("hell0",totalSavings)
     0
   );
 
-  const unallocatedFunds = totalIncome - totalAllocated - totalSavings - monthlySpendings ;
+  const unallocatedFunds = totalIncome - totalAllocated - totalSavings - monthlySpendings;
 
   const handleDeleteWallet = async (walletId) => {
     const isConfirmed = window.confirm(
@@ -64,7 +65,7 @@ console.log("hell0",totalSavings)
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 space-y-6 sm:space-y-8">
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-5 lg:px-7 py-4 sm:py-6 md:py-8 space-y-6 sm:space-y-8">
       <DataLoader />
 
       {/* 3-Column Stats Container (Accounts for Sidebar width across md/lg/xl) */}
@@ -74,7 +75,7 @@ console.log("hell0",totalSavings)
 
         {/* Responsive Grid: Stacks vertically up to 768px, splits to 3 columns from md upwards */}
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 md:divide-x md:divide-zinc-100">
-          
+
           {/* 1. Total Income */}
           <div className="min-w-0 flex flex-col justify-between md:pr-4 lg:pr-6 xl:pr-8">
             <h2 className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
@@ -118,7 +119,7 @@ console.log("hell0",totalSavings)
           <div className="pt-3 md:pt-0 border-t border-zinc-100 md:border-t-0 md:pl-4 lg:pl-6 xl:pl-8 min-w-0 flex flex-col justify-between">
             <h2 className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
               <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-500" />
-                 <span className="truncate hidden lg:inline">Allocated Budget</span>
+              <span className="truncate hidden lg:inline">Allocated Budget</span>
               <span className="truncate inline lg:hidden">Allocated</span>
             </h2>
             <div className="my-0.5 min-w-0">
@@ -140,8 +141,9 @@ console.log("hell0",totalSavings)
       <div>
         {/* Wallets Action Banner */}
         <div className="w-full  bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 lg:p-6 mb-6">
-          <div className="flex  flex-col  lg:flex-row lg:items-center lg:justify-between gap-4">
-            
+
+          <div className="flex  flex-col    justify-between gap-4">
+
             {/* Left Info Box */}
             <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
               <div className="p-2.5 sm:p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
@@ -158,12 +160,12 @@ console.log("hell0",totalSavings)
             </div>
 
             {/* Right Actions (Wrap-safe & touch-friendly on all viewport widths) */}
-            <div className="flex  flex-row items-center gap-2 sm:gap-3  w-full">
+            <div className=" grid grid-cols-2 lg:flex  lg:flex-row items-center gap-2 sm:gap-3  w-full">
 
-              <TransferModal 
+              <TransferModal
                 trigger={
-                  <DialogTrigger className="group w-full inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border border-zinc-200 rounded-xl text-xs sm:text-sm font-medium text-zinc-700 hover:text-blue-600 bg-white hover:bg-blue-50 transition-all shadow-xs cursor-pointer hover:border-blue-200">
-                    <ArrowLeftRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden 2xs:inline text-blue-400 group-hover:text-blue-500 transition-colors shrink-0" />
+                  <DialogTrigger className="group w-full justify-center lg:w-1/4 inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 border border-zinc-200 rounded-xl text-xs sm:text-sm font-medium text-zinc-700 hover:text-blue-600 bg-white hover:bg-blue-50 transition-all shadow-xs cursor-pointer hover:border-blue-200">
+                    <ArrowLeftRight className="w-3.5 h-3.5 sm:w-4 sm:h-4  hidden xxs:inline text-blue-400 group-hover:text-blue-500 transition-colors shrink-0" />
                     <span>Transfer</span>
                   </DialogTrigger>
                 }
@@ -173,14 +175,25 @@ console.log("hell0",totalSavings)
 
               <AddCategoryModal
                 trigger={
-                  <DialogTrigger className="inline-flex w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm transition-colors cursor-pointer">
-                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 hidden 2xs:inline" />
+                  <DialogTrigger className="inline-flex  w-full justify-center lg:w-1/4 items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm transition-colors cursor-pointer">
+                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 hidden xxs:inline" />
                     <span>Add Wallet</span>
                   </DialogTrigger>
                 }
               />
+
+              <AddSubscription
+                trigger={
+                  <DialogTrigger
+                    className="inline-flex  w-full  lg:w-1/4 items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:px-4 rounded-xl  text-emerald-600 hover:text-emerald-700 hover:border-emerald-500 border border-emerald-400 text-xs sm:text-sm font-medium shadow-xs transition-colors cursor-pointer  "
+                  >
+                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600  hidden xxs:inline shrink-0" />
+                    <span className="">Add Subscription</span>
+                  </DialogTrigger>
+                } />
             </div>
           </div>
+
         </div>
 
         {/* Wallets Grid */}
@@ -205,14 +218,8 @@ console.log("hell0",totalSavings)
                         {wallet.cardName}
                       </span>
 
-                      {/* <button
-                        onClick={() => handleDeleteWallet(wallet._id)}
-                        className="p-1.5 bg-white/10 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all opacity-70 hover:opacity-100 cursor-pointer shrink-0"
-                        title="Delete Wallet"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> */}
-                      {/* </button> */}
-                      <RowActions  item={wallet} onDelete={handleDeleteWallet} editLabel = {"Edit Wallet"} UpdateComponent={EditeCategoryModal}  />
+                    
+                      <RowActions item={wallet} onDelete={handleDeleteWallet} editLabel={"Edit Wallet"} UpdateComponent={EditeCategoryModal} />
                     </div>
                   </div>
 

@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --breakpoint-xxs: 350px;
   --breakpoint-xs: 400px;
   --breakpoint-2xs: 500px;
   --breakpoint-xxl: 1399px;

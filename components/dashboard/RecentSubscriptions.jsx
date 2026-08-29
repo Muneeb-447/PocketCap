@@ -5,7 +5,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { cn } from "@/lib/utils";
 import { CalendarClock, CreditCard } from "lucide-react";
-import ScheduledExpenseModal from "./ScheduledExpenseModal";
+import ScheduledExpenseModal from "./AddSubscription";
 import {
   Table,
   TableBody,
