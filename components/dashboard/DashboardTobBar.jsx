@@ -81,9 +81,9 @@ export function Navbar() {
                             <Menu className="h-5 w-5" />
                         </SheetTrigger>
 
-                        <SheetContent side="left" className="w-72 p-6">
-                            <SheetHeader className="mb-6 text-left">
-                                <SheetTitle className="text-emerald-600 font-bold text-xl">FinTrack</SheetTitle>
+                        <SheetContent side="left" className="w-72 p-5">
+                            <SheetHeader className=" text-left">
+                                <SheetTitle className="text-emerald-600 px-0 font-bold text-xl">PocketCap</SheetTitle>
                             </SheetHeader>
                             <SidebarNavigation onItemClick={() => setIsOpen(false)} />
                         </SheetContent>

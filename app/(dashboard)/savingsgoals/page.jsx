@@ -21,7 +21,7 @@ export default function SavingsDashboard() {
   <div className="absolute top-1/2 left-10 sm:left-15 w-64 sm:w-96 h-64 sm:h-96 bg-emerald-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
   {/* Responsive Grid: Stacks vertically up to 768px, then divides cleanly into 3 columns */}
-  <div className="relative z-10 grid grid-cols-3 md:grid-cols-3 gap-4 md:gap-0 md:divide-x md:divide-zinc-100">
+  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x sm:divide-zinc-100">
 
     {/* 1. Total Savings */}
     <div className="min-w-0 flex flex-col justify-between md:pr-4 lg:pr-6 xl:pr-8">
@@ -48,7 +48,7 @@ export default function SavingsDashboard() {
         <span className="truncate">Unallocated</span>
       </h2>
       <div className="my-0.5 min-w-0">
-        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words">
+        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word">
           {formatSmartCurrency(unallocatedSavings)}
         </h1>
       </div>
@@ -64,7 +64,7 @@ export default function SavingsDashboard() {
         <span className="truncate">Allocated</span>
       </h2>
       <div className="my-0.5 min-w-0">
-        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words">
+        <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word">
           {formatSmartCurrency(allocatedSavings)}
         </h1>
       </div>

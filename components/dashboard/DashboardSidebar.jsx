@@ -5,10 +5,6 @@ import SidebarNavigation from '../comp/SidebarNavigation';
 import Link from 'next/link';
 const DashboardSidebar = () => {
 
-
-
-
-
     return (
         <aside className=' hidden md:flex md:flex-col flex-1 md:max-w-53 lg:max-w-59 xl:max-w-64 p-4 bg-zinc-50 w-full border-r border-zinc-300'>
 

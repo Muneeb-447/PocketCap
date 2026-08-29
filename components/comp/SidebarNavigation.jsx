@@ -37,10 +37,10 @@ const SidebarNavigation = ({onItemClick}) => {
 
                         return (
                             
-                            <Button key={item.name} variant="ghost" className={`justify-start  text-zinc-600  group py-6 px-4 rounded-lg ${isActive? "bg-emerald-400 hover:bg-emerald-400 text-zinc-900" : "hover:bg-zinc-200"}`}
+                            <Button key={item.name} variant="ghost" className={`justify-start  text-zinc-600  group h-11 w-full px-0 rounded-lg ${isActive? "bg-emerald-400 hover:bg-emerald-400 text-zinc-900" : "hover:bg-zinc-200"}`}
                          >
 
-                                <Link href={item.href} className='flex items-center gap-3 group-hover:text-zinc-800 '
+                                <Link href={item.href} className='flex h-11 w-full px-3  items-center gap-3 group-hover:text-zinc-800 '
                                 onClick={onItemClick}>
                                    
                                     <Icon className={`h-5 w-5  group-hover:text-zinc-800 ${(!isActive)&& "text-zinc-400"} `} strokeWidth={2.5}/>

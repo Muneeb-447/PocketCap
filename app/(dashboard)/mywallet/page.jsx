@@ -28,7 +28,9 @@ export default function WalletDashboard() {
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const totalSavings = useFinanceStore((state) => state.totalSavings || 0);
-
+  const getMonthlySpendings = useFinanceStore(state=>state.getMonthlySpendings)
+  const monthlySpendings = getMonthlySpendings()
+console.log("hell0",totalSavings)
   const activeWallets = wallets.filter((w) => !w.isArchive);
 
   const totalAllocated = activeWallets.reduce(
@@ -40,7 +42,7 @@ export default function WalletDashboard() {
     0
   );
 
-  const unallocatedFunds = totalIncome - totalAllocated - totalSavings;
+  const unallocatedFunds = totalIncome - totalAllocated - totalSavings - monthlySpendings ;
 
   const handleDeleteWallet = async (walletId) => {
     const isConfirmed = window.confirm(

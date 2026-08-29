@@ -42,7 +42,7 @@ export default function AddGoalModal() {
   const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault() 
     setError("")
 
     if (!form.name || !form.targetAmount || !form.targetDate) {
@@ -58,13 +58,14 @@ export default function AddGoalModal() {
 
     try {
       setIsSubmitting(true)
-      const res = await fetch("/api/savings", {
-        method: "POST",
+      const res = await fetch("/api/savings/addfunds", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
 
       const data = await res.json();
+      console.log(data)
 
       if (!res.ok) {
         throw new Error(data.message || "Failed to create savings goal");

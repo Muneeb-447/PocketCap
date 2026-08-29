@@ -51,7 +51,7 @@ export async function PATCH(request) {
         return NextResponse.json({
             message: "Funds added successfully",
             savingsCard: updatedSaving
-        }, { status: 200 });
+        }, { status: 200 }); 
 
     } catch (error) {
         console.error("Add Funds Error:", error);

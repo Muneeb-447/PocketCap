@@ -3,7 +3,7 @@
 import React, { useMemo } from "react"
 import { TrendingUp } from "lucide-react"
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import { formatSmartCurrency } from "@/hooks/formatSmartCurrency"
+import { formatCurrency } from "@/hooks/formatSmartCurrency"
 
 import {
   Card,
@@ -36,7 +36,7 @@ const chartConfig = {
 }
 
 const formatCompactCurrency = (value) => {
-  return formatSmartCurrency(value)
+  return formatCurrency(value)
 }
 
 const BarChart = () => {
@@ -125,7 +125,7 @@ const BarChart = () => {
         <ChartContainer config={chartConfig} className="h-60 sm:h-72 md:h-80 w-full min-w-0">
           <RechartsBarChart
             data={chartData}
-            margin={{ top: 12, right: 8, left: 2, bottom: 0 }}
+            margin={{ top: 12, right: 0, left: 7, bottom: 0 }}
             barGap={2}
           >
             <CartesianGrid vertical={false} stroke="#f4f4f5" />
@@ -146,9 +146,10 @@ const BarChart = () => {
               className="text-[10px] sm:text-xs font-medium text-zinc-500"
             />
 
-            <ChartTooltip
-              cursor={{ fill: "rgba(0, 0, 0, 0.04)" }}
-              content={<ChartTooltipContent indicator="dot" />}
+            <ChartTooltip className=""
+              cursor={false}
+              content={<ChartTooltipContent indicator="dot"
+                  />}
             />
 
             <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={32} />
