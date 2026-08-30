@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Feedback } from "../comp/Feedback";
 import {
     Dialog,
     DialogContent,
@@ -12,16 +13,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
-import { FormError } from "../comp/ErrorMessage";
+import { Target, Minus } from "lucide-react";
+import { CURRENCY_SYMBOLS } from "../setting/options";
+import { formatCurrency } from "@/hooks/formatSmartCurrency";
 
-import { Target, Plus, Minus } from "lucide-react";
-
-export default function RemoveFundsModal({ goalName, amountRemaining , goalId }) {
+export default function RemoveFundsModal({ goalName, amountSaved, goalId }) {
     const [amount, setAmount] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
     const updateSavingsCard = useFinanceStore((state) => state.updateSavingsCard);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
-
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
     const handleRemoveFunds = async (id, amount) => {
         const amountToRemove = Number(amount);
@@ -52,26 +55,34 @@ export default function RemoveFundsModal({ goalName, amountRemaining , goalId })
             }
 
             updateSavingsCard(data.savingsCard);
+            setAmount("");
+            setError("");
+            setIsOpen(false);
 
         } catch (error) {
             console.error("Error removing funds:", error.message);
         } finally {
-            setIsSubmitting(false)
+            setIsSubmitting(false);
         }
     };
 
-
-
     return (
-        <Dialog>
-
-           <DialogTrigger className="w-full inline-flex items-center justify-center bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-red-200 hover:text-red-700 shadow-sm rounded-xl py-2.5 px-4 font-medium  text-sm transition-all cursor-pointer">
-  <Minus className="w-4 h-4 mr-2" />
-  <span>Remove Funds</span>
-</DialogTrigger>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                setIsOpen(open);
+                if (!open) {
+                    setError("");
+                    setAmount("");
+                }
+            }}
+        >
+            <DialogTrigger className="w-full inline-flex items-center justify-center bg-zinc-50 hover:bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-red-200 hover:text-red-700 shadow-sm rounded-xl py-2.5 px-4 font-medium text-sm transition-all cursor-pointer">
+                <Minus className="w-4 h-4 mr-2" />
+                <span>Remove Funds</span>
+            </DialogTrigger>
 
             <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
-
                 <DialogHeader>
                     <DialogTitle className="text-xl font-bold flex items-center gap-2">
                         <Target className="w-5 h-5 text-red-600" />
@@ -79,25 +90,31 @@ export default function RemoveFundsModal({ goalName, amountRemaining , goalId })
                     </DialogTitle>
                 </DialogHeader>
 
-<FormError message={error} />
+                <Feedback feedback={error} />
 
                 <div className="grid gap-2">
-                    <Label className="text-zinc-700 font-medium">Amount <span className="text-xs text-zinc-500">(${amountRemaining ?? 0} Remaining)</span></Label>
-                    <div className="relative ">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                    <Label className="text-zinc-700 font-medium">
+                        Amount <span className="text-xs text-zinc-500">({formatCurrency(amountSaved ?? 0, symbol)} saved)</span>
+                    </Label>
+                    <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                         <Input
                             type="number"
                             placeholder="0.00"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            className="pl-8 py-5 border-zinc-300 focus-visible:ring-emerald-600 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold w-full"
+                            className="pl-8 py-5 border-zinc-300 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold w-full"
                         />
                     </div>
-
                 </div>
 
                 <DialogFooter>
-                    <Button type="button" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" onClick={() => handleRemoveFunds(goalId, amount)}>
+                    <Button
+                        type="button"
+                        disabled={isSubmitting}
+                        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium"
+                        onClick={() => handleRemoveFunds(goalId, amount)}
+                    >
                         {isSubmitting ? "Removing..." : "Confirm Transfer"}
                     </Button>
                 </DialogFooter>

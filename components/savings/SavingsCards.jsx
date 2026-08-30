@@ -56,7 +56,7 @@ export default function SavingsCards() {
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleDelete = async (id) => {
-    setIsSubmitting(true);
+    setIsSubmitting(true); 
     setError("");
     try {
       const res = await fetch(`/api/savings?id=${id}`, {
@@ -193,7 +193,7 @@ export default function SavingsCards() {
                 />
                 <RemoveFundsModal
                   goalName={goal.name}
-                  amountRemaining={amountRemaining}
+                  amountSaved={saved}
                   goalId={goal._id}
                 />
               </div>

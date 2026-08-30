@@ -18,9 +18,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SelectGroup,       // <-- Add this
-  SelectLabel,       // <-- Add this
-  SelectSeparator    // <-- Add this
+  SelectGroup,
+  SelectLabel,
+  SelectSeparator
 } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -31,6 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car, PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
+import { Feedback } from "../comp/Feedback";
 
 export default function AddGoalModal() {
 
@@ -58,8 +59,8 @@ export default function AddGoalModal() {
 
     try {
       setIsSubmitting(true)
-      const res = await fetch("/api/savings/addfunds", {
-        method: "PATCH",
+      const res = await fetch("/api/savings", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
@@ -92,9 +93,12 @@ export default function AddGoalModal() {
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      setIsOpen(open);
+      if (!open) setError("");
+    }}>
       {/* 1. The Trigger Button - Now Emerald */}
-      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
         <Plus className="w-4 h-4" />
         <span>New Goal</span>
       </DialogTrigger>
@@ -107,6 +111,8 @@ export default function AddGoalModal() {
             Create Savings Goal
           </DialogTitle>
         </DialogHeader>
+
+        <Feedback feedback={error} />
 
         <form onSubmit={handleSubmit}>
 
@@ -123,7 +129,7 @@ export default function AddGoalModal() {
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
 
-                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl"
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
 
@@ -137,7 +143,7 @@ export default function AddGoalModal() {
                     placeholder="0.00"
                     value={form.targetAmount}
                     onChange={(e) => setForm((prev) => ({ ...prev, targetAmount: e.target.value }))}
-                    className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
+                    className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
                   />
                 </div>
               </div>
@@ -214,7 +220,6 @@ export default function AddGoalModal() {
               <Popover>
                 <PopoverTrigger
                   className={cn(
-                    // We brought in flex, px-4, and bg-white to mimic the missing Button component
                     "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
                     !form.targetDate ? "text-zinc-500" : "text-zinc-900"
                   )}
@@ -235,7 +240,6 @@ export default function AddGoalModal() {
             </div>
 
           </div>
- 
 
           <DialogFooter>
             <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" >
