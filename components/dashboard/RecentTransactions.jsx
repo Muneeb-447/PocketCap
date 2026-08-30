@@ -7,10 +7,13 @@ import useFinanceStore from '@/store/useFinanceStore';
 import { PiggyBank } from "lucide-react";
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
 import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
+import { CURRENCY_SYMBOLS } from '../setting/options';
 
 export default function RecentTransactions() {
   const allTransactions = useFinanceStore((state) => state.transactions) || [];
     const { totalIncome, totalSpendings, monthlySavings, filteredTransactions } = useFilteredFinance();
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
   
 
   // Sort by newest date first and limit to 8 items
@@ -71,7 +74,7 @@ export default function RecentTransactions() {
 
               {/* Right Side: Price */}
               <div className="text-xs sm:text-sm font-bold text-zinc-900 shrink-0 tabular-nums text-right">
-                {formatSmartCurrency(transaction.amount || 0)}
+                {formatSmartCurrency(transaction.amount || 0, symbol)}
               </div>
             </div>
           ))

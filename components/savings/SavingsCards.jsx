@@ -10,6 +10,7 @@ import useFinanceStore from "@/store/useFinanceStore";
 import RowActions from "../mywallet/RowActions";
 import EditGoalModal from "./EditGoalModal";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 import {
   TrendingUp,
   AlertCircle,
@@ -50,6 +51,9 @@ export default function SavingsCards() {
   const removeSavingsCard = useFinanceStore((state) => state.removeSavingsCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleDelete = async (id) => {
     setIsSubmitting(true);
@@ -159,10 +163,10 @@ export default function SavingsCards() {
 
                   <div className="flex items-baseline gap-1 mt-1">
                     <span className="text-xl sm:text-2xl font-bold text-zinc-700 tracking-tight">
-                      {formatSmartCurrency(saved)}
+                      {formatSmartCurrency(saved, symbol)}
                     </span>
                     <span className="text-xs sm:text-sm text-zinc-400 font-medium">
-                      / {formatSmartCurrency(target)}
+                      / {formatSmartCurrency(target, symbol)}
                     </span>
                   </div>
                 </div>
@@ -171,7 +175,7 @@ export default function SavingsCards() {
                 <div className="space-y-1.5 mb-5">
                   <div className="flex justify-between text-[11px] sm:text-xs font-medium text-zinc-500">
                     <span className="text-zinc-700 font-semibold">{progressPercentage}%</span>
-                    <span>{formatSmartCurrency(amountRemaining)} left</span>
+                    <span>{formatSmartCurrency(amountRemaining, symbol)} left</span>
                   </div>
                   <Progress
                     value={progressPercentage}

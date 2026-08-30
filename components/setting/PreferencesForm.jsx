@@ -30,6 +30,8 @@ export default function PreferencesForm() {
   const updateUser = useFinanceStore((state) => state.updateUser);
   const [form, setForm] = useState({ currency: "", timezone: "", theme: "" });
 
+  
+
   const handleSelectChange = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
     setFeedback({ type: "", message: "" });

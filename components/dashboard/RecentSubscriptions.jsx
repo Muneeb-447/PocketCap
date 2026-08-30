@@ -6,6 +6,7 @@ import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { cn } from "@/lib/utils";
 import { CalendarClock, CreditCard } from "lucide-react";
 import ScheduledExpenseModal from "./AddSubscription";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 import {
   Table,
   TableBody,
@@ -15,6 +16,8 @@ import {
 
 export default function ScheduledPayments() {
   const subscriptions = useFinanceStore((state) => state.subscriptions) || [];
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   return (
     <div className="w-full h-full border border-zinc-200 shadow-xs rounded-2xl bg-white flex flex-col min-w-0 overflow-hidden">
@@ -76,7 +79,7 @@ export default function ScheduledPayments() {
                     {/* Right: Amount */}
                     <TableCell className="py-2.5 sm:py-3 px-2.5 sm:px-4 text-right shrink-0 align-middle">
                       <span className="font-bold text-xs sm:text-sm text-zinc-900 tabular-nums">
-                        {formatSmartCurrency(bill.amount || 0)}
+                        {formatSmartCurrency(bill.amount || 0, symbol)}
                       </span>
                     </TableCell>
                   </TableRow>

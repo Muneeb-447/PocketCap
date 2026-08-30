@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { PieChart, Pie, Cell, Label, ResponsiveContainer } from "recharts";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 import {
   Card,
   CardContent,
@@ -50,6 +51,8 @@ export default function CategoryPieChart() {
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const selectedYear = useFinanceStore((state) => state.selectedYear);
   const { filteredTransactions } = useFilteredFinance();
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -148,7 +151,7 @@ export default function CategoryPieChart() {
                             y={(viewBox.cy || 0) - 2}
                             className="fill-zinc-900 text-base sm:text-xl font-bold tracking-tight"
                           >
-                            {formatSmartCurrency(totalSpending)}
+                            {formatSmartCurrency(totalSpending, symbol)}
                           </tspan>
                           <tspan
                             x={viewBox.cx}
@@ -183,7 +186,7 @@ export default function CategoryPieChart() {
                 />
                 <span className="capitalize">{item.category}</span>
                 <span className="font-semibold text-zinc-900 tabular-nums">
-                  {formatSmartCurrency(item.amount)}
+                  {formatSmartCurrency(item.amount, symbol)}
                 </span>
               </div>
             ))}

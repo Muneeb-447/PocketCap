@@ -30,6 +30,7 @@ import RowActions from "@/components/mywallet/RowActions";
 import DataLoader from "@/components/DataLoader";
 import EditSubscriptionModal from "@/components/dashboard/EditSubscriptionModal";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "@/components/setting/options";
 
 export default function TransactionsPage() {
   const router = useRouter();
@@ -50,6 +51,8 @@ export default function TransactionsPage() {
   // Filtered reactive transactions from custom hook
   const { filteredTransactions } = useFilteredFinance();
 
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
   // Search filtering layered on top of active date/category filters
   const filteredRecent = (filteredTransactions || []).filter((trx) =>
     (trx.label || trx.title || "")
@@ -281,7 +284,7 @@ export default function TransactionsPage() {
 
                       <TableCell className="py-2.5 sm:py-3 md:py-4 text-right font-semibold text-xs sm:text-sm tabular-nums px-2.5 sm:px-4 shrink-0">
                         <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
-                          {tx.type === "expense" ? "-" : "+"}{formatSmartCurrency(tx.amount || 0)}
+                          {tx.type === "expense" ? "-" : "+"}{formatSmartCurrency(tx.amount || 0, symbol)}
                         </span>
                       </TableCell>
 
@@ -405,7 +408,7 @@ export default function TransactionsPage() {
                       </TableCell>
 
                       <TableCell className="text-right font-bold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
-                        -{formatSmartCurrency(sub.amount || 0)}
+                        -{formatSmartCurrency(sub.amount || 0, symbol)}
                       </TableCell>
 
                       <TableCell className="text-right shrink-0">

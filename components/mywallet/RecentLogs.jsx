@@ -14,10 +14,13 @@ import { Button } from "@/components/ui/button";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export function RecentLogs() {
   const transactions = useFinanceStore((state) => state.transactions);
   const wallets = useFinanceStore((state) => state.wallets);
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   return (
     <div className="w-full mt-2 bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xs">
@@ -28,7 +31,7 @@ export function RecentLogs() {
         <h3 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight">
           Recent Transactions
         </h3>
-        <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm rounded-xl h-8 sm:h-9">
+        <Button variant="outline" size="sm"  className="text-xs sm:text-sm rounded-xl h-8 sm:h-9">
           <Link href="/transaction">View All</Link>
         </Button>
       </div>
@@ -96,7 +99,7 @@ export function RecentLogs() {
                 {/* Amount */}
                 <TableCell className="py-3 sm:py-4 text-right font-semibold text-xs sm:text-sm pr-0 sm:pr-4 whitespace-nowrap tabular-nums">
                   <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
-                    {tx.type === 'expense' ? '-' : '+'}{formatSmartCurrency(tx.amount || 0)}
+                    {tx.type === 'expense' ? '-' : '+'}{formatSmartCurrency(tx.amount || 0, symbol)}
                   </span>
                 </TableCell>
 

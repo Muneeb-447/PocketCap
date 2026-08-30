@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export function TransferModal({trigger}) {
 
@@ -30,6 +31,8 @@ export function TransferModal({trigger}) {
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
   const addSavingsTransaction = useFinanceStore(state => state.addSavingsTransaction)
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const [form, setForm] = useState({ amount: "", fromWalletId: "", toWalletId: "" })
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -144,7 +147,7 @@ export function TransferModal({trigger}) {
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
                       {wallets.filter(w => w.isArchive === false).map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
-                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
+                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -179,7 +182,7 @@ export function TransferModal({trigger}) {
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
                       {wallets.filter(w => w.isArchive === false).map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)}>
-                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
+                          {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                         </SelectItem>
                       ))}
                     </SelectGroup>

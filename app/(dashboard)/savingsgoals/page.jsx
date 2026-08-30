@@ -7,10 +7,14 @@ import { Sparkles, PieChart, PiggyBank } from "lucide-react";
 import DataLoader from "@/components/DataLoader";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
+import useFinanceStore from "@/store/useFinanceStore";
+import { CURRENCY_SYMBOLS } from "@/components/setting/options";
 
 export default function SavingsDashboard() {
   const { unallocatedSavings, allocatedSavings, totalSavings } = useFilteredFinance();
-  console.log(totalSavings)
+ 
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   return (
     <div className="px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 max-w-7xl mx-auto w-full min-w-0">
@@ -34,7 +38,7 @@ export default function SavingsDashboard() {
         <h1 
           className="text-xl sm:text-[26px] md:text-[27px] lg:text-3xl xl:text-4xl font-bold text-zinc-900 tracking-tight leading-tight tabular-nums wrap-break-word"
         >
-          {formatSmartCurrency(totalSavings)}
+          {formatSmartCurrency(totalSavings, symbol)}
         </h1>
       </div>
       <p className="text-[11px] sm:text-xs hidden sm:inline font-semibold text-emerald-700 truncate">
@@ -50,7 +54,7 @@ export default function SavingsDashboard() {
       </h2>
       <div className="my-0.5 min-w-0">
         <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word">
-          {formatSmartCurrency(unallocatedSavings)}
+          {formatSmartCurrency(unallocatedSavings, symbol)}
         </h1>
       </div>
       <span className="text-[11px] sm:text-xs hidden sm:inline font-medium text-zinc-400 truncate">
@@ -66,7 +70,7 @@ export default function SavingsDashboard() {
       </h2>
       <div className="my-0.5 min-w-0">
         <h1 className="text-xl  md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word">
-          {formatSmartCurrency(allocatedSavings)}
+          {formatSmartCurrency(allocatedSavings, symbol)}
         </h1>
       </div>
       <p className="text-[11px] sm:text-xs hidden sm:inline font-medium text-zinc-400 truncate">

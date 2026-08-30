@@ -56,7 +56,7 @@ export function AnimatedWidget() {
                         <ShoppingCart className="w-4 h-4 text-zinc-400 mb-0.5 sm:mb-1 shrink-0" />
                         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Grocery</span>
                         <span className="text-xs sm:text-sm font-bold text-zinc-900 tabular-nums truncate max-w-full">
-                            {formatSmartCurrency(grocery)}
+                            {formatSmartCurrency(grocery )}
                         </span>
                     </div>
 

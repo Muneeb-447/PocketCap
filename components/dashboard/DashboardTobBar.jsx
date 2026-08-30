@@ -53,7 +53,7 @@ export function Navbar() {
     // Dynamic Route Title Matching
     const getPageTitle = (path) => {
         if (path.startsWith("/transaction")) return "Transactions";
-        if (path.startsWith("/goals")) return "Savings Goals";
+        if (path.startsWith("/savingsgoals")) return "Savings Goals";
         if (path.startsWith("/settings")) return "Settings";
         if (path.startsWith("/mywallet")) return "My Wallet";
         if (path.startsWith("/dashboard")) return "Overview";
@@ -61,10 +61,11 @@ export function Navbar() {
     };
 // user.firstName ||
     const currentPage = getPageTitle(pathname);
-    const userName = session?.user?.name ||  "User";
+    const userName = session?.user?.name || user?.firstName ||  "User";
     const userEmail = session?.user?.email || "";
     const userImage = session?.user?.image || "";
     const userInitials = getInitials(userName);
+    console.log(user?.firstName)
 
     const handleSignOut = async () => {
         await signOut({ redirectTo: "/login", callbackUrl: "/login" });
@@ -72,7 +73,7 @@ export function Navbar() {
 
     return (
         <nav className="flex h-15 w-full text-zinc-900 items-center justify-between border-b border-zinc-200 bg-white px-3 sm:px-6 sticky top-0 z-30">
-            
+            <DataLoader />
             {/* Left Section: Mobile Drawer & Page Title */}
             <div className="flex items-center gap-2 sm:gap-4">
                 <div className="md:hidden flex items-center gap-1 sm:gap-2">

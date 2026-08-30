@@ -15,8 +15,10 @@ import {
     TableRow
 } from "@/components/ui/table";
 import { AddIncomeModal } from './AddIncomeModel';
+import { CURRENCY_SYMBOLS } from '../setting/options';
 const IncomeManager = () => {
-
+const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
     const incomeSources = useFinanceStore((state) => state.incomeSources);
     const deleteIncomeSource = useFinanceStore((state) => state.deleteIncomeSource);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,7 +97,7 @@ const IncomeManager = () => {
                                     </TableCell>
 
                                     <TableCell className="py-4 text-right font-semibold text-emerald-600">
-                                        +{formatSmartCurrency(item.amount || 0)}
+                                        +{formatSmartCurrency(item.amount || 0, symbol)}
                                     </TableCell>
 
                                     {/* Action Menu (Three dots) */}

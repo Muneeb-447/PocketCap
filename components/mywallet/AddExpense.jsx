@@ -25,6 +25,7 @@ import { ArrowDownCircle, Receipt } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import { FormError } from "../comp/ErrorMessage";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 
 export function AddExpenseModal({trigger}) {
@@ -36,6 +37,8 @@ const [isSubmitting, setIsSubmitting] = useState(false);
 const [open, setOpen] = useState(false);
   const addTransaction = useFinanceStore((state) => state.addTransaction);
   const [error, setError] = useState("");
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -187,7 +190,7 @@ const [open, setOpen] = useState(false);
                 <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
                   {wallets.filter(w=>w.isArchive === false).map((wallet) => (
                       <SelectItem key={wallet._id} value={String(wallet._id)}>
-                        {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
+                        {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                       </SelectItem>
                     ))}
                 </SelectContent>

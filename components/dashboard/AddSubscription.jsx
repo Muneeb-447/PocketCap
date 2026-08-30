@@ -32,9 +32,12 @@ import {
 import { Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { CURRENCY_SYMBOLS } from "../setting/options";
+
 
 export default function AddSubscription({trigger}) {
     const wallets = useFinanceStore(state => state.wallets);
+    
 
     // 1. Setup the state
     const [isOpen, setIsOpen] = useState(false);
@@ -50,6 +53,8 @@ export default function AddSubscription({trigger}) {
         nextDueDate: null
     });
 
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
     // 2. The Submit Handler
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -213,7 +218,7 @@ export default function AddSubscription({trigger}) {
                                     <SelectContent className="rounded-xl border-zinc-200 shadow-md">
                                         {wallets.filter(w => !w.isArchive).map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
-                                                {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
+                                                {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                             </SelectItem>
                                         ))}
                                     </SelectContent>

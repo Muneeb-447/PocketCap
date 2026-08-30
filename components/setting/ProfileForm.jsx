@@ -106,7 +106,7 @@ export default function ProfileForm() {
         type: "error",
         message: err.message || "Something went wrong.",
       });
-    } finally {
+    } finally { 
       setIsLoading(false);
     }
   };

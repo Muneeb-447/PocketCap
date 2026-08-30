@@ -4,6 +4,7 @@ import React, { useMemo } from "react"
 import { TrendingUp } from "lucide-react"
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { formatCurrency } from "@/hooks/formatSmartCurrency"
+import { CURRENCY_SYMBOLS } from "../setting/options"
 
 import {
   Card,
@@ -35,15 +36,18 @@ const chartConfig = {
   },
 }
 
-const formatCompactCurrency = (value) => {
-  return formatCurrency(value)
+const formatCompactCurrency = (value , symbol) => {
+  return formatCurrency(value, symbol)
 }
 
 const BarChart = () => {
   const transactions = useFinanceStore((state) => state.transactions) || []
   const incomeSources = useFinanceStore((state) => state.incomeSources) || []
   const savingsTransactions = useFinanceStore((state) => state.savingsTransactions) || []
-
+  
+  const user = useFinanceStore((state) => state.user);
+    const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
+    
   const chartData = useMemo(() => {
     const months = []
     const today = new Date()
@@ -141,16 +145,37 @@ const BarChart = () => {
             <YAxis
               tickLine={false}
               axisLine={false}
-              tickFormatter={formatCompactCurrency}
+              tickFormatter={(value) => formatCurrency(value, symbol)}
               width={40}
               className="text-[10px] sm:text-xs font-medium text-zinc-500"
             />
 
-            <ChartTooltip className=""
-              cursor={false}
-              content={<ChartTooltipContent indicator="dot"
-                  />}
-            />
+   <ChartTooltip
+  cursor={false}
+  content={
+    <ChartTooltipContent
+      indicator="dot"
+      formatter={(value, name) => (
+        <>
+          <div
+            className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-(--color-bg)"
+            style={{
+              "--color-bg": `var(--color-${name})`,
+            }}
+          />
+          <div className="flex flex-1 justify-between leading-none items-center gap-4">
+            <span className="text-muted-foreground capitalize">
+              {chartConfig[name]?.label || name}
+            </span>
+            <span className="font-mono font-medium tabular-nums text-foreground">
+              {formatCurrency(value, symbol)}
+            </span>
+          </div>
+        </>
+      )}
+    />
+  }
+/>
 
             <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={32} />
             <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[3, 3, 0, 0]} maxBarSize={32} />

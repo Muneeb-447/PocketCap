@@ -10,11 +10,15 @@ import BarChart from '@/components/dashboard/BarChart';
 import PiChart from '@/components/dashboard/PiChart';
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
 import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
+import { CURRENCY_SYMBOLS } from "@/components/setting/options";
+
+
 
 export default function DashboardPage() {
   const { totalIncome, totalSpendings, monthlySavings, filteredTransactions } = useFilteredFinance();
-
-
+ const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
+// {formatCurrency(amount, symbol)}
   const getMonthlySpendings = useFinanceStore((state) => state.getMonthlySpendings);
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const getMonthlySavings = useFinanceStore(state => state.getMonthlySavings);
@@ -46,7 +50,7 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight break-all">
-                 {formatSmartCurrency(totalIncome)}
+                 {formatSmartCurrency(totalIncome, symbol)}
               </span>
             </div>
           </div>
@@ -71,7 +75,7 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-zinc-900 tracking-tight break-all">
-                {formatSmartCurrency(totalSpendings)}
+                {formatSmartCurrency(totalSpendings, symbol)}
               </span>
             </div>
           </div>
@@ -95,8 +99,7 @@ export default function DashboardPage() {
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-zinc-900 tracking-tight break-all">
-       
-                {formatSmartCurrency(monthlySavings)}
+                {formatSmartCurrency(monthlySavings, symbol)}
               </span>
             </div>
           </div>

@@ -23,11 +23,14 @@ import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
 import { FormError } from "../comp/ErrorMessage";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
+import { currencyOptions } from "../setting/options";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export default function EditSubscriptionModal( {source , onClose}) {
     const wallets = useFinanceStore(state => state.wallets);
     
-    // 1. Setup the state
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
   
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('')
@@ -117,7 +120,7 @@ export default function EditSubscriptionModal( {source , onClose}) {
                         <div className="grid gap-2">
                             <Label className="text-zinc-700 font-medium">Amount</Label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                                 <Input 
                                     type="number" 
                                     placeholder="0.00" 
@@ -169,7 +172,7 @@ export default function EditSubscriptionModal( {source , onClose}) {
                                 <SelectContent className="rounded-xl border-zinc-200 shadow-md">
                                     {wallets.filter(w => !w.isArchive).map((wallet) => (
                                         <SelectItem key={wallet._id} value={String(wallet._id)}>
-                                            {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0)})
+                                            {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

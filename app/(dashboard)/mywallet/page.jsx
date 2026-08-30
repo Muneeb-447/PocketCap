@@ -17,9 +17,12 @@ import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import RowActions from "@/components/mywallet/RowActions";
 import { EditeCategoryModal } from "@/components/mywallet/EditCategory";
 import AddSubscription from "@/components/dashboard/AddSubscription";
+import { CURRENCY_SYMBOLS } from "@/components/setting/options";
 
 export default function WalletDashboard() {
   const [isMounted, setIsMounted] = useState(false);
+  const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   useEffect(() => {
     setIsMounted(true);
@@ -87,7 +90,7 @@ export default function WalletDashboard() {
                 suppressHydrationWarning
                 className="text-2xl sm:text-[27px] md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-900 tracking-tight leading-tight tabular-nums break-words"
               >
-                {formatSmartCurrency(totalIncome)}
+                {formatSmartCurrency(totalIncome, symbol || "$")}
               </h1>
             </div>
             <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 truncate hidden lg:inline">
@@ -107,7 +110,7 @@ export default function WalletDashboard() {
                 suppressHydrationWarning
                 className="text-2xl  md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words"
               >
-                {formatSmartCurrency(unallocatedFunds)}
+                {formatSmartCurrency(unallocatedFunds, symbol || "$")}
               </h1>
             </div>
             <span className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden lg:inline">
@@ -127,7 +130,7 @@ export default function WalletDashboard() {
                 suppressHydrationWarning
                 className="text-2xl  md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words"
               >
-                {formatSmartCurrency(totalAllocated)}
+                {formatSmartCurrency(totalAllocated, symbol || "$")}
               </h1>
             </div>
             <p className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden lg:inline">
@@ -228,7 +231,7 @@ export default function WalletDashboard() {
                       <p className="text-xs sm:text-sm opacity-80">Current Balance</p>
                     </div>
                     <h3 className="text-2xl sm:text-3xl font-bold tracking-tight truncate tabular-nums">
-                      {formatSmartCurrency(wallet.balance)}
+                      {formatSmartCurrency(wallet.balance, symbol || "$")}
                     </h3>
                   </div>
                 </Card>

@@ -78,7 +78,7 @@ export default function UpcomingTransfers() {
 
               <div className="text-sm font-bold text-zinc-900">
                
-                {formatSmartCurrency(item.amount)}
+                {formatSmartCurrency(item.amount, symbol)}
               </div>
               
             </div>

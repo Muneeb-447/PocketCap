@@ -39,11 +39,14 @@ export default function Home() {
               variant="default"
               size="lg"
               className="w-full sm:w-auto h-12 px-6 sm:px-8 font-medium text-base sm:text-lg shadow-lg shadow-emerald-600/20 rounded-none bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer"
+            
             >
-              View Live Dashboard <BsArrowRight className="w-5 h-5 ml-2 shrink-0" strokeWidth={0.5} />
+              <Link href="/signup" className="flex items-center justify-center w-full">
+                Start Tracking Free <BsArrowRight className="w-5 h-5 ml-2 shrink-0" strokeWidth={0.5} />
+              </Link>
             </Button>
 
-            <Button
+            {/* <Button
               variant="outline"
               size="lg"
               className="w-full sm:w-auto h-12 px-6 sm:px-7 rounded-none border-zinc-300 bg-transparent text-base sm:text-lg font-medium text-zinc-900 hover:border-emerald-500 hover:text-emerald-700 hover:bg-transparent cursor-pointer"
@@ -51,7 +54,7 @@ export default function Home() {
               <Link className="flex items-center justify-center w-full" href={'/dashboard'}>
                 Watch Demo <Play className="w-5 h-5 ml-2 shrink-0" fill="currentColor" />
               </Link>
-            </Button>
+            </Button> */}
           </div>
 
           {/* Trust Badges */}
