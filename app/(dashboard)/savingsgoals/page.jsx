@@ -10,6 +10,7 @@ import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 
 export default function SavingsDashboard() {
   const { unallocatedSavings, allocatedSavings, totalSavings } = useFilteredFinance();
+  console.log(totalSavings)
 
   return (
     <div className="px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 max-w-7xl mx-auto w-full min-w-0">

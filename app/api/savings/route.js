@@ -71,7 +71,7 @@ export async function GET(request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
-        const savingsCards = await SavingsCard.find({ user: dbUser._id }).sort({ createdAt: -1 })
+        const savingsCards = await SavingsCard.find({ user: dbUser._id }).sort({ createdAt: -1 }).lean();
 
 
         return NextResponse.json({

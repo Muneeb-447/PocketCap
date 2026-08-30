@@ -11,6 +11,7 @@ export default function DataLoader() {
   const setTransactions = useFinanceStore((state) => state.setTransactions);
   const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
   const setSavingsCards = useFinanceStore((state) => state.setSavingsCards);
+  const setSavingsTransactions = useFinanceStore(state=>state.setSavingsTransactions)
   const setUser = useFinanceStore((state) => state.setUser);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function DataLoader() {
         }
 
         // 2. Fetch fresh, synchronized data AFTER processing completes
-        const [walletsRes, incomeRes, txRes, subsRes, savRes, userRes] =
+        const [walletsRes, incomeRes, txRes, subsRes, savRes, userRes , savTxRes] =
           await Promise.all([
             fetch("/api/wallet"),
             fetch("/api/income"),
@@ -45,6 +46,7 @@ export default function DataLoader() {
             fetch("/api/subscriptions"),
             fetch("/api/savings"),
             fetch("/api/settings"),
+            fetch("/api/savingsTransaction"),
           ]);
 
         if (walletsRes.ok) {
@@ -71,6 +73,10 @@ export default function DataLoader() {
           const uData = await userRes.json();
           setUser(uData.user || null);
         }
+        if (savTxRes.ok) {
+          const savTxData = await savTxRes.json();
+          setSavingsTransactions(savTxData.savingsTransactions || null);
+        }
       } catch (error) {
         console.error("DataLoader error:", error);
       }
@@ -84,6 +90,7 @@ export default function DataLoader() {
     setSubscriptions,
     setSavingsCards,
     setUser,
+    setSavingsTransactions,
   ]);
 
   return null;

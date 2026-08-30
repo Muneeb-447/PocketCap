@@ -62,19 +62,22 @@ export function useFilteredFinance() {
 
    const allocatedSavings = useMemo (()=>{
     return (savingsCards || []).reduce((sum, card) => sum + (Number(card.savedAmount || card.balance || 0)),0)},[savingsCards])
-
-
+ 
+    console.log("lets save them all ",savingsTransactions)
 const totalSavings = useMemo(() => {
-  return savingsTransactions.reduce((total, item) => {
+  return (savingsTransactions || []).reduce((total, item) => {
     const amount = Number(item.amount) || 0;
-    
-    // If you track type explicitly:
-    if (item.type === "deduction" ) {
+    const type = (item.type || "").toLowerCase();
+
+    if (type === "deduction" || type === "withdrawal" || type === "expense") {
       return total - amount;
     }
-    if(item.type === "addition"){
+    if (type === "addition" || type === "deposit" || type === "income") {
       return total + amount;
     }
+
+    // Always return running total if type didn't match
+    return total;
   }, 0);
 }, [savingsTransactions]);
 

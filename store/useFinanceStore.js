@@ -24,9 +24,25 @@ const useFinanceStore = create(
       selectedYear: new Date().getFullYear(), // e.g. 2026 or "all"
       selectedCategory: "all", // e.g. "food", "bills", or "all"
 
+      resetStore: () => {
+        set({
+          wallets: [],
+          transactions: [],
+          incomeSources: [],
+          subscriptions: [],
+          savingsCards: [],
+          savingsTransactions: [],
+          totalSavings: 0,
+          user: null,
+        });
+        // Clear persistent local storage key
+        localStorage.removeItem("smart-spend-storage");
+      },
+
       // ==========================================
       // 2. USER & FILTER ACTIONS
       // ==========================================
+
       setUser: (userData) => set({ user: userData }),
 
       updateUser: (updatedFields) =>
@@ -97,12 +113,12 @@ const useFinanceStore = create(
           transactions: [newTransaction, ...state.transactions],
         })),
 
-        deleteTransaction: (transactionId) =>
-  set((state) => ({
-    transactions: state.transactions.filter(
-      (tx) => String(tx._id) !== String(transactionId)
-    ),
-  })),
+      deleteTransaction: (transactionId) =>
+        set((state) => ({
+          transactions: state.transactions.filter(
+            (tx) => String(tx._id) !== String(transactionId)
+          ),
+        })),
       // ==========================================
       // 6. SUBSCRIPTION ACTIONS
       // ==========================================
@@ -153,7 +169,10 @@ const useFinanceStore = create(
 
       addSavingsTransaction: (newTransaction) =>
         set((state) => ({
-          savingsTransactions: [newTransaction, ...state.savingsTransactions],
+          savingsTransactions: [
+            newTransaction,
+            ...(state.savingsTransactions || []),
+          ],
         })),
 
       // ==========================================
