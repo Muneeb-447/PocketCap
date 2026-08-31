@@ -30,7 +30,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Target, Calendar as CalendarIcon } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
-
+import { Feedback } from "../comp/Feedback";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export default function EditGoalModal({ source, onClose }) {
     // 2. Pull the update function from Zustand instead of add
@@ -38,6 +39,8 @@ export default function EditGoalModal({ source, onClose }) {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
     const [form, setForm] = useState({
         name: "",
@@ -61,14 +64,16 @@ export default function EditGoalModal({ source, onClose }) {
         e.preventDefault();
         setError("");
 
+        const trimmedName = form.name.trim();
+    const numericTargetAmount = Number(form.targetAmount);
         if (!form.name || !form.targetAmount || !form.targetDate) {
             setError("Please fill in all required fields.");
             return;
         }
-        if (Number(form.targetAmount) <= 0) {
-            setError("Target amount must be greater than zero.");
-            return;
-        }
+        if (isNaN(numericTargetAmount) || numericTargetAmount <= 0) {
+        setError("Target amount must be greater than zero.");
+        return;
+    }
 
         try {
             setIsSubmitting(true);
@@ -102,16 +107,15 @@ export default function EditGoalModal({ source, onClose }) {
             <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                        <Target className="w-5 h-5 text-emerald-600" />
+                        <Target className="w-5 h-5 text-emerald-500" />
                         Edit Savings Goal
                     </DialogTitle>
                 </DialogHeader>
 
+                <Feedback feedback={error} />
+
                 <form onSubmit={handleEdit}>
                     <div className="grid gap-5 py-4">
-
-                        {/* Show errors if there are any */}
-                        {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
 
                         <div className="grid gap-2">
                             <Label htmlFor="goal-name" className="text-zinc-700 font-medium">
@@ -122,7 +126,7 @@ export default function EditGoalModal({ source, onClose }) {
                                 placeholder="e.g., MacBook Pro, Bali Vacation"
                                 value={form.name}
                                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl"
+                                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
                             />
                         </div>
 
@@ -130,13 +134,13 @@ export default function EditGoalModal({ source, onClose }) {
                             <div className="grid gap-2">
                                 <Label className="text-zinc-700 font-medium">Target Amount</Label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                                     <Input
                                         type="number"
                                         placeholder="0.00"
                                         value={form.targetAmount}
                                         onChange={(e) => setForm((prev) => ({ ...prev, targetAmount: e.target.value }))}
-                                        className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
+                                        className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
                                     />
                                 </div>
                             </div>
@@ -207,7 +211,7 @@ export default function EditGoalModal({ source, onClose }) {
                     </div>
 
                     <DialogFooter>
-                        <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" >
+                        <Button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium" >
                             {isSubmitting ? "Saving Changes..." : "Save Changes"}
                         </Button>
                     </DialogFooter>

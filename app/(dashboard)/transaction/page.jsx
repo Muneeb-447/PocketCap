@@ -232,7 +232,7 @@ export default function TransactionsPage() {
                   filteredRecent.map((tx) => (
                     <TableRow key={tx._id} className="border-zinc-100 group">
                       <TableCell className="py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
                           <div
                             className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${tx.type === "expense"
                               ? "bg-red-50 text-red-600"
@@ -284,7 +284,7 @@ export default function TransactionsPage() {
 
                       <TableCell className="py-2.5 sm:py-3 md:py-4 text-right font-semibold text-xs sm:text-sm tabular-nums px-2.5 sm:px-4 shrink-0">
                         <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
-                          {tx.type === "expense" ? "-" : "+"}{formatSmartCurrency(tx.amount || 0, symbol)}
+                          {tx.type === "expense" ? "-" : "+"} {formatSmartCurrency(tx.amount || 0, symbol)}
                         </span>
                       </TableCell>
 
@@ -351,13 +351,13 @@ export default function TransactionsPage() {
                   filteredSubscriptions.map((sub) => (
                     <TableRow key={sub._id} className="border-zinc-100 group">
                       <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-[240px] sm:max-w-none">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
 
                           <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
                             <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           </div>
                           <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                            <span className="truncate font-semibold text-xs sm:text-sm text-zinc-900">
+                            <span className="truncate  text-xs sm:text-sm text-zinc-900">
                               {sub.name}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -407,8 +407,8 @@ export default function TransactionsPage() {
                         </Badge>
                       </TableCell>
 
-                      <TableCell className="text-right font-bold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
-                        -{formatSmartCurrency(sub.amount || 0, symbol)}
+                      <TableCell className="text-right font-semibold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
+                        - {formatSmartCurrency(sub.amount || 0, symbol)}
                       </TableCell>
 
                       <TableCell className="text-right shrink-0">

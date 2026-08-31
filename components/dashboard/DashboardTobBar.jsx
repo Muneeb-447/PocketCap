@@ -134,7 +134,7 @@ export function Navbar() {
                             </Avatar>
                         </DropdownMenuTrigger>
 
-                        <DropdownMenuContent className="w-56 rounded-xl p-1.5 shadow-lg border-zinc-200" align="end" forceMount>
+                        <DropdownMenuContent className="w-56 rounded-xl p-1.5 shadow-lg border-zinc-200" align="end" >
 
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel className="font-normal px-2 py-1.5">

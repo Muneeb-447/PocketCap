@@ -23,69 +23,74 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowDownCircle, Receipt } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
-import { FormError } from "../comp/ErrorMessage";
+import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 
-
-export function AddExpenseModal({trigger}) {
-
-  const wallets = useFinanceStore(state => state.wallets)
-    const updateWallet = useFinanceStore((state) => state.updateWallet);
-  const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" })
-const [isSubmitting, setIsSubmitting] = useState(false);
-const [open, setOpen] = useState(false);
+export function AddExpenseModal({ trigger }) {
+  const wallets = useFinanceStore(state => state.wallets);
+  const updateWallet = useFinanceStore((state) => state.updateWallet);
+  const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = useState(false);
   const addTransaction = useFinanceStore((state) => state.addTransaction);
   const [error, setError] = useState("");
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-  
-  const handleSubmit = async (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError("");
 
-     if (form.amount <= 0) {
-      setError("Inavlid Amount");
+    if (Number(form.amount) <= 0) {
+      setError("Invalid Amount");
       setIsSubmitting(false);
       return;
     }
     try {
-
       const res = await fetch("/api/transaction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
 
-      const data = await res.json()
+      const data = await res.json();
       if (!res.ok) {
         throw new Error(data.message || "Failed to complete Transaction");
       }
       updateWallet(data.updatedWallet);
-     addTransaction(data.transaction)
+      addTransaction(data.transaction);
       setForm({ amount: "", category: "", walletId: "", label: "" });
+      setError("");
       setOpen(false);
     } catch (err) {
       setError(err.message || "An error occurred");
     } finally {
       setIsSubmitting(false);
     }
-  }
+  };
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(val) => {
+        setOpen(val);
+        if (!val) setError("");
+      }}
+    >
       {/* 1. The Trigger Button */}
-      {trigger ? trigger :(
-       <DialogTrigger className="group inline-flex  w-full justify-center lg:w-1/4 items-center gap-2 px-3.5 py-2 bg-zinc-50 hover:bg-rose-50/60 text-zinc-700 hover:text-rose-600 border border-zinc-200/80 hover:border-rose-200 rounded-xl text-xs sm:text-sm  font-medium transition-all cursor-pointer">
-  <ArrowDownCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400  hidden xxs:inline group-hover:text-rose-500 transition-colors" />
-  <span>Add Expense</span>
-</DialogTrigger>
+      {trigger ? (
+        trigger
+      ) : (
+        <DialogTrigger className="group inline-flex w-full justify-center lg:w-1/4 items-center gap-2 px-3.5 py-2 bg-zinc-50 hover:bg-rose-50/60 text-zinc-700 hover:text-rose-600 border border-zinc-200/80 hover:border-rose-200 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+          <ArrowDownCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 hidden xxs:inline group-hover:text-rose-500 transition-colors" />
+          <span>Add Expense</span>
+        </DialogTrigger>
       )}
 
       {/* 2. The Pop-up Modal */}
@@ -97,12 +102,9 @@ const [open, setOpen] = useState(false);
           </DialogTitle>
         </DialogHeader>
 
-        <FormError message={error} />
+        <Feedback feedback={error} />
         <form onSubmit={handleSubmit}>
-
-
           <div className="grid gap-5 py-4">
-
             {/* Amount Input (Using our custom spinner-hidden CSS!) */}
             <div className="grid gap-2">
               <Label htmlFor="amount" className="text-zinc-700 font-medium">
@@ -110,13 +112,13 @@ const [open, setOpen] = useState(false);
               </Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">
-                  $
+                  {symbol}
                 </span>
                 <Input
                   id="amount"
                   type="number"
                   placeholder="0.00"
-                  name= "amount"
+                  name="amount"
                   value={form.amount}
                   onChange={handleChange}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
@@ -177,7 +179,6 @@ const [open, setOpen] = useState(false);
             <div className="grid gap-2">
               <Label className="text-zinc-700 font-medium">Paid From</Label>
               <Select value={form.walletId} onValueChange={(val) => setForm({ ...form, walletId: val })} required>
-
                 <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
                   <SelectValue placeholder="Select a wallet">
                     {form.walletId
@@ -187,14 +188,13 @@ const [open, setOpen] = useState(false);
                   </SelectValue>
                 </SelectTrigger>
 
-                <SelectContent className="rounded-xl  border-zinc-200 shadow-md">
-                  {wallets.filter(w=>w.isArchive === false).map((wallet) => (
-                      <SelectItem key={wallet._id} value={String(wallet._id)}>
-                        {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
-                      </SelectItem>
-                    ))}
+                <SelectContent className="rounded-xl border-zinc-200 shadow-md">
+                  {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                    <SelectItem key={wallet._id} value={String(wallet._id)}>
+                      {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
-
               </Select>
             </div>
 
@@ -214,13 +214,16 @@ const [open, setOpen] = useState(false);
                 className="py-5 border-zinc-200 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
-
           </div>
 
           {/* 3. The Action Footer */}
           <DialogFooter>
-            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Save Transaction
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium"
+            >
+              {isSubmitting ? "Saving..." : "Save Transaction"}
             </Button>
           </DialogFooter>
         </form>

@@ -97,7 +97,7 @@ const user = useFinanceStore((state) => state.user);
                                     </TableCell>
 
                                     <TableCell className="py-4 text-right font-semibold text-emerald-600">
-                                        +{formatSmartCurrency(item.amount || 0, symbol)}
+                                        + {formatSmartCurrency(item.amount || 0, symbol)}
                                     </TableCell>
 
                                     {/* Action Menu (Three dots) */}

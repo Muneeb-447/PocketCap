@@ -14,10 +14,9 @@ import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import useFinanceStore from "@/store/useFinanceStore";
-import { FormError } from "../comp/ErrorMessage";
+import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
 
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ trigger }) {
@@ -31,7 +30,7 @@ export function AddCategoryModal({ trigger }) {
   const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
 
   const totalAllocated = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
-
+  console.log(totalAllocated)
   const unallocated = totalIncome - totalAllocated;
   const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
 
@@ -42,7 +41,6 @@ export function AddCategoryModal({ trigger }) {
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
@@ -52,14 +50,14 @@ export function AddCategoryModal({ trigger }) {
     setIsSubmitting(true)
     setError("")
 
-    if (form.balance > totalIncome) {
-      setError("Inavlid Amount");
+    if (Number(form.balance) > totalIncome) {
+      setError("Invalid Amount");
       setIsSubmitting(false);
       return;
     }
 
-    if (form.balance <= 0) {
-      setError("Inavlid Amount");
+    if (Number(form.balance) <= 0) {
+      setError("Invalid Amount");
       setIsSubmitting(false);
       return;
     }
@@ -78,6 +76,7 @@ export function AddCategoryModal({ trigger }) {
 
       addWallet(data.wallet);
       setForm({ name: "", balance: "" })
+      setError("");
       setIsOpen(false);
 
     } catch (err) {
@@ -88,7 +87,10 @@ export function AddCategoryModal({ trigger }) {
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(val) => {
+      setIsOpen(val);
+      if (!val) setError("");
+    }}>
       {trigger ? trigger : (
         <DialogTrigger className=" min-h-35 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 hover:bg-zinc-50 text-zinc-500 hover:text-emerald-600 hover:border-emerald-300 flex flex-col items-center justify-center gap-3 snap-center shrink-0 transition-all group focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
           <div className="p-3 bg-zinc-200/50 group-hover:bg-emerald-100 rounded-full transition-colors">
@@ -101,25 +103,27 @@ export function AddCategoryModal({ trigger }) {
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+            <DialogTitle className="text-xl text-zinc-800 font-bold flex items-center gap-2">
               <LayoutGrid className="w-5 h-5 text-emerald-600" />
               New Budget Category
             </DialogTitle>
           </DialogHeader>
 
-          <FormError message={error} />
+          <Feedback feedback={error} />
           {/* --- THE NEW BUDGET CONTEXT DISPLAY --- */}
           <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 my-2 space-y-3">
-            <div className="flex justify-between items-end">
+
+            <div className="flex justify-between items-center">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
-                <h4 className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(unallocated, symbol)}</h4>
+                <h4 className="text-2xl font-bold text-zinc-800">{formatSmartCurrency(unallocated, symbol)}</h4>
               </div>
+
               <div className="text-right">
-                <p className="text-xs text-zinc-500 font-medium">Total Income: {formatSmartCurrency(totalIncome, symbol)}</p>
                 <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(totalAllocated, symbol)}</p>
               </div>
             </div>
+
             {/* Progress Bar showing how much of the pie is eaten up */}
             <Progress
               value={percentageAllocated}
@@ -137,29 +141,33 @@ export function AddCategoryModal({ trigger }) {
                 placeholder="e.g., Groceries, Car Maintenance"
                 value={form.name}
                 onChange={handleChange}
-                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
 
             <div className="grid gap-2">
               <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
                   type="number"
                   placeholder="0.00"
                   name="balance"
                   value={form.balance}
                   onChange={handleChange}
-                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl font-semibold"
                 />
               </div>
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Create Category
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium"
+            >
+              {isSubmitting ? "Creating..." : "Create Category"}
             </Button>
           </DialogFooter>
         </form>

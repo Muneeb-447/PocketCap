@@ -11,7 +11,7 @@ import {
     Select,
     SelectContent,
     SelectItem,
-    SelectTrigger,
+    SelectTrigger, 
     SelectValue
 } from "@/components/ui/select";
 import { useState } from "react";
@@ -40,7 +40,7 @@ export default function AddSubscription({ trigger }) {
     // 1. Setup the state
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [feedback, setFeedback] = useState(null);
+    const [error, setError] = useState("");
     const subscriptions = useFinanceStore(state => state.subscriptions);
     const addSubscription = useFinanceStore(state => state.addSubscription);
     const [form, setForm] = useState({
@@ -57,14 +57,19 @@ export default function AddSubscription({ trigger }) {
     // 2. The Submit Handler
     const handleSubmit = async (e) => {
         e.preventDefault();
-        // Clear any previous feedback before starting
-        setFeedback(null);
+        setError("");
 
         // Validation
         if (!form.name || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
-            setFeedback({ type: "error", message: "Please fill in all the fields." });
+            setError("Please fill in all the fields.");
             return;
         }
+
+        if (Number(form.amount) <= 0) {
+            setError("Amount must be greater than zero.");
+            return;
+        }
+
         setIsLoading(true);
 
         try {
@@ -74,20 +79,23 @@ export default function AddSubscription({ trigger }) {
                 body: JSON.stringify(form)
             });
 
-            if (!res.ok) throw new Error("Failed to save subscription");
-
             const data = await res.json();
+
+            if (!res.ok) {
+                setError(data.message || "Failed to save subscription");
+                throw new Error(data.message || "Failed to save subscription");
+            }
 
             // Success cleanup
             setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: null });
-            setFeedback(null);
+            setError("");
 
             addSubscription(data.subscription);
             setIsOpen(false);
 
-        } catch (error) {
-            console.error(error);
-            setFeedback({ type: "error", message: "Something went wrong saving the bill. Please try again." });
+        } catch (err) {
+            console.error(err);
+            setError(err.message || "Something went wrong saving the bill. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -97,7 +105,7 @@ export default function AddSubscription({ trigger }) {
         <Dialog open={isOpen} onOpenChange={(open) => {
             setIsOpen(open);
             if (!open) {
-                setFeedback(null);
+                setError("");
             }
         }}>
             <DataLoader />
@@ -111,17 +119,16 @@ export default function AddSubscription({ trigger }) {
             )}
 
             <DialogContent className="sm:max-w-md rounded-2xl border-zinc-200 shadow-xl">
+                <DialogHeader>
+                    <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                        <CalendarClock className="w-5 h-5 text-emerald-600" />
+                        Add Subscription / Bill
+                    </DialogTitle>
+                </DialogHeader>
+
+                <Feedback feedback={error} />
+
                 <form onSubmit={handleSubmit}>
-
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                            <CalendarClock className="w-5 h-5 text-emerald-600" />
-                            Add Subscription / Bill
-                        </DialogTitle>
-                    </DialogHeader>
-
-                    <Feedback feedback={feedback} />
-
                     <div className="grid gap-5 py-4">
                         <div className="grid gap-2">
                             <Label className="text-zinc-700 font-medium">Bill Name</Label>

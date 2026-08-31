@@ -9,7 +9,7 @@ import {
   TableRow
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowDownRight, ArrowUpRight, MoreHorizontal } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, MoreHorizontal , Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
@@ -21,6 +21,42 @@ export function RecentLogs() {
   const wallets = useFinanceStore((state) => state.wallets);
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
+  const recentTransactions = [...transactions]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 6);
+
+    const handleDeleteTransaction = async (transactionId) => {
+    const isConfirmed = window.confirm(
+      "Are you sure you want to delete this transaction? This will reverse the wallet balance."
+    );
+    if (!isConfirmed) return;
+
+    try {
+      const res = await fetch(`/api/transaction?id=${transactionId}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to delete transaction");
+      }
+
+      // 1. Remove transaction from Zustand store
+      useFinanceStore.getState().deleteTransaction(transactionId);
+
+      // if (data.refundAmount !== 0) {
+
+      // }
+      // 2. Update wallet balance in Zustand store if returned by backend
+      if (data.updatedWallet) {
+        useFinanceStore.getState().updateWallet(data.updatedWallet);
+      }
+    } catch (error) {
+      console.error("Delete transaction error:", error);
+      alert(error.message || "Could not delete transaction. Please try again.");
+    }
+  };
 
   return (
     <div className="w-full mt-2 bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xs">
@@ -31,7 +67,7 @@ export function RecentLogs() {
         <h3 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight">
           Recent Transactions
         </h3>
-        <Button variant="outline" size="sm"  className="text-xs sm:text-sm rounded-xl h-8 sm:h-9">
+        <Button variant="outline" size="sm" className="text-xs sm:text-sm rounded-xl h-8 sm:h-9">
           <Link href="/transaction">View All</Link>
         </Button>
       </div>
@@ -53,12 +89,15 @@ export function RecentLogs() {
               <TableHead className="text-zinc-500 font-medium text-xs sm:text-sm text-right pr-0 sm:pr-4">
                 Amount
               </TableHead>
-              
+              <TableHead className="w-12 text-right pr-4">
+                <span className="sr-only">Actions</span>
+              </TableHead>
+
             </TableRow>
           </TableHeader>
 
           <TableBody>
-            {(transactions || []).filter(tx => tx !== undefined).map((tx) => (
+            {(recentTransactions || []).filter(tx => tx !== undefined).map((tx) => (
               <TableRow key={tx._id} className="border-zinc-100 group">
 
                 {/* Description & Category */}
@@ -99,11 +138,21 @@ export function RecentLogs() {
                 {/* Amount */}
                 <TableCell className="py-3 sm:py-4 text-right font-semibold text-xs sm:text-sm pr-0 sm:pr-4 whitespace-nowrap tabular-nums">
                   <span className={tx.type === 'expense' ? 'text-zinc-900' : 'text-emerald-600'}>
-                    {tx.type === 'expense' ? '-' : '+'}{formatSmartCurrency(tx.amount || 0, symbol)}
+                    {tx.type === 'expense' ? '-' : '+'} {formatSmartCurrency(tx.amount || 0, symbol)}
                   </span>
                 </TableCell>
 
-              
+                <TableCell className="py-3 sm:py-4 text-right pr-4">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDeleteTransaction(tx._id)}
+                    className="h-8 w-8 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    title="Delete Transaction"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </TableCell>
 
               </TableRow>
             ))}

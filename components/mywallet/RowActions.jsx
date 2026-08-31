@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
-import { EditIncomeModal } from './EditIncomeModal'; // Make sure this matches your actual file name!
+import { cn } from "@/lib/utils";
 
-const RowActions = ({ item, onDelete, editLabel = "Edit", UpdateComponent }) => {
+const RowActions = ({ item, onDelete, editLabel = "Edit", UpdateComponent, className = "" }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // 1. Brought this state back!
@@ -73,7 +73,10 @@ const RowActions = ({ item, onDelete, editLabel = "Edit", UpdateComponent }) => 
                 variant="ghost"
                 size="icon"
                 onClick={toggleMenu}
-                className="h-8 w-8 text-zinc-400 opacity-100 lg:opacity-0  lg:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                className={cn(
+                    "h-8 w-8 text-zinc-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-opacity",
+                    className
+                )}
             >
                 <MoreHorizontal className="w-4 h-4" />
             </Button>

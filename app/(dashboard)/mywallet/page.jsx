@@ -208,7 +208,7 @@ export default function WalletDashboard() {
                   key={wallet._id}
                   style={{ backgroundColor: wallet.color }}
                   className={cn(
-                    "w-full min-h-35 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-4 sm:p-4.5 transition-transform"
+                    "w-full min-h-35 rounded-2xl border-0 shadow-md text-white flex flex-col justify-between p-4 sm:p-4.5 transition-transform group"
                   )}
                 >
                   <div className="flex justify-between items-start gap-2">
@@ -221,9 +221,9 @@ export default function WalletDashboard() {
                         {wallet.cardName}
                       </span>
 
-                    
-                      <RowActions item={wallet} onDelete={handleDeleteWallet} editLabel={"Edit Wallet"} UpdateComponent={EditeCategoryModal} />
+                      <RowActions item={wallet} onDelete={handleDeleteWallet} editLabel={"Edit Wallet"} UpdateComponent={EditeCategoryModal} className="h-8 w-8 text-gray-200 bg-emerald-400/30 opacity-100 lg:opacity-0 hover:bg-emerald-400/30 hover:text-white cursor-pointer lg:group-hover:opacity-100 focus:opacity-100 transition-opacity" />
                     </div>
+
                   </div>
 
                   <div className="mt-3">

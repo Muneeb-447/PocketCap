@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car, PiggyBank } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export default function AddGoalModal() {
 
@@ -39,6 +40,8 @@ export default function AddGoalModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
 
@@ -107,7 +110,7 @@ export default function AddGoalModal() {
         <DialogHeader>
           {/* Target Icon - Now Emerald */}
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <Target className="w-5 h-5 text-emerald-600" />
+            <Target className="w-5 h-5 text-emerald-500" />
             Create Savings Goal
           </DialogTitle>
         </DialogHeader>
@@ -137,7 +140,7 @@ export default function AddGoalModal() {
               <div className="grid gap-2">
                 <Label className="text-zinc-700 font-medium">Target Amount</Label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                   <Input
                     type="number"
                     placeholder="0.00"
@@ -220,7 +223,7 @@ export default function AddGoalModal() {
               <Popover>
                 <PopoverTrigger
                   className={cn(
-                    "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
+                    "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
                     !form.targetDate ? "text-zinc-500" : "text-zinc-900"
                   )}
                 >
@@ -242,7 +245,7 @@ export default function AddGoalModal() {
           </div>
 
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium" >
+            <Button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium" >
               {isSubmitting ? "Creating..." : "Start Saving"}
             </Button>
           </DialogFooter>

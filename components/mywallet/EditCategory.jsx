@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { LayoutGrid } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import useFinanceStore from "@/store/useFinanceStore";
-import { FormError } from "../comp/ErrorMessage";
+import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 
@@ -112,7 +112,7 @@ export function EditeCategoryModal({ source, onClose }) {
   };
 
   return (
-    <Dialog  open={true} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
+    <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <form onSubmit={handleEdit}>
           <DialogHeader>
@@ -122,16 +122,15 @@ export function EditeCategoryModal({ source, onClose }) {
             </DialogTitle>
           </DialogHeader>
 
-          <FormError message={error} />
+          <Feedback feedback={error} />
           {/* --- THE NEW BUDGET CONTEXT DISPLAY --- */}
           <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-100 my-2 space-y-3">
-            <div className="flex justify-between items-end">
+            <div className="flex justify-between items-center">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
                 <h4 className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(unallocated, symbol)}</h4>
               </div>
               <div className="text-right">
-                <p className="text-xs text-zinc-500 font-medium">Total Income: {formatSmartCurrency(totalIncome, symbol)}</p>
                 <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(totalAllocated, symbol)}</p>
               </div>
             </div>
@@ -152,29 +151,33 @@ export function EditeCategoryModal({ source, onClose }) {
                 placeholder="e.g., Groceries, Car Maintenance"
                 value={form.name}
                 onChange={handleChange}
-                className="py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl"
+                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
 
             <div className="grid gap-2">
               <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
                   type="number"
                   placeholder="0.00"
                   name="balance"
                   value={form.balance}
                   onChange={handleChange}
-                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-600 rounded-xl font-semibold"
+                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl font-semibold"
                 />
               </div>
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="Submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Create Category
+            <Button
+              type="Submit"
+              disabled={isSubmitting}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium"
+            >
+              {isSubmitting ? "Saving Changes..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </form>

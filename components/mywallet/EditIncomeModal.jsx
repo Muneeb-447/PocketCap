@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
+import { Feedback } from "../comp/Feedback";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 // Accept 'onClose'
 export default function EditIncomeModal({ source, onClose }) {
@@ -13,6 +15,8 @@ export default function EditIncomeModal({ source, onClose }) {
   const updateIncomeSource = useFinanceStore((state) => state.updateIncomeSource);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -20,6 +24,28 @@ export default function EditIncomeModal({ source, onClose }) {
     e.preventDefault();
     setIsSubmitting(true);
     setError("");
+
+    if (!form.name.trim() || !form.amount) {
+    setError("Please fill in both fields.");
+    setIsSubmitting(false);
+    return;
+  }
+
+  const numericAmount = Number(form.amount);
+  if (isNaN(numericAmount) || numericAmount <= 0) {
+    setError("Please enter a valid amount greater than zero.");
+    setIsSubmitting(false);
+    return;
+  }
+
+  if (
+    form.name.trim() === source.name.trim() &&
+    numericAmount === Number(source.amount)
+  ) {
+    onClose();
+    setIsSubmitting(false);
+    return;
+  }
 
     try {
       const res = await fetch(`/api/income/${source._id}`, {
@@ -43,8 +69,7 @@ export default function EditIncomeModal({ source, onClose }) {
   return (
     <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
-         {/* ... Your form content remains exactly the same ... */}
-         <form onSubmit={handleEdit}>
+        <form onSubmit={handleEdit}>
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               <WalletCards className="w-5 h-5 text-emerald-500" />
@@ -52,13 +77,13 @@ export default function EditIncomeModal({ source, onClose }) {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="grid gap-5 py-4">
-            {error && <div className="text-red-500 text-sm font-medium">{error}</div>}
+          <Feedback feedback={error} />
 
+          <div className="grid gap-5 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-amount" className="text-zinc-700 font-medium">Amount</Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
                   id="edit-amount" type="number" name="amount" value={form.amount} onChange={handleChange}
                   className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl text-lg font-semibold"
@@ -76,7 +101,7 @@ export default function EditIncomeModal({ source, onClose }) {
           </div>
 
           <DialogFooter>
-            <Button type='submit' disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            <Button type='submit' disabled={isSubmitting} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all">
               {isSubmitting ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>

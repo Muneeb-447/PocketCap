@@ -13,26 +13,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
-
-
+import { Feedback } from "../comp/Feedback";
+import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export function AddIncomeModal() {
-
   const [form, setForm] = useState({ name: "", amount: "" });
+  const [isOpen, setIsOpen] = useState(false);
   const addIncomeSource = useFinanceStore((state) => state.addIncomeSource);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+    const user = useFinanceStore((state) => state.user);
+  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const incomeSources = useFinanceStore((state) => state.incomeSources);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setError("")
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError("");
 
     try {
       const res = await fetch("/api/income", {
@@ -43,49 +45,56 @@ export function AddIncomeModal() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Failed to create category")
-        return
+        setError(data.message || "Failed to create category");
+        return;
       }
-      console.log("incomes coming" ,data.income)
-      console.log("incomes going" ,incomeSources)
+      console.log("incomes coming", data.income);
+      console.log("incomes going", incomeSources);
 
       addIncomeSource(data.income);
-
-      setForm({ name: "", amount: "" })
-
+      setForm({ name: "", amount: "" });
+      setError("");
+      setIsOpen(false);
     } catch (err) {
-      setError(err.message || "An error occurred")
+      setError(err.message || "An error occurred");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
-    <Dialog>
-      {/* Added asChild to prevent HTML button-in-button errors */}
-     <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2.25 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-  <ArrowUpCircle className="w-4 h-4" />
-  <span>Add Income</span>
-</DialogTrigger>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        if (!open) {
+          setError("");
+        }
+      }}
+    >
+      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2.25 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+        <ArrowUpCircle className="w-4 h-4" />
+        <span>Add Income</span>
+      </DialogTrigger>
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+            <WalletCards className="w-5 h-5 text-emerald-500" />
+            Log Monthly Income
+          </DialogTitle>
+        </DialogHeader>
+
+        <Feedback feedback={error} />
+
         <form onSubmit={handleSubmit}>
-
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <WalletCards className="w-5 h-5 text-emerald-500" />
-              Log Monthly Income
-            </DialogTitle>
-          </DialogHeader>
-
           <div className="grid gap-5 py-4">
-
             <div className="grid gap-2">
               <Label htmlFor="income-amount" className="text-zinc-700 font-medium">
                 Amount <span className="text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
               </Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
                   id="income-amount"
                   type="number"
@@ -110,12 +119,15 @@ export function AddIncomeModal() {
                 className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
               />
             </div>
-
           </div>
 
           <DialogFooter>
-            <Button type='Submit' className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
-              Add to Monthly Pool
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium"
+            >
+              {isSubmitting ? "Adding..." : "Add to Monthly Pool"}
             </Button>
           </DialogFooter>
         </form>

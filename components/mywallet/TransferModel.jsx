@@ -21,7 +21,7 @@ import { Button } from "../ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useFinanceStore from "@/store/useFinanceStore";
-import { FormError } from "../comp/ErrorMessage";
+import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 
@@ -41,6 +41,8 @@ export function TransferModal({trigger}) {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
+
+   
 
   const handleSubmit = async (e) => {
 
@@ -84,7 +86,10 @@ export function TransferModal({trigger}) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(val) => {
+      setOpen(val);
+      if (!val) setError("");
+    }}>
      { trigger? (trigger):(
       <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
         <ArrowRightLeft className="w-5 h-5" />
@@ -99,13 +104,13 @@ export function TransferModal({trigger}) {
           </DialogTitle>
         </DialogHeader>
 
-        <FormError message={error} />
+        <Feedback feedback={error} />
         <form onSubmit={handleSubmit}>
           <div className="grid gap-5 py-4">
             <div className="grid gap-2">
               <Label htmlFor="transfer-amount" className="text-zinc-700 font-medium">Amount to Transfer</Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
                   id="transfer-amount"
                   type="number"

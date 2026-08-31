@@ -82,7 +82,7 @@ export default function AddFundsModal({ goalName, amountRemaining, goalId }) {
                     </DialogTitle>
                 </DialogHeader>
 
-                <Feedback feedback={error} />
+                <Feedback feedback={error} /> 
 
                 <div className="grid gap-2">
                     <Label className="text-zinc-700 pb-1 font-medium">Amount
