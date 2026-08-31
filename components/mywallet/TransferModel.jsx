@@ -24,12 +24,10 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
-export function TransferModal({trigger}) {
-
-  const wallets = useFinanceStore((state) => state.wallets);
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
+export function TransferModal({ trigger }) {
+  const { unallocatedSavings, activeWallets } = useFilteredFinance();
   const updateWallet = useFinanceStore((state) => state.updateWallet);
-  const setTotalSavings = useFinanceStore((state) => state.setTotalSavings);
   const addSavingsTransaction = useFinanceStore(state => state.addSavingsTransaction)
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
@@ -42,27 +40,68 @@ export function TransferModal({trigger}) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-   
+
 
   const handleSubmit = async (e) => {
 
     e.preventDefault();
-    setIsSubmitting(true);
     setError("");
+
+    if (!form.amount || !form.fromWalletId || !form.toWalletId) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      setError("Please enter a transfer amount greater than 0.");
+      return;
+    }
 
     if (form.fromWalletId === form.toWalletId) {
       setError("Cannot transfer to the same wallet");
-      setIsSubmitting(false);
       return;
+    }
+
+    // 4. Validate source balance (Wallet vs. Savings Pool)
+    if (form.fromWalletId === "savings_wallet") {
+      // When transferring OUT of savings pool:
+      // If you restrict to free savings, use unallocatedSavings; otherwise use totalSavings
+      const availableSavings = Number(unallocatedSavings) || 0;
+      if (numericAmount > availableSavings) {
+        setError(`Insufficient savings. Available: ${formatSmartCurrency(availableSavings, symbol)}`);
+        return;
+      }
+    } else {
+      // When transferring OUT of a regular wallet:
+      const sourceWallet = activeWallets.find((w) => String(w._id) === form.fromWalletId);
+
+      if (!sourceWallet) {
+        setError("Selected source wallet not found.");
+        return;
+      }
+
+      const sourceBalance = Number(sourceWallet.balance) || 0;
+      if (numericAmount > sourceBalance) {
+        setError(`Insufficient wallet balance. Available: ${formatSmartCurrency(sourceBalance, symbol)}`);
+        return;
+      }
+    }
+
+    if (form.toWalletId !== "savings_wallet") {
+      const destWallet = activeWallets.find((w) => String(w._id) === form.toWalletId);
+      if (!destWallet) {
+        setError("Selected destination wallet not found.");
+        return;
+      }
     }
     try {
 
+      setIsSubmitting(true);
       const res = await fetch("/api/transfer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
- 
+
       const data = await res.json()
       if (!res.ok) {
         throw new Error(data.message || "Failed to transfer funds");
@@ -71,9 +110,6 @@ export function TransferModal({trigger}) {
 
       if (data.updatedFromWallet) updateWallet(data.updatedFromWallet);
       if (data.updatedToWallet) updateWallet(data.updatedToWallet);
-      if (data.totalSavings !== undefined) {
-        setTotalSavings(data.totalSavings)
-      }
       if (data.newTransaction) addSavingsTransaction(data.newTransaction)
 
       setForm({ amount: "", fromWalletId: "", toWalletId: "" });
@@ -90,11 +126,11 @@ export function TransferModal({trigger}) {
       setOpen(val);
       if (!val) setError("");
     }}>
-     { trigger? (trigger):(
-      <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-        <ArrowRightLeft className="w-5 h-5" />
-        <span>Transfer</span>
-      </DialogTrigger>)}
+      {trigger ? (trigger) : (
+        <DialogTrigger className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium text-base rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+          <ArrowRightLeft className="w-5 h-5" />
+          <span>Transfer</span>
+        </DialogTrigger>)}
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
@@ -133,7 +169,7 @@ export function TransferModal({trigger}) {
 
                     <SelectValue placeholder="Select a wallet">
                       {form.fromWalletId
-                        ? wallets.find(w => String(w._id) === form.fromWalletId)?.cardName
+                        ? activeWallets.find(w => String(w._id) === form.fromWalletId)?.cardName
                         : "Select a wallet"
                       }
                     </SelectValue>
@@ -150,7 +186,7 @@ export function TransferModal({trigger}) {
 
                     <SelectGroup>
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
-                      {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                      {activeWallets.map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)} className={""}>
                           {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                         </SelectItem>
@@ -168,7 +204,7 @@ export function TransferModal({trigger}) {
                   <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-blue-500">
                     <SelectValue placeholder="Select a wallet">
                       {form.toWalletId
-                        ? wallets.find(w => String(w._id) === form.toWalletId)?.cardName
+                        ? activeWallets.find(w => String(w._id) === form.toWalletId)?.cardName
                         : "Select a wallet"
                       }
                     </SelectValue>
@@ -185,7 +221,7 @@ export function TransferModal({trigger}) {
 
                     <SelectGroup>
                       <SelectLabel className="text-zinc-500 font-bold text-xs uppercase">Wallets</SelectLabel>
-                      {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                      {activeWallets.map((wallet) => (
                         <SelectItem key={wallet._id} value={String(wallet._id)}>
                           {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                         </SelectItem>

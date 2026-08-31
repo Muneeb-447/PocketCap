@@ -52,7 +52,7 @@ export async function POST(request) {
             frequency: frequency,
             nextDueDate: dueDate,
             status: 'active', // Ensure it starts as active
-            dueIn : dueInDays
+            dueIn: dueInDays
         });
 
         // 4. Send success response back to the frontend
@@ -90,16 +90,18 @@ export async function GET(request) {
             .lean();
 
         const currentDate = new Date();
-        const dueDate = new Date(dbUser.nextDueDate);
-        // 1. Get the difference in milliseconds
-        const diffInMilliseconds = dueDate - currentDate;
-        // 2. Convert to days (1000 ms * 60 sec * 60 min * 24 hrs)
-        const dueInDays = Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
+
 
         for (const sub of subscriptions) {
+            const dueDate = sub.nextDueDate ? new Date(sub.nextDueDate) : null;
+            const isValidDate = dueDate && !isNaN(dueDate.getTime());
+            const dueInDays = isValidDate
+                ? Math.ceil((dueDate - currentDate) / (1000 * 60 * 60 * 24))
+                : 0;
             const wallet = await Wallet.findOne({ _id: sub.wallet, isArchive: false })
             if (!wallet) {
                 sub.status = "cancelled";
+                sub.dueIn = dueInDays;
                 await Subscription.updateOne(
                     { _id: sub._id, user: dbUser._id },
                     { $set: { status: "cancelled", dueIn: dueInDays } }

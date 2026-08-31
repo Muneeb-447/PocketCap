@@ -12,7 +12,7 @@ const useFinanceStore = create(
       incomeSources: [],
       isLoading: false,
       subscriptions: [],
-      totalSavings: 0,
+      totalSavings: 0, 
       savingsCards: [],
       savingsTransactions: [],
       isSavingsLoading: false,
@@ -76,10 +76,10 @@ const useFinanceStore = create(
           ),
         })),
 
-      removeWallet: (walletId) =>
-        set((state) => ({
-          wallets: state.wallets.filter((w) => w._id !== walletId),
-        })),
+      // removeWallet: (walletId) =>
+      //   set((state) => ({
+      //     wallets: state.wallets.filter((w) => w._id !== walletId),
+      //   })),
 
       // ==========================================
       // 4. INCOME ACTIONS
