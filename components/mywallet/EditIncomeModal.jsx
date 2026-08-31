@@ -22,32 +22,52 @@ export default function EditIncomeModal({ source, onClose }) {
 
   const handleEdit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError("");
+    
+    if (!source?._id) {
+      setError("Income source not found.");
+      return;
+    }
 
-    if (!form.name.trim() || !form.amount) {
-    setError("Please fill in both fields.");
-    setIsSubmitting(false);
-    return;
-  }
+    const trimmedName = (form.name || "").trim();
+    const numericAmount = Number(form.amount);
 
-  const numericAmount = Number(form.amount);
-  if (isNaN(numericAmount) || numericAmount <= 0) {
-    setError("Please enter a valid amount greater than zero.");
-    setIsSubmitting(false);
-    return;
-  }
+    // 1. Required fields check
+    if (!trimmedName || form.amount === "") {
+      setError("Please fill in both fields.");
+      return;
+    }
+   
+   // 3. Amount validity check
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      setError("Please enter a valid amount greater than zero.");
+      return;
+    }
 
-  if (
-    form.name.trim() === source.name.trim() &&
-    numericAmount === Number(source.amount)
-  ) {
-    onClose();
-    setIsSubmitting(false);
-    return;
-  }
+    // 4. Duplicate check (Excludes the item currently being edited)
+    const existingSources = useFinanceStore.getState().incomeSources || [];
+    const isDuplicate = existingSources.some(
+      (item) =>
+        String(item._id) !== String(source._id) &&
+        (item.name || "").trim().toLowerCase() === trimmedName.toLowerCase()
+    );
 
+    if (isDuplicate) {
+      setError("An income source with this name already exists.");
+      return;
+    }
+
+    // 5. No changes detected -> just close
+    if (
+      trimmedName === (source.name || "").trim() &&
+      numericAmount === Number(source.amount)
+    ) {
+      onClose();
+      return;
+    }
+    
     try {
+      setIsSubmitting(true);
       const res = await fetch(`/api/income/${source._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

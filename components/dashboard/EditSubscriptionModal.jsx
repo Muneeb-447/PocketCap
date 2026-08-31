@@ -33,108 +33,121 @@ import useFinanceStore from "@/store/useFinanceStore";
 import DataLoader from "../DataLoader";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
-import { currencyOptions } from "../setting/options";
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export default function EditSubscriptionModal({ source, onClose }) {
-    const wallets = useFinanceStore(state => state.wallets);
-    
+    const { activeWallets } = useFilteredFinance();
+
     const user = useFinanceStore((state) => state.user);
     const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
-  
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const subscriptions = useFinanceStore(state => state.subscriptions);
     const updateSubscription = useFinanceStore(state => state.updateSubscription);
     console.log(source);
-    const [form, setForm] = useState({ 
-        name: source.name || "", 
-        amount: source.amount || "", 
-        walletId: source.walletId || "", 
-        frequency: source.frequency || "monthly", 
-        nextDueDate: source.nextDueDate ? new Date(source.nextDueDate).toISOString().split('T')[0] : "" 
+    const [form, setForm] = useState({
+        name: source.name || "",
+        amount: source.amount || "",
+        walletId: source.walletId || "",
+        frequency: source.frequency || "monthly",
+        nextDueDate: source?.nextDueDate ? new Date(source.nextDueDate) : null
     });
 
     // 2. The Submit Handler
     const handleEdit = async (e) => {
         e.preventDefault();
-       
         setError("");
 
-const trimmedName = form.name.trim();
-    const numericAmount = Number(form.amount);
 
-    // 1. Check all required fields are filled
-    if (!trimmedName || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
-        setError("Please fill in all the fields.");
-        return;
-    }
+        // 1. Source existence check
+        if (!source?._id) {
+            setError("Subscription source not found.");
+            return;
+        }
 
-    // 2. Name length constraint
-    if (trimmedName.length < 2) {
-        setError("Bill name must be at least 2 characters long.");
-        return;
-    }
+        const trimmedName = form.name.trim();
+        const numericAmount = Number(form.amount);
 
-    // 3. Positive numerical amount check
-    if (isNaN(numericAmount) || numericAmount <= 0) {
-        setError("Please enter an amount greater than zero.");
-        return;
-    }
+        // 2. Required fields check
+        if (!trimmedName || form.amount === "" || !form.walletId || !form.nextDueDate || !form.frequency) {
+            setError("Please fill in all the required fields.");
+            return;
+        }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const selectedDate = new Date(form.nextDueDate);
-    selectedDate.setHours(0, 0, 0, 0);
+        // 4. Amount validity check
+        if (isNaN(numericAmount) || numericAmount <= 0) {
+            setError("Please enter a valid amount greater than zero.");
+            return;
+        }
 
-    if (selectedDate < today) {
-        setError("Due date cannot be in the past.");
-        return;
-    }
+        // 5. Valid Date & Past Date check
+        const parsedDate = new Date(form.nextDueDate);
+        if (isNaN(parsedDate.getTime())) {
+            setError("Please select a valid due date.");
+            return;
+        }
 
-    // 6. Check if user made no changes (avoid unnecessary API calls)
-    const sourceDueDateFormatted = source.nextDueDate 
-        ? new Date(source.nextDueDate).toISOString().split("T")[0] 
-        : "";
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const checkDate = new Date(parsedDate);
+        checkDate.setHours(0, 0, 0, 0);
 
-    const isUnchanged =
-        trimmedName === (source.name || "").trim() &&
-        numericAmount === Number(source.amount) &&
-        String(form.walletId) === String(source.walletId) &&
-        form.frequency === source.frequency &&
-        form.nextDueDate === sourceDueDateFormatted;
+        if (checkDate < today) {
+            setError("Due date cannot be in the past.");
+            return;
+        }
 
-    if (isUnchanged) {
-        onClose();
-        return;
-    }
-        
+        // 6. Wallet existence check
+        const selectedWallet = activeWallets.find((w) => String(w._id) === form.walletId);
+        if (!selectedWallet) {
+            setError("Selected wallet not found.");
+            return;
+        }
+
+        // 7. No changes check (Avoids unnecessary network requests)
+        const sourceDate = source.nextDueDate ? new Date(source.nextDueDate).getTime() : 0;
+        const isUnchanged =
+            trimmedName === (source.name || "").trim() &&
+            numericAmount === Number(source.amount) &&
+            String(form.walletId) === String(source.wallet?._id || source.wallet || source.walletId) &&
+            form.frequency === source.frequency &&
+            parsedDate.getTime() === sourceDate;
+
+        if (isUnchanged) {
+            onClose();
+            return;
+        }
+
         try {
-            
+
             setIsLoading(true);
             const res = await fetch(`/api/subscriptions?id=${source._id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form)
+                body: JSON.stringify({
+                    name: trimmedName,
+                    amount: numericAmount,
+                    walletId: form.walletId,
+                    frequency: form.frequency,
+                    nextDueDate: parsedDate.toISOString()
+                })
             });
 
-            if (!res.ok) throw new Error("Failed to save subscription");
+            if (!res.ok) {
+                throw new Error(data.message || "Failed to save subscription");
+            }
 
             const data = await res.json();
-
-            // 3. Success! Clean up everything.
-            setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: "" });
-            setError(""); 
-            
             updateSubscription(data.subscription);
-            console.log(subscriptions);
             onClose();
 
         } catch (error) {
-            console.error(error);
-            // 5. Catch block now uses your UI state instead of a browser alert!
-            setError("Something went wrong saving the bill. Please try again.");
-        } finally {
+            console.error(err);
+            setError(err.message || "Something went wrong saving the bill. Please try again.");
+        }
+        finally {
             setIsLoading(false);
         }
     };
@@ -159,11 +172,11 @@ const trimmedName = form.name.trim();
                     <div className="grid gap-5 py-4">
                         <div className="grid gap-2">
                             <Label className="text-zinc-700 font-medium">Bill Name</Label>
-                            <Input 
-                                placeholder="e.g., Spotify, Electricity" 
-                                className="py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2" 
-                                value={form.name} 
-                                onChange={(e) => setForm({ ...form, name: e.target.value })} 
+                            <Input
+                                placeholder="e.g., Spotify, Electricity"
+                                className="py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2"
+                                value={form.name}
+                                onChange={(e) => setForm({ ...form, name: e.target.value })}
                             />
                         </div>
 
@@ -172,12 +185,12 @@ const trimmedName = form.name.trim();
                                 <Label className="text-zinc-700 font-medium">Amount</Label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
-                                    <Input 
-                                        type="number" 
-                                        placeholder="0.00" 
-                                        className="pl-8 py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2" 
-                                        value={form.amount} 
-                                        onChange={(e) => setForm({ ...form, amount: e.target.value })} 
+                                    <Input
+                                        type="number"
+                                        placeholder="0.00"
+                                        className="pl-8 py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2"
+                                        value={form.amount}
+                                        onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                     />
                                 </div>
                             </div>
@@ -238,14 +251,14 @@ const trimmedName = form.name.trim();
                                     <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
                                         <SelectValue placeholder="Select a wallet">
                                             {form.walletId
-                                                ? wallets.find(w => String(w._id) === form.walletId)?.cardName
+                                                ? activeWallets.find(w => String(w._id) === form.walletId)?.cardName
                                                 : "Select Wallet"
                                             }
                                         </SelectValue>
                                     </SelectTrigger>
 
                                     <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                                        {wallets.filter(w => !w.isArchive).map((wallet) => (
+                                        {activeWallets.filter(w => !w.isArchive).map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
                                                 {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                             </SelectItem>
@@ -258,7 +271,7 @@ const trimmedName = form.name.trim();
 
                     <DialogFooter>
                         {/* Changed button to emerald theme */}
-                        <Button 
+                        <Button
                             type="Submit"
                             disabled={isLoading}
                             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all shadow-emerald-100"

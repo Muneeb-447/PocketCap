@@ -19,29 +19,16 @@ import { CURRENCY_SYMBOLS } from "../setting/options";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 
 export function EditeCategoryModal({ source, onClose }) {
-  const { totalIncome,  allocatedFunds, unallocatedFunds } = useFilteredFinance();
+  const { totalIncome, allocatedFunds, unallocatedFunds, activeWallets, currentMonthSavings, currentMonthSpendings } = useFilteredFinance();
   const [form, setForm] = useState({ name: "", balance: "" });
-console.log(unallocatedFunds)
+
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
-  const filterWallets = useFinanceStore((state) => state.filterWalltets);
 
-  // const totalIncome = (incomeSources || []).reduce(
-  //   (acc, sourceItem) => acc + (Number(sourceItem.amount) || 0),
-  //   0
-  // );
-
-  // const allocatedFunds = (filterWallets || []).reduce(
-  //   (acc, wallet) => acc + (Number(wallet.balance) || 0),
-  //   0
-  // );
-
-  // const unallocated = totalIncome - allocatedFunds;
-  const percentageAllocated = Math.min(
-    Math.round((allocatedFunds / totalIncome) * 100),
-    100
-  );
+  const totalAllocatedSoFar = (Number(allocatedFunds) || 0) + (Number(currentMonthSavings) || 0) + (Number(currentMonthSpendings) || 0);
+  const percentageAllocated = totalIncome > 0
+    ? Math.min(Math.round((totalAllocatedSoFar / totalIncome) * 100), 100)
+    : 0;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -62,34 +49,54 @@ console.log(unallocatedFunds)
 
   const handleEdit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError("");
 
     const trimmedName = form.name.trim();
     const numericBalance = Number(form.balance);
 
+    if (!source?._id) {
+      setError("Category not found.");
+      return;
+    }
+
     if (!trimmedName) {
       setError("Category name is required");
-      setIsSubmitting(false);
+      return;
+    }
+    if (trimmedName.toLowerCase() === "savings_wallet" || trimmedName.toLowerCase() === "savings pool") {
+      setError("This name is reserved for the savings pool.");
+      return;
+    }
+  // 2. Duplicate check (Excludes the current category being edited)
+    const isDuplicate = activeWallets.some(
+      (w) =>
+        String(w._id) !== String(source._id) &&
+        (w.cardName || w.name || "").trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      setError("A category with this name already exists.");
       return;
     }
 
-    if (!Number.isFinite(numericBalance) || numericBalance <= 0) {
-      setError("Invalid Amount");
-      setIsSubmitting(false);
+  // 3. Amount validity (Allow 0 or positive numbers)
+    if (form.balance === "" || !Number.isFinite(numericBalance) || numericBalance < 0) {
+      setError("Please enter a valid balance (0 or greater).");
       return;
     }
 
-  const currentBalance = Number(source.balance) || 0;
-const maxAllowed = currentBalance + unallocatedFunds;
 
-if (numericBalance > maxAllowed) {
-  setError("Amount exceeds available unallocated funds.");
-  setIsSubmitting(false);
-  return;
-}
+   // 4. Budget limit check
+    const currentBalance = Number(source.balance) || 0;
+    const maxAllowed = currentBalance + (Number(unallocatedFunds) || 0);
+
+    if (numericBalance > maxAllowed) {
+      setError(`Amount exceeds available funds (${formatSmartCurrency(maxAllowed, symbol)} max).`);
+      return;
+    }
 
     try {
+      setIsSubmitting(true);
       const res = await fetch(`/api/wallet?id=${source._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

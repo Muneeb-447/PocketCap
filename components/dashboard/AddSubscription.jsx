@@ -33,15 +33,14 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 export default function AddSubscription({ trigger }) {
-    const wallets = useFinanceStore(state => state.wallets);
+    const {   activeWallets } = useFilteredFinance();
 
     // 1. Setup the state
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
-    const subscriptions = useFinanceStore(state => state.subscriptions);
     const addSubscription = useFinanceStore(state => state.addSubscription);
     const [form, setForm] = useState({
         name: "",
@@ -59,20 +58,37 @@ export default function AddSubscription({ trigger }) {
         e.preventDefault();
         setError("");
 
-        // Validation
-        if (!form.name || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
+       const trimmedName = form.name.trim();
+        const numericAmount = Number(form.amount);
+
+        // 1. Required fields check
+        if (!trimmedName || !form.amount || !form.walletId || !form.nextDueDate || !form.frequency) {
             setError("Please fill in all the fields.");
             return;
         }
 
-        if (Number(form.amount) <= 0) {
-            setError("Amount must be greater than zero.");
+        // 2. Valid amount check
+        if (isNaN(numericAmount) || numericAmount <= 0) {
+            setError("Amount must be a valid number greater than zero.");
             return;
         }
 
-        setIsLoading(true);
+        // 3. Valid date check
+        if (!(form.nextDueDate instanceof Date) || isNaN(form.nextDueDate.getTime())) {
+            setError("Please select a valid due date.");
+            return;
+        }
 
+        // 4. Wallet existence check
+        const selectedWallet = activeWallets.find((w) => String(w._id) === form.walletId);
+        if (!selectedWallet) {
+            setError("Selected wallet not found or is archived.");
+            return;
+        }
+
+        
         try {
+            setIsLoading(true);
             const res = await fetch("/api/subscriptions", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -211,14 +227,14 @@ export default function AddSubscription({ trigger }) {
                                     <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
                                         <SelectValue placeholder="Select a wallet">
                                             {form.walletId
-                                                ? wallets.find(w => String(w._id) === form.walletId)?.cardName
+                                                ? activeWallets.find(w => String(w._id) === form.walletId)?.cardName
                                                 : "Select Wallet"
                                             }
                                         </SelectValue>
                                     </SelectTrigger>
 
                                     <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                                        {wallets.filter(w => !w.isArchive).map((wallet) => (
+                                        {activeWallets.filter(w => !w.isArchive).map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
                                                 {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                             </SelectItem>

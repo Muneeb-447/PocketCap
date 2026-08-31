@@ -101,6 +101,36 @@ export function useFilteredFinance() {
     }, 0);
   }, [savingsTransactions]);
 
+  // Strict Current Calendar Month Savings (Additions minus Deductions)
+  const currentMonthSavings = useMemo(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    return (savingsTransactions || []).reduce((total, item) => {
+      const tDate = new Date(item.date || item.createdAt);
+
+      const isCurrentMonth =
+        !isNaN(tDate.getTime()) &&
+        tDate.getMonth() === currentMonth &&
+        tDate.getFullYear() === currentYear;
+
+      if (!isCurrentMonth) return total;
+
+      const amount = Number(item.amount) || 0;
+      const type = (item.type || "").toLowerCase();
+
+      if (type === "deduction" || type === "withdrawal" || type === "expense") {
+        return total - amount;
+      }
+      if (type === "addition" || type === "deposit" || type === "income") {
+        return total + amount;
+      }
+
+      return total;
+    }, 0);
+  }, [savingsTransactions]);
+
   const unallocatedSavings = useMemo(() => {
     return Math.max(0, (Number(totalSavings) || 0) - (Number(allocatedSavings) || 0) );
   }, [totalSavings, allocatedSavings]);
@@ -123,9 +153,9 @@ export function useFilteredFinance() {
   const unallocatedFunds = useMemo(() => {
     return Math.max(
       0,
-      (Number(totalIncome) || 0) - (Number(totalBudgetAssigned) || 0) - (Number(totalSavings) || 0)
+      (Number(totalIncome) || 0) - (Number(totalBudgetAssigned) || 0) - (Number(currentMonthSavings) || 0)
     );
-  }, [totalIncome, totalBudgetAssigned, totalSavings]);
+  }, [totalIncome, totalBudgetAssigned, currentMonthSavings]);
 
   return {
     filteredTransactions,
@@ -142,6 +172,7 @@ export function useFilteredFinance() {
     activeWallets,
     allocatedFunds,
     totalBudgetAssigned,
-    unallocatedFunds
+    unallocatedFunds,
+    currentMonthSavings
   };
 }

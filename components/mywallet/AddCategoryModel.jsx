@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress"; 
 import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
@@ -20,19 +20,16 @@ import { CURRENCY_SYMBOLS } from "../setting/options";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ trigger }) {
-  const { filteredTransactions, totalSpendings, currentMonthSpendings, monthlySavings, totalIncome, selectedMonth, selectedYear, selectedCategory, totalSavings, allocatedSavings, unallocatedSavings, activeWallets, allocatedFunds, totalBudgetAssigned, unallocatedFunds } = useFilteredFinance();
+  const {  totalIncome, allocatedFunds,  unallocatedFunds , activeWallets , currentMonthSavings , currentMonthSpendings } = useFilteredFinance();
   const [form, setForm] = useState({ name: "", balance: "" });
-
-  const wallets = useFinanceStore((state) => state.wallets);
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
-  const filterWallets = useFinanceStore((state) => state.filterWalltets);
   const [isOpen, setIsOpen] = useState(false);
-  // const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
 
-  // const allocatedFunds = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
-
-  // const unallocatedFunds = totalIncome - allocatedFunds;
-  const percentageAllocated = Math.min(Math.round((allocatedFunds / totalIncome) * 100), 100);
+  
+ // Prevent NaN / Division by zero when totalIncome is 0
+  const totalAllocatedSoFar = (Number(allocatedFunds) || 0) + (Number(currentMonthSavings) || 0) + (Number(currentMonthSpendings) || 0);
+  const percentageAllocated = totalIncome > 0 
+    ? Math.min(Math.round((totalAllocatedSoFar / totalIncome) * 100), 100) 
+    : 0;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -48,28 +45,39 @@ export function AddCategoryModal({ trigger }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
+  const trimmedName = form.name.trim();
     const numericBalance = Number(form.balance);
-    const trimmedName = form.name.trim();
 
-     if (!trimmedName) {
-      setError("Wallet name is required");
-      setIsSubmitting(false);
-      return;
-    }
-    
-    if (numericBalance > totalIncome) {
-      setError("Invalid Amount");
+    if (!trimmedName) {
+      setError("Category name is required.");
       return;
     }
 
-    if (numericBalance <= 0) {
-      setError("Invalid Amount");
+    if (trimmedName.toLowerCase() === "savings_wallet" || trimmedName.toLowerCase() === "savings pool") {
+      setError("This name is reserved for the savings pool.");
       return;
     }
-    
-    
+    // 2. Duplicate name check (case-insensitive)
+ const isDuplicate = activeWallets.some(
+      (w) => (w.cardName || w.name || "").trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      setError("A category with this name already exists.");
+      return;
+    }
+
+    // 3. Amount validity check
+    if (form.balance === "" || isNaN(numericBalance) || numericBalance < 0) {
+      setError("Please enter a valid allocation amount.");
+      return;
+    }
+
+    // 4. Budget limit check (allow $0 categories if user wants a placeholder)
     if (numericBalance > unallocatedFunds) {
-      setError("Amount exceeds available unallocated funds.");
+      setError(
+        `Allocation exceeds available unallocated funds.`
+      );
       return;
     }
     
@@ -117,7 +125,7 @@ export function AddCategoryModal({ trigger }) {
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-xl text-zinc-800 font-bold flex items-center gap-2">
-              <LayoutGrid className="w-5 h-5 text-emerald-600" />
+              <LayoutGrid className="w-5 h-5 text-emerald-500" />
               New Budget Category
             </DialogTitle>
           </DialogHeader>

@@ -29,14 +29,37 @@ export function AddIncomeModal() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError("");
 
+    const trimmedName = form.name.trim();
+    const numericAmount = Number(form.amount);
+
+    // 1. Check for empty fields
+    if (!form.amount || !trimmedName) {
+      setError("Please fill in both the amount and source name.");
+      return;
+    }
+
+    // 2. Validate amount is a positive number
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      setError("Please enter an income amount greater than 0.");
+      return;
+    }
+
+    const existingSources = useFinanceStore.getState().incomeSources || [];
+    const isDuplicate = existingSources.some(
+      (source) => (source.name || "").trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      setError("An income source with this name already exists.");
+      return;
+    }
+    
     try {
+      setIsSubmitting(true);
       const res = await fetch("/api/income", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -48,8 +71,6 @@ export function AddIncomeModal() {
         setError(data.message || "Failed to create category");
         return;
       }
-      console.log("incomes coming", data.income);
-      console.log("incomes going", incomeSources);
 
       addIncomeSource(data.income);
       setForm({ name: "", amount: "" });

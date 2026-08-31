@@ -26,9 +26,9 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 export function AddExpenseModal({ trigger }) {
-  const wallets = useFinanceStore(state => state.wallets);
+  const {  activeWallets } = useFilteredFinance();
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,15 +44,42 @@ export function AddExpenseModal({ trigger }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError("");
+    const numericAmount = Number(form.amount);
+    const trimmedLabel = form.label.trim();
 
-    if (Number(form.amount) <= 0) {
-      setError("Invalid Amount");
-      setIsSubmitting(false);
+    // 1. Required fields check
+    if (!form.amount || !form.category || !form.walletId || !trimmedLabel) {
+      setError("Please fill in all the required fields.");
       return;
     }
+    
+    // 2. Amount validity check
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      setError("Please enter a valid amount greater than zero.");
+      return;
+    }
+
+    // 3. Wallet existence check
+    const selectedWallet = activeWallets.find(
+      (w) => String(w._id) === form.walletId
+    );
+    if (!selectedWallet) {
+      setError("Selected wallet not found or is archived.");
+      return;
+    }
+
+    // 4. Sufficient balance check
+    const currentBalance = Number(selectedWallet.balance) || 0;
+    if (numericAmount > currentBalance) {
+      setError(
+        `Insufficient balance in ${selectedWallet.cardName}. Available: ${formatSmartCurrency(currentBalance, symbol)}`
+      );
+      return;
+    }
+
     try {
+      setIsSubmitting(true);
       const res = await fetch("/api/transaction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -182,14 +209,14 @@ export function AddExpenseModal({ trigger }) {
                 <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
                   <SelectValue placeholder="Select a wallet">
                     {form.walletId
-                      ? wallets.find(w => String(w._id) === form.walletId)?.cardName
+                      ? activeWallets.find(w => String(w._id) === form.walletId)?.cardName
                       : "Origin"
                     }
                   </SelectValue>
                 </SelectTrigger>
 
                 <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                  {wallets.filter(w => w.isArchive === false).map((wallet) => (
+                  {activeWallets.map((wallet) => (
                     <SelectItem key={wallet._id} value={String(wallet._id)}>
                       {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                     </SelectItem>
