@@ -17,22 +17,22 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ trigger }) {
-
+  const { filteredTransactions, totalSpendings, currentMonthSpendings, monthlySavings, totalIncome, selectedMonth, selectedYear, selectedCategory, totalSavings, allocatedSavings, unallocatedSavings, activeWallets, allocatedFunds, totalBudgetAssigned, unallocatedFunds } = useFilteredFinance();
   const [form, setForm] = useState({ name: "", balance: "" });
 
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const filterWallets = useFinanceStore((state) => state.filterWalltets);
   const [isOpen, setIsOpen] = useState(false);
-  const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
+  // const totalIncome = (incomeSources || []).reduce((acc, source) => acc + (Number(source.amount) || 0), 0);
 
-  const totalAllocated = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
-  console.log(totalAllocated)
-  const unallocated = totalIncome - totalAllocated;
-  const percentageAllocated = Math.min(Math.round((totalAllocated / totalIncome) * 100), 100);
+  // const allocatedFunds = (filterWallets || []).reduce((acc, wallet) => acc + (Number(wallet.balance) || 0), 0);
+
+  // const unallocatedFunds = totalIncome - allocatedFunds;
+  const percentageAllocated = Math.min(Math.round((allocatedFunds / totalIncome) * 100), 100);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -47,21 +47,34 @@ export function AddCategoryModal({ trigger }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setIsSubmitting(true)
     setError("")
+    const numericBalance = Number(form.balance);
+    const trimmedName = form.name.trim();
 
-    if (Number(form.balance) > totalIncome) {
-      setError("Invalid Amount");
+     if (!trimmedName) {
+      setError("Wallet name is required");
       setIsSubmitting(false);
       return;
     }
-
-    if (Number(form.balance) <= 0) {
+    
+    if (numericBalance > totalIncome) {
       setError("Invalid Amount");
-      setIsSubmitting(false);
       return;
     }
+
+    if (numericBalance <= 0) {
+      setError("Invalid Amount");
+      return;
+    }
+    
+    
+    if (numericBalance > unallocatedFunds) {
+      setError("Amount exceeds available unallocated funds.");
+      return;
+    }
+    
     try {
+      setIsSubmitting(true)
       const res = await fetch("/api/wallet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -116,11 +129,11 @@ export function AddCategoryModal({ trigger }) {
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
-                <h4 className="text-2xl font-bold text-zinc-800">{formatSmartCurrency(unallocated, symbol)}</h4>
+                <h4 className="text-2xl font-bold text-zinc-800">{formatSmartCurrency(unallocatedFunds, symbol)}</h4>
               </div>
 
               <div className="text-right">
-                <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(totalAllocated, symbol)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(allocatedFunds, symbol)}</p>
               </div>
             </div>
 

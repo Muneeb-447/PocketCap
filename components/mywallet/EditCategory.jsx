@@ -16,28 +16,30 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 
 export function EditeCategoryModal({ source, onClose }) {
+  const { totalIncome,  allocatedFunds, unallocatedFunds } = useFilteredFinance();
   const [form, setForm] = useState({ name: "", balance: "" });
-
+console.log(unallocatedFunds)
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const filterWallets = useFinanceStore((state) => state.filterWalltets);
 
-  const totalIncome = (incomeSources || []).reduce(
-    (acc, sourceItem) => acc + (Number(sourceItem.amount) || 0),
-    0
-  );
+  // const totalIncome = (incomeSources || []).reduce(
+  //   (acc, sourceItem) => acc + (Number(sourceItem.amount) || 0),
+  //   0
+  // );
 
-  const totalAllocated = (filterWallets || []).reduce(
-    (acc, wallet) => acc + (Number(wallet.balance) || 0),
-    0
-  );
+  // const allocatedFunds = (filterWallets || []).reduce(
+  //   (acc, wallet) => acc + (Number(wallet.balance) || 0),
+  //   0
+  // );
 
-  const unallocated = totalIncome - totalAllocated;
+  // const unallocated = totalIncome - allocatedFunds;
   const percentageAllocated = Math.min(
-    Math.round((totalAllocated / totalIncome) * 100),
+    Math.round((allocatedFunds / totalIncome) * 100),
     100
   );
 
@@ -78,11 +80,14 @@ export function EditeCategoryModal({ source, onClose }) {
       return;
     }
 
-    if (numericBalance > totalIncome) {
-      setError("Invalid Amount");
-      setIsSubmitting(false);
-      return;
-    }
+  const currentBalance = Number(source.balance) || 0;
+const maxAllowed = currentBalance + unallocatedFunds;
+
+if (numericBalance > maxAllowed) {
+  setError("Amount exceeds available unallocated funds.");
+  setIsSubmitting(false);
+  return;
+}
 
     try {
       const res = await fetch(`/api/wallet?id=${source._id}`, {
@@ -128,10 +133,10 @@ export function EditeCategoryModal({ source, onClose }) {
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Available to Allocate</p>
-                <h4 className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(unallocated, symbol)}</h4>
+                <h4 className="text-2xl font-bold text-zinc-900">{formatSmartCurrency(unallocatedFunds, symbol)}</h4>
               </div>
               <div className="text-right">
-                <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(totalAllocated, symbol)}</p>
+                <p className="text-xs text-zinc-500 font-medium">Allocated: {formatSmartCurrency(allocatedFunds, symbol)}</p>
               </div>
             </div>
             {/* Progress Bar showing how much of the pie is eaten up */}

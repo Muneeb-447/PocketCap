@@ -18,8 +18,10 @@ import RowActions from "@/components/mywallet/RowActions";
 import { EditeCategoryModal } from "@/components/mywallet/EditCategory";
 import AddSubscription from "@/components/dashboard/AddSubscription";
 import { CURRENCY_SYMBOLS } from "@/components/setting/options";
+import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 
 export default function WalletDashboard() {
+  const {  totalIncome,  activeWallets, allocatedFunds,unallocatedFunds } = useFilteredFinance();
   const [isMounted, setIsMounted] = useState(false);
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
@@ -31,22 +33,23 @@ export default function WalletDashboard() {
   const wallets = useFinanceStore((state) => state.wallets);
   const incomeSources = useFinanceStore((state) => state.incomeSources);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
-  const totalSavings = useFinanceStore((state) => state.totalSavings || 0);
+  // const totalSavings = useFinanceStore((state) => state.totalSavings || 0);
   const getMonthlySpendings = useFinanceStore(state => state.getMonthlySpendings)
   const monthlySpendings = getMonthlySpendings()
-  console.log("hell0", totalSavings)
-  const activeWallets = wallets.filter((w) => !w.isArchive);
+ 
+  // const activeWallets = wallets.filter((w) => !w.isArchive);
 
-  const totalAllocated = activeWallets.reduce(
-    (sum, wallet) => sum + (Number(wallet.balance) || 0),
-    0
-  );
-  const totalIncome = incomeSources.reduce(
-    (sum, source) => sum + (Number(source.amount) || 0),
-    0
-  );
+  // const allocatedFunds = activeWallets.reduce(
+  //   (sum, wallet) => sum + (Number(wallet.balance) || 0),
+  //   0
+  // );
+  
+  // const totalIncome = incomeSources.reduce(
+  //   (sum, source) => sum + (Number(source.amount) || 0),
+  //   0
+  // );
 
-  const unallocatedFunds = totalIncome - totalAllocated - totalSavings - monthlySpendings;
+  // const unallocatedFunds = totalIncome - allocatedFunds - totalSavings - monthlySpendings;
 
   const handleDeleteWallet = async (walletId) => {
     const isConfirmed = window.confirm(
@@ -130,7 +133,7 @@ export default function WalletDashboard() {
                 suppressHydrationWarning
                 className="text-2xl  md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words"
               >
-                {formatSmartCurrency(totalAllocated, symbol || "$")}
+                {formatSmartCurrency(allocatedFunds, symbol || "$")}
               </h1>
             </div>
             <p className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden lg:inline">
