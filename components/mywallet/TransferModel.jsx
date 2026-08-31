@@ -46,7 +46,7 @@ export function TransferModal({ trigger }) {
 
     e.preventDefault();
     setError("");
-
+    const numericAmount = Number(form.amount);
     if (!form.amount || !form.fromWalletId || !form.toWalletId) {
       setError("Please fill in all fields.");
       return;
@@ -99,7 +99,11 @@ export function TransferModal({ trigger }) {
       const res = await fetch("/api/transfer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          amount: numericAmount,
+          fromWalletId: form.fromWalletId,
+          toWalletId: form.toWalletId,
+        }),
       });
 
       const data = await res.json()
@@ -134,7 +138,7 @@ export function TransferModal({ trigger }) {
 
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+          <DialogTitle className="text-xl text-zinc-800 font-bold flex items-center gap-2">
             <Repeat className="w-5 h-5 text-blue-500" />
             Transfer Funds
           </DialogTitle>
@@ -234,7 +238,7 @@ export function TransferModal({ trigger }) {
           </div>
 
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium">
+            <Button type="submit" disabled={isSubmitting} className="w-full bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl py-6 text-base font-medium">
               {isSubmitting ? "Transferring..." : "Confirm Transfer"}
             </Button>
           </DialogFooter>

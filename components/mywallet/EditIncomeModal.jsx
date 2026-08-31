@@ -1,6 +1,6 @@
 "use client"
 import { WalletCards } from "lucide-react";
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"; 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,14 @@ export default function EditIncomeModal({ source, onClose }) {
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  useEffect(() => {
+    if (!source) return;
+    setForm({
+      name: source.name || "",
+      amount: source.amount ?? "",
+    });
+  }, [source]);
 
   const handleEdit = async (e) => {
     e.preventDefault();
@@ -71,7 +79,10 @@ export default function EditIncomeModal({ source, onClose }) {
       const res = await fetch(`/api/income/${source._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: trimmedName,
+          amount: numericAmount,
+        }),
       });
       const data = await res.json();
       

@@ -21,14 +21,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowDownCircle, Receipt } from "lucide-react";
+import { ArrowDownCircle, Receipt , Loader2 } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
+
+
 export function AddExpenseModal({ trigger }) {
-  const {  activeWallets } = useFilteredFinance();
+
+  const { activeWallets } = useFilteredFinance();
   const updateWallet = useFinanceStore((state) => state.updateWallet);
   const [form, setForm] = useState({ amount: "", category: "", walletId: "", label: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,7 +56,7 @@ export function AddExpenseModal({ trigger }) {
       setError("Please fill in all the required fields.");
       return;
     }
-    
+
     // 2. Amount validity check
     if (isNaN(numericAmount) || numericAmount <= 0) {
       setError("Please enter a valid amount greater than zero.");
@@ -83,7 +86,12 @@ export function AddExpenseModal({ trigger }) {
       const res = await fetch("/api/transaction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          amount: numericAmount,
+          category: form.category,
+          walletId: form.walletId,
+          label: trimmedLabel,
+        }),
       });
 
       const data = await res.json();
@@ -123,7 +131,7 @@ export function AddExpenseModal({ trigger }) {
       {/* 2. The Pop-up Modal */}
       <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+          <DialogTitle className="text-xl text-zinc-800 font-bold flex items-center gap-2">
             <Receipt className="w-5 h-5 text-red-500" />
             Log an Expense
           </DialogTitle>
@@ -160,7 +168,7 @@ export function AddExpenseModal({ trigger }) {
                 <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-red-500">
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-zinc-200 shadow-md max-h-100">
+                <SelectContent position="popper" sideOffset={4} className="rounded-xl border-zinc-200 shadow-md max-h-100">
                   <SelectGroup>
                     <SelectLabel className="text-zinc-500 text-xs uppercase tracking-wider">Living & Essentials</SelectLabel>
                     <SelectItem value="housing">🏠 Housing & Rent</SelectItem>
@@ -248,9 +256,13 @@ export function AddExpenseModal({ trigger }) {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium"
+              className="w-full bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl py-6 text-base font-medium flex items-center justify-center gap-2"
             >
-              {isSubmitting ? "Saving..." : "Save Transaction"}
+              {isSubmitting ? ( 
+                  <span>Saving...</span>            
+              ) : (
+                "Save Transaction"
+              )}
             </Button>
           </DialogFooter>
         </form>

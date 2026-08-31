@@ -92,7 +92,13 @@ export default function AddSubscription({ trigger }) {
             const res = await fetch("/api/subscriptions", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form)
+                body: JSON.stringify({
+          name: trimmedName,
+          amount: numericAmount,
+          walletId: form.walletId,
+          frequency: form.frequency,
+          nextDueDate: form.nextDueDate.toISOString(),
+        }),
             });
 
             const data = await res.json();
@@ -234,7 +240,7 @@ export default function AddSubscription({ trigger }) {
                                     </SelectTrigger>
 
                                     <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                                        {activeWallets.filter(w => !w.isArchive).map((wallet) => (
+                                        {activeWallets.map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
                                                 {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                             </SelectItem>

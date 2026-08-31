@@ -22,7 +22,7 @@ export function AddIncomeModal() {
   const addIncomeSource = useFinanceStore((state) => state.addIncomeSource);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-    const user = useFinanceStore((state) => state.user);
+  const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   const handleChange = (e) => {
@@ -57,13 +57,16 @@ export function AddIncomeModal() {
       setError("An income source with this name already exists.");
       return;
     }
-    
+
     try {
       setIsSubmitting(true);
       const res = await fetch("/api/income", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: trimmedName,
+          amount: numericAmount,
+        }),
       });
       const data = await res.json();
 

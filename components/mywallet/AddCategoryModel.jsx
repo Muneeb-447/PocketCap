@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, LayoutGrid } from "lucide-react";
-import { Progress } from "@/components/ui/progress"; 
+import { Progress } from "@/components/ui/progress";
 import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
@@ -20,15 +20,15 @@ import { CURRENCY_SYMBOLS } from "../setting/options";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 // We now pass the budget numbers as props to this component!
 export function AddCategoryModal({ trigger }) {
-  const {  totalIncome, allocatedFunds,  unallocatedFunds , activeWallets , currentMonthSavings , currentMonthSpendings } = useFilteredFinance();
+  const { totalIncome, allocatedFunds, unallocatedFunds, activeWallets, currentMonthSavings, currentMonthSpendings } = useFilteredFinance();
   const [form, setForm] = useState({ name: "", balance: "" });
   const [isOpen, setIsOpen] = useState(false);
 
-  
- // Prevent NaN / Division by zero when totalIncome is 0
+
+  // Prevent NaN / Division by zero when totalIncome is 0
   const totalAllocatedSoFar = (Number(allocatedFunds) || 0) + (Number(currentMonthSavings) || 0) + (Number(currentMonthSpendings) || 0);
-  const percentageAllocated = totalIncome > 0 
-    ? Math.min(Math.round((totalAllocatedSoFar / totalIncome) * 100), 100) 
+  const percentageAllocated = totalIncome > 0
+    ? Math.min(Math.round((totalAllocatedSoFar / totalIncome) * 100), 100)
     : 0;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +45,7 @@ export function AddCategoryModal({ trigger }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
-  const trimmedName = form.name.trim();
+    const trimmedName = form.name.trim();
     const numericBalance = Number(form.balance);
 
     if (!trimmedName) {
@@ -58,7 +58,7 @@ export function AddCategoryModal({ trigger }) {
       return;
     }
     // 2. Duplicate name check (case-insensitive)
- const isDuplicate = activeWallets.some(
+    const isDuplicate = activeWallets.some(
       (w) => (w.cardName || w.name || "").trim().toLowerCase() === trimmedName.toLowerCase()
     );
 
@@ -80,13 +80,16 @@ export function AddCategoryModal({ trigger }) {
       );
       return;
     }
-    
+
     try {
       setIsSubmitting(true)
       const res = await fetch("/api/wallet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: trimmedName,
+          balance: numericBalance,
+        }),
       });
       const data = await res.json();
 

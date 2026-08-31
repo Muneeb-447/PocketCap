@@ -111,7 +111,7 @@ export default function EditSubscriptionModal({ source, onClose }) {
         const isUnchanged =
             trimmedName === (source.name || "").trim() &&
             numericAmount === Number(source.amount) &&
-            String(form.walletId) === String(source.wallet?._id || source.wallet || source.walletId) &&
+            String(form.walletId) === String(source.wallet || source.walletId) &&
             form.frequency === source.frequency &&
             parsedDate.getTime() === sourceDate;
 
@@ -135,17 +135,17 @@ export default function EditSubscriptionModal({ source, onClose }) {
                 })
             });
 
+            const data = await res.json();
             if (!res.ok) {
                 throw new Error(data.message || "Failed to save subscription");
             }
 
-            const data = await res.json();
             updateSubscription(data.subscription);
             onClose();
 
         } catch (error) {
-            console.error(err);
-            setError(err.message || "Something went wrong saving the bill. Please try again.");
+            console.error(error);
+            setError(error.message || "Something went wrong saving the bill. Please try again.");
         }
         finally {
             setIsLoading(false);
@@ -237,7 +237,7 @@ export default function EditSubscriptionModal({ source, onClose }) {
                                     <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-500">
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent className="rounded-xl shadow-md">
+                                    <SelectContent position="popper" sideOffset={4} className="rounded-xl shadow-md">
                                         <SelectItem value="weekly">Weekly</SelectItem>
                                         <SelectItem value="monthly">Monthly</SelectItem>
                                         <SelectItem value="yearly">Yearly</SelectItem>
@@ -257,8 +257,8 @@ export default function EditSubscriptionModal({ source, onClose }) {
                                         </SelectValue>
                                     </SelectTrigger>
 
-                                    <SelectContent className="rounded-xl border-zinc-200 shadow-md">
-                                        {activeWallets.filter(w => !w.isArchive).map((wallet) => (
+                                    <SelectContent position="popper" sideOffset={4} className="rounded-xl border-zinc-200 shadow-md">
+                                        {activeWallets.map((wallet) => (
                                             <SelectItem key={wallet._id} value={String(wallet._id)}>
                                                 {wallet.cardName} ({formatSmartCurrency(wallet.balance || 0, symbol)})
                                             </SelectItem>
@@ -272,11 +272,11 @@ export default function EditSubscriptionModal({ source, onClose }) {
                     <DialogFooter>
                         {/* Changed button to emerald theme */}
                         <Button
-                            type="Submit"
+                            type="submit"
                             disabled={isLoading}
                             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium transition-all shadow-emerald-100"
                         >
-                            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Save Bill"}
+                            {isLoading ? "Saving..." : "Save Bill"}
                         </Button>
                     </DialogFooter>
                 </form>

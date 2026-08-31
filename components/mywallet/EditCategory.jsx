@@ -95,6 +95,13 @@ export function EditeCategoryModal({ source, onClose }) {
       return;
     }
 
+    // 5. Early exit if nothing changed
+    const originalName = (source.cardName || source.name || "").trim();
+    if (trimmedName === originalName && numericBalance === currentBalance) {
+      onClose();
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       const res = await fetch(`/api/wallet?id=${source._id}`, {
@@ -130,7 +137,7 @@ export function EditeCategoryModal({ source, onClose }) {
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               <LayoutGrid className="w-5 h-5 text-emerald-600" />
-              New Budget Category
+              Edit Budget Category
             </DialogTitle>
           </DialogHeader>
 
@@ -168,7 +175,7 @@ export function EditeCategoryModal({ source, onClose }) {
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-zinc-700 font-medium">Initial Allocation</Label>
+              <Label className="text-zinc-700 font-medium">Allocated Balance</Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
                 <Input
