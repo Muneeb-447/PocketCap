@@ -65,7 +65,7 @@ const useFinanceStore = create(
       setWallets: (wallets) => set({ wallets }),
 
       addWallet: (newWallet) =>
-        set((state) => ({
+        set((state) => ({ 
           wallets: [...state.wallets, newWallet],
         })),
 

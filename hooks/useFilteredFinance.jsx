@@ -156,7 +156,7 @@ export function useFilteredFinance() {
       (Number(totalIncome) || 0) - (Number(totalBudgetAssigned) || 0) - (Number(currentMonthSavings) || 0)
     );
   }, [totalIncome, totalBudgetAssigned, currentMonthSavings]);
-
+ 
   return {
     filteredTransactions,
     totalSpendings,

@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 import useFinanceStore from "@/store/useFinanceStore";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
-import { Trash , Trash2  } from "lucide-react";
+import { Trash, Trash2 } from "lucide-react";
 import { DashboardFilterBar } from "@/components/dashboard/Filter";
 import {
   ArrowUpRight,
@@ -36,7 +36,7 @@ export default function TransactionsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "recent";
-
+  const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,9 +46,9 @@ export default function TransactionsPage() {
   const wallets = useFinanceStore((state) => state.wallets) || [];
   const subscriptions = useFinanceStore((state) => state.subscriptions) || [];
   const setTransactions = useFinanceStore((state) => state.setTransactions);
+  const transactions = useFinanceStore((state) => state.transactions);
   const removeSubscription = useFinanceStore((state) => state.removeSubscription);
 
-  // Filtered reactive transactions from custom hook
   const { filteredTransactions } = useFilteredFinance();
 
   const user = useFinanceStore((state) => state.user);
@@ -91,7 +91,18 @@ export default function TransactionsPage() {
       if (res.ok) {
         const data = await res.json();
         const newBatch = data.transactions || [];
-        setTransactions([...filteredTransactions, ...newBatch]);
+
+        // 1. Get the current raw transactions directly from store
+        const currentRaw = useFinanceStore.getState().transactions || [];
+        // 2. Track all existing IDs in a Set for O(1) lookups
+        const existingIds = new Set(currentRaw.map((tx) => String(tx._id)));
+        // 3. Keep only items from newBatch that don't already exist
+        const uniqueNewItems = newBatch.filter(
+          (tx) => !existingIds.has(String(tx._id))
+        );
+
+        // 4. Append only unique items
+        setTransactions([...currentRaw, ...uniqueNewItems]);
         setPage(nextPage);
 
         if (newBatch.length < 50) {
@@ -143,11 +154,8 @@ export default function TransactionsPage() {
       }
 
       // 1. Remove transaction from Zustand store
-      useFinanceStore.getState().deleteTransaction(transactionId);
+      deleteTransaction(transactionId);
 
-      // if (data.refundAmount !== 0) {
-
-      // }
       // 2. Update wallet balance in Zustand store if returned by backend
       if (data.updatedWallet) {
         useFinanceStore.getState().updateWallet(data.updatedWallet);
@@ -229,79 +237,86 @@ export default function TransactionsPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredRecent.map((tx) => (
-                    <TableRow key={tx._id} className="border-zinc-100 group">
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
-                          <div
-                            className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${tx.type === "expense"
-                              ? "bg-red-50 text-red-600"
-                              : "bg-emerald-50 text-emerald-600"
-                              }`}
-                          >
-                            {tx.type === "expense" ? (
-                              <ArrowDownRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                            ) : (
-                              <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="font-medium text-zinc-900 text-xs sm:text-sm truncate">
-                              {tx.label || tx.title}
-                            </p>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                              <Badge
-                                variant="secondary"
-                                className="bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-[9px] sm:text-[10px] px-1.5 py-0 capitalize truncate max-w-30 sm:max-w-none"
-                              >
-                                {tx.category || "General"}
-                              </Badge>
-                              {/* Mobile-only visible date */}
-                              <span className="text-[10px] text-zinc-400 sm:hidden truncate">
-                                {new Date(tx.date || tx.createdAt).toLocaleDateString("en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                })}
-                              </span>
+                  filteredRecent.map((tx) => {
+                    const walletId = tx.wallet?._id || tx.wallet;
+                    const walletName =
+                      wallets.find((w) => String(w._id) === String(walletId))?.cardName ||
+                      tx.wallet?.cardName || "Unknown Wallet";
+                    return (
+                      <TableRow key={tx._id} className="border-zinc-100 group">
+
+                        <TableCell className="py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
+                            <div
+                              className={`p-1.5 sm:p-2 rounded-lg shrink-0 ${tx.type === "expense"
+                                ? "bg-red-50 text-red-600"
+                                : "bg-emerald-50 text-emerald-600"
+                                }`}
+                            >
+                              {tx.type === "expense" ? (
+                                <ArrowDownRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              ) : (
+                                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-zinc-900 text-xs sm:text-sm truncate">
+                                {tx.label || tx.title}
+                              </p>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-zinc-100 text-zinc-600 hover:bg-zinc-100 font-normal text-[9px] sm:text-[10px] px-1.5 py-0 capitalize truncate max-w-30 sm:max-w-none"
+                                >
+                                  {tx.category || "General"}
+                                </Badge>
+                                {/* Mobile-only visible date */}
+                                <span className="text-[10px] text-zinc-400 sm:hidden truncate">
+                                  {new Date(tx.date || tx.createdAt).toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "numeric",
+                                  })}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </TableCell>
+                        </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4  text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
-                        <span className="truncate block max-w-35 lg:max-w-none">
-                          {wallets.find((w) => String(w._id) === String(tx.wallet))?.cardName || "Unknown Wallet"}
-                        </span>
-                      </TableCell>
+                        <TableCell className="py-2.5 sm:py-3 md:py-4  text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
+                          <span className="truncate block max-w-35 lg:max-w-none">
+                            {walletName}
+                          </span>
+                        </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 hidden sm:table-cell text-zinc-600 text-xs sm:text-sm px-2 sm:px-4 whitespace-nowrap">
-                        {new Date(tx.date || tx.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </TableCell>
+                        <TableCell className="py-2.5 sm:py-3 md:py-4 hidden sm:table-cell text-zinc-600 text-xs sm:text-sm px-2 sm:px-4 whitespace-nowrap">
+                          {new Date(tx.date || tx.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 text-right font-semibold text-xs sm:text-sm tabular-nums px-2.5 sm:px-4 shrink-0">
-                        <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
-                          {tx.type === "expense" ? "-" : "+"} {formatSmartCurrency(tx.amount || 0, symbol)}
-                        </span>
-                      </TableCell>
+                        <TableCell className="py-2.5 sm:py-3 md:py-4 text-right font-semibold text-xs sm:text-sm tabular-nums px-2.5 sm:px-4 shrink-0">
+                          <span className={tx.type === "expense" ? "text-zinc-900" : "text-emerald-600"}>
+                            {tx.type === "expense" ? "-" : "+"} {formatSmartCurrency(tx.amount || 0, symbol)}
+                          </span>
+                        </TableCell>
 
-                      <TableCell className="py-3 sm:py-4 text-right pr-4">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDeleteTransaction(tx._id)}
-                          className="h-8 w-8 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                          title="Delete Transaction"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
+                        <TableCell className="py-3 sm:py-4 text-right pr-4">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDeleteTransaction(tx._id)}
+                            className="h-8 w-8 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            title="Delete Transaction"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </TableCell>
 
-                    </TableRow>
-                  ))
+                      </TableRow>
+                    )
+                  })
                 )}
               </TableBody>
             </Table>
@@ -348,79 +363,86 @@ export default function TransactionsPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredSubscriptions.map((sub) => (
-                    <TableRow key={sub._id} className="border-zinc-100 group">
-                      <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
+                  filteredSubscriptions.map((sub) => {
+                    const subWalletId = sub.wallet?._id || sub.wallet;
+                    const walletName =
+                      wallets.find((w) => String(w._id) === String(subWalletId))?.cardName ||
+                      sub.wallet?.cardName ||
+                      "Unknown Wallet";
+                    return (
+                      <TableRow key={sub._id} className="border-zinc-100 group">
+                        <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-45 xs:max-w-60 sm:max-w-none">
 
-                          <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
-                            <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                          </div>
-                          <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                            <span className="truncate  text-xs sm:text-sm text-zinc-900">
-                              {sub.name}
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <Badge
-                                variant="secondary"
-                                className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider px-1.5 py-0 w-fit shrink-0 ${sub.dueIn <= 3 ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
-                                  }`}
-                              >
-                                {sub.dueIn <= 1 ? "Due Soon" : `In ${sub.dueIn}d`}
-                              </Badge>
-                              {/* Mobile-only frequency tag */}
-                              <span className="text-[10px] text-zinc-400 md:hidden capitalize truncate">
-                                • {sub.frequency}
+                            <div className="p-1.5 sm:p-2 rounded-lg bg-zinc-100 text-zinc-600 shrink-0">
+                              <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            </div>
+                            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                              <span className="truncate  text-xs sm:text-sm text-zinc-900">
+                                {sub.name}
                               </span>
+                              <div className="flex items-center gap-1.5">
+                                <Badge
+                                  variant="secondary"
+                                  className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider px-1.5 py-0 w-fit shrink-0 ${sub.dueIn <= 3 ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
+                                    }`}
+                                >
+                                  {sub.dueIn <= 1 ? "Due Soon" : `In ${sub.dueIn}d`}
+                                </Badge>
+                                {/* Mobile-only frequency tag */}
+                                <span className="text-[10px] text-zinc-400 md:hidden capitalize truncate">
+                                  • {sub.frequency}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </TableCell>
+                        </TableCell>
 
-                      <TableCell className="py-2.5 sm:py-3 md:py-4 text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
-                        <span className="truncate block max-w-35 lg:max-w-none">
-                          {wallets.find((w) => String(w._id) === String(sub.wallet))?.cardName || "Unknown Wallet"}
-                        </span>
-                      </TableCell>
+                        <TableCell className="py-2.5 sm:py-3 md:py-4 text-zinc-600 text-xs sm:text-sm px-2 sm:px-4">
+                          <span className="truncate block max-w-35 lg:max-w-none">
+                            {walletName}
+                          </span>
+                        </TableCell>
 
-                      <TableCell className="text-zinc-500 text-xs sm:text-sm hidden md:table-cell capitalize py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
-                        {sub.frequency}
-                      </TableCell>
+                        <TableCell className="text-zinc-500 text-xs sm:text-sm hidden md:table-cell capitalize py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
+                          {sub.frequency}
+                        </TableCell>
 
-                      <TableCell className="text-zinc-500 text-xs sm:text-sm  py-2.5 sm:py-3 md:py-4 px-2 sm:px-4 whitespace-nowrap">
-                        {new Date(sub.nextDueDate).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </TableCell>
+                        <TableCell className="text-zinc-500 text-xs sm:text-sm  py-2.5 sm:py-3 md:py-4 px-2 sm:px-4 whitespace-nowrap">
+                          {new Date(sub.nextDueDate).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </TableCell>
 
-                      <TableCell className=" py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
-                        <Badge
-                          variant="secondary"
-                          className={`font-normal text-[10px] capitalize px-1.5 py-0.5 ${sub.status === "active"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                            }`}
-                        >
-                          {sub.status}
-                        </Badge>
-                      </TableCell>
+                        <TableCell className=" py-2.5 sm:py-3 md:py-4 px-2 sm:px-4">
+                          <Badge
+                            variant="secondary"
+                            className={`font-normal text-[10px] capitalize px-1.5 py-0.5 ${sub.status === "active"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
+                              }`}
+                          >
+                            {sub.status}
+                          </Badge>
+                        </TableCell>
 
-                      <TableCell className="text-right font-semibold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
-                        - {formatSmartCurrency(sub.amount || 0, symbol)}
-                      </TableCell>
+                        <TableCell className="text-right font-semibold text-xs sm:text-sm text-zinc-900 tabular-nums py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4 shrink-0">
+                          - {formatSmartCurrency(sub.amount || 0, symbol)}
+                        </TableCell>
 
-                      <TableCell className="text-right shrink-0">
-                        <RowActions
-                          item={sub}
-                          onDelete={handleDeleteSubscription}
-                          UpdateComponent={EditSubscriptionModal}
-                          editLabel="Edit"
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))
+                        <TableCell className="text-right shrink-0">
+                          <RowActions
+                            item={sub}
+                            onDelete={handleDeleteSubscription}
+                            UpdateComponent={EditSubscriptionModal}
+                            editLabel="Edit"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
                 )}
               </TableBody>
             </Table>
