@@ -28,9 +28,9 @@ export default function PreferencesForm() {
   const [isEditing, setIsEditing] = useState(false);
   const user = useFinanceStore((state) => state.user);
   const updateUser = useFinanceStore((state) => state.updateUser);
-  const [form, setForm] = useState({ currency: "", timezone: "", theme: "" });
+  const [form, setForm] = useState({ currency: "", timezone: "", theme: "light" });
 
-  
+
 
   const handleSelectChange = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -53,8 +53,6 @@ export default function PreferencesForm() {
     }
   }, [user]);
 
-  console.log("yes",user)
-
   const handleCancel = () => {
     if (user) {
       setForm({
@@ -69,10 +67,19 @@ export default function PreferencesForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
     setFeedback({ type: "", message: "" });
-
+    
+    if (
+      form.currency === (user?.currency || "PKR") &&
+      form.timezone === (user?.timezone || "Asia/Karachi") &&
+      form.theme === (user?.theme || "system")
+    ) {
+      setIsEditing(false);
+      return;
+    }
+    
     try {
+      setIsLoading(true);
       const res = await fetch("/api/settings/preferences", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -84,7 +91,8 @@ export default function PreferencesForm() {
       if (!res.ok) {
         throw new Error(data.message || "Failed to save preferences.");
       }
-      updateUser(form);
+      // Merge returned preference fields into the existing Zustand user
+    updateUser({ ...user, ...data.user})
 
       setFeedback({
         type: "success",
@@ -112,14 +120,18 @@ export default function PreferencesForm() {
             type="button"
             variant="outline"
             onClick={() => {
-              setIsEditing((prev) => !prev);
-              setFeedback({ type: "", message: "" });
+              if (isEditing) {
+                handleCancel();
+              } else {
+                setIsEditing(true);
+                setFeedback({ type: "", message: "" });
+              }
             }}
             className="w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2"
           >
             <Pencil className="h-4 w-4 text-emerald-700" />
             <span className="text-sm font-semibold text-emerald-700">
-              {isEditing ? "Editing" : "Edit"}
+              {isEditing ? "Cancel" : "Edit"}
             </span>
           </Button>
         </div>
@@ -146,7 +158,7 @@ export default function PreferencesForm() {
             >
               <SelectValue placeholder="Select a currency" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl border-zinc-200 max-h-60">
+            <SelectContent position="popper" sideOffset={4} className=" rounded-xl border-zinc-200 max-h-60">
               {currencyOptions.map((currency) => (
                 <SelectItem
                   key={currency.code}
@@ -177,7 +189,7 @@ export default function PreferencesForm() {
             >
               <SelectValue placeholder="Select a timezone" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl border-zinc-200 max-h-60">
+            <SelectContent position="popper" sideOffset={4} className="rounded-xl border-zinc-200 max-h-60">
               {timezoneOptions.map((timezone) => (
                 <SelectItem
                   key={timezone.value}
@@ -195,33 +207,26 @@ export default function PreferencesForm() {
         <div className="grid gap-2 sm:gap-3">
           <Label className="text-zinc-700 font-medium text-sm">Theme</Label>
           <div className="grid grid-cols-1 2xs:grid-cols-3 gap-3 sm:gap-4">
-            {themeOptions.map(({ id, label, icon: Icon }) => {
-              const isSelected = form.theme === id;
+           {themeOptions.map(({ id, label, icon: Icon }) => {
+  const isSelected = form.theme === id;
 
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={!isEditing}
-                  onClick={() => setForm((prev) => ({ ...prev, theme: id }))}
-                  className={cn(
-                    "flex flex-row 2xs:flex-col items-center justify-center gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl border-2 transition-all cursor-pointer",
-                    isSelected
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                      : "border-zinc-200 text-zinc-600 hover:border-zinc-300",
-                    !isEditing && [
-                      "cursor-not-allowed",
-                      isSelected
-                        ? "opacity-75 border-emerald-600/70 bg-emerald-50/50"
-                        : "opacity-50 hover:border-zinc-200 bg-zinc-50/50",
-                    ]
-                  )}
-                >
-                  <Icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-                  <span className="text-xs sm:text-sm font-semibold">{label}</span>
-                </button>
-              );
-            })}
+  return (
+    <button
+      key={id}
+      type="button"
+      disabled={true}
+      className={cn(
+        "flex flex-row 2xs:flex-col items-center justify-center gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl border-2 transition-all cursor-not-allowed select-none",
+        isSelected
+          ? "border-emerald-600/70 bg-emerald-50/50 text-emerald-700/80 opacity-80"
+          : "border-zinc-200/70 bg-zinc-50/60 text-zinc-400 opacity-60"
+      )}
+    >
+      <Icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+      <span className="text-xs sm:text-sm font-semibold">{label}</span>
+    </button>
+  );
+})}
           </div>
         </div>
 
@@ -240,12 +245,11 @@ export default function PreferencesForm() {
             Save Preferences
           </Button>
           <Button
-            type="button"
-            size="lg"
-            variant="ghost"
             disabled={isLoading || !isEditing}
+            type="button"
+            variant="outline"
             onClick={handleCancel}
-            className="text-zinc-500 hover:text-zinc-900 rounded-xl px-4 cursor-pointer"
+            className="h-10 px-5 rounded-xl border border-zinc-200/80 bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 font-medium text-sm transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </Button>

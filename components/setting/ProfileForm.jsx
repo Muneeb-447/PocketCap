@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import "react-phone-number-input/style.css";
-import PhoneInput, { getCountryCallingCode } from "react-phone-number-input";
+import PhoneInput, { getCountryCallingCode, isValidPhoneNumber } from "react-phone-number-input";
 import {
   Select,
   SelectContent,
@@ -47,8 +47,11 @@ export default function ProfileForm() {
     e.preventDefault();
     setFeedback({ type: "", message: "" });
 
-    // Validation checks
-    if (!form.firstName.trim() || !form.lastName.trim()) {
+    const trimmedFirst = form.firstName.trim();
+    const trimmedLast = form.lastName.trim();
+
+    // 1. Name checks
+    if (!trimmedFirst || !trimmedLast) {
       setFeedback({
         type: "error",
         message: "First and last names are required.",
@@ -56,22 +59,31 @@ export default function ProfileForm() {
       return;
     }
 
-    if (!form.dob) {
+    // 2. Date of birth check
+    if (!form.dob || !(form.dob instanceof Date) || isNaN(form.dob.getTime())) {
       setFeedback({
         type: "error",
-        message: "Please select your date of birth.",
+        message: "Please select a valid date of birth.",
       });
       return;
     }
 
-    if (!form.mobileNumber.trim()) {
+    // 3. Mobile number check
+    if (!form.mobileNumber || !form.mobileNumber.trim()) {
       setFeedback({
         type: "error",
-        message: "Please enter a valid mobile number.",
+        message: "Please enter your mobile number.",
       });
       return;
     }
 
+    if (form.mobileNumber && !isValidPhoneNumber(form.mobileNumber)) {
+      setFeedback({
+        type: "error",
+        message: "Please enter a valid international mobile number.",
+      });
+      return;
+    }
     try {
       setIsLoading(true);
 
@@ -81,9 +93,10 @@ export default function ProfileForm() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          firstName: form.firstName.trim(),
-          lastName: form.lastName.trim(),
-          dob: form.dob,
+          firstName: trimmedFirst,
+          lastName: trimmedLast,
+          dob: form.dob.toISOString(),
+          dateOfBirth: form.dob.toISOString(),
           mobileNumber: form.mobileNumber,
         }),
       });
@@ -94,7 +107,10 @@ export default function ProfileForm() {
         throw new Error(data.message || "Failed to update profile");
       }
 
-      updateUser(form);
+      updateUser({
+        ...user, ...data.user,
+      });
+
       setFeedback({
         type: "success",
         message: "Profile updated successfully.",
@@ -106,7 +122,7 @@ export default function ProfileForm() {
         type: "error",
         message: err.message || "Something went wrong.",
       });
-    } finally { 
+    } finally {
       setIsLoading(false);
     }
   };
@@ -183,7 +199,7 @@ export default function ProfileForm() {
 
         <Button
           type="button"
-          variant="outline"
+          variant="outline"  disabled={isEditing} 
           onClick={() => {
             setIsEditing((prev) => !prev);
             setFeedback({ type: "", message: "" });
@@ -244,7 +260,7 @@ export default function ProfileForm() {
                 "flex items-center w-full justify-start text-left font-normal py-2.5 text-sm px-4 border border-zinc-200 focus-visible:outline-none focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl bg-white hover:bg-zinc-50 transition-colors h-10 sm:h-11",
                 !form.dob && "text-zinc-500",
                 !isEditing &&
-                  "opacity-60 bg-zinc-100 cursor-not-allowed pointer-events-none"
+                "opacity-60 bg-zinc-100 cursor-not-allowed pointer-events-none"
               )}
             >
               <CalendarIcon className="mr-3 h-4 w-4 text-zinc-500 shrink-0" />
@@ -308,9 +324,6 @@ export default function ProfileForm() {
             />
           </div>
 
-          <p className="text-xs text-zinc-500">
-            We will send a verification code to this number.
-          </p>
         </div>
 
         {/* Email Field */}
@@ -340,7 +353,7 @@ export default function ProfileForm() {
         )}
 
         {/* Save Actions */}
-        <div className="flex flex-col 2xs:flex-row items-stretch 2xs:items-center gap-2 sm:gap-4 mt-2 sm:mt-4 pt-4 border-t border-zinc-100 col-span-1 sm:col-span-2">
+        <div className="flex flex-col 2xs:flex-row items-stretch 2xs:items-center gap-2 sm:gap-4 mt-2 sm:mt-4 pt-4 border-t border-zinc-100 col-span-1 2xs:col-span-2">
           <Button
             disabled={isLoading || !isEditing}
             type="submit"
@@ -353,10 +366,9 @@ export default function ProfileForm() {
           <Button
             disabled={isLoading || !isEditing}
             type="button"
-            size="lg"
-            variant="ghost"
+            variant="outline"
             onClick={handleCancel}
-            className="text-zinc-500 hover:text-zinc-900 rounded-xl px-4 cursor-pointer"
+            className="h-10 px-5 rounded-xl border border-zinc-200/80 bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 font-medium text-sm transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </Button>

@@ -40,8 +40,12 @@ export default function SecurityForm() {
     e.preventDefault();
     setFeedback({ type: "", message: "" });
 
-    // Client-side quick checks
-    if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
+    // 1. Check for empty fields
+    if (
+      !form.currentPassword.trim() ||
+      !form.newPassword.trim() ||
+      !form.confirmPassword.trim()
+    ) {
       setFeedback({
         type: "error",
         message: "All password fields are required.",
@@ -49,6 +53,16 @@ export default function SecurityForm() {
       return;
     }
 
+    // 2. Prevent using identical current & new password
+    if (form.currentPassword === form.newPassword) {
+      setFeedback({
+        type: "error",
+        message: "New password cannot be the same as your current password.",
+      });
+      return;
+    }
+
+    // 3. Confirm password match
     if (form.newPassword !== form.confirmPassword) {
       setFeedback({
         type: "error",
@@ -57,6 +71,7 @@ export default function SecurityForm() {
       return;
     }
 
+    // 4. Password complexity check (min 8 chars, 1 letter, 1 number)
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
     if (!passwordRegex.test(form.newPassword)) {
       setFeedback({
@@ -115,14 +130,18 @@ export default function SecurityForm() {
             type="button"
             variant="outline"
             onClick={() => {
-              setIsEditing((prev) => !prev);
-              setFeedback({ type: "", message: "" });
+              if (isEditing) {
+                handleCancel();
+              } else {
+                setIsEditing(true);
+                setFeedback({ type: "", message: "" });
+              }
             }}
             className="w-fit border-none hover:bg-emerald-50 cursor-pointer flex items-center gap-2"
           >
             <Pencil className="h-4 w-4 text-emerald-700" />
             <span className="text-sm font-semibold text-emerald-700">
-              {isEditing ? "Editing" : "Edit"}
+              {isEditing ? "Cancel" : "Edit"}
             </span>
           </Button>
         </div>
@@ -261,12 +280,11 @@ export default function SecurityForm() {
             Update Password
           </Button>
           <Button
-            disabled={!isEditing || isLoading}
+            disabled={isLoading || !isEditing}
             type="button"
-            size="lg"
-            variant="ghost"
+            variant="outline"
             onClick={handleCancel}
-            className="text-zinc-500 hover:text-zinc-900 rounded-xl px-4 cursor-pointer"
+            className="h-10 px-5 rounded-xl border border-zinc-200/80 bg-white hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 font-medium text-sm transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </Button>
