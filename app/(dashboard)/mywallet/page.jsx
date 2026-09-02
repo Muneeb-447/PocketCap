@@ -23,6 +23,7 @@ import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 export default function WalletDashboard() {
   const {  totalIncome,  activeWallets, allocatedFunds,unallocatedFunds } = useFilteredFinance();
   const [isMounted, setIsMounted] = useState(false);
+  const archiveWallet = useFinanceStore(state=>state.archiveWallet)
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
@@ -30,26 +31,8 @@ export default function WalletDashboard() {
     setIsMounted(true);
   }, []);
 
-  const wallets = useFinanceStore((state) => state.wallets);
-  const incomeSources = useFinanceStore((state) => state.incomeSources);
   const updateWallet = useFinanceStore((state) => state.updateWallet);
-  // const totalSavings = useFinanceStore((state) => state.totalSavings || 0);
-  const getMonthlySpendings = useFinanceStore(state => state.getMonthlySpendings)
-  const monthlySpendings = getMonthlySpendings()
- 
-  // const activeWallets = wallets.filter((w) => !w.isArchive);
-
-  // const allocatedFunds = activeWallets.reduce(
-  //   (sum, wallet) => sum + (Number(wallet.balance) || 0),
-  //   0
-  // );
   
-  // const totalIncome = incomeSources.reduce(
-  //   (sum, source) => sum + (Number(source.amount) || 0),
-  //   0
-  // );
-
-  // const unallocatedFunds = totalIncome - allocatedFunds - totalSavings - monthlySpendings;
 
   const handleDeleteWallet = async (walletId) => {
     const isConfirmed = window.confirm(
@@ -63,7 +46,7 @@ export default function WalletDashboard() {
       });
 
       if (!res.ok) throw new Error("Failed to delete wallet");
-      updateWallet(walletId);
+      archiveWallet(walletId);
     } catch (error) {
       console.error(error);
       alert("Could not delete the wallet. Please try again.");
@@ -80,63 +63,61 @@ export default function WalletDashboard() {
         <div className="absolute top-1/2 left-10 sm:left-15 w-64 sm:w-96 h-64 sm:h-96 bg-emerald-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
         {/* Responsive Grid: Stacks vertically up to 768px, splits to 3 columns from md upwards */}
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 md:divide-x md:divide-zinc-100">
+        <div className="relative z-10 flex flex-wrap gap-x-5 xs:gap-0 xs:flex-nowrap justify-between ">
 
           {/* 1. Total Income */}
-          <div className="min-w-0 flex flex-col justify-between md:pr-4 lg:pr-6 xl:pr-8">
-            <h2 className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+          <div className="min-w-0 flex flex-col justify-between md:pr-4 lg:pr-6 xl:pr-8 pt-3 md:pt-0">
+            <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
               <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="truncate">Total Income</span>
             </h2>
             <div className="my-0.5 min-w-0">
               <h1
-                suppressHydrationWarning
-                className="text-2xl sm:text-[27px] md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-900 tracking-tight leading-tight tabular-nums break-words"
+                className="font-bold text-xl sm:text-[22px] md:text-[27px] lg:text-3xl xl:text-4xl
+                text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word"
               >
                 {formatSmartCurrency(totalIncome, symbol || "$")}
               </h1>
             </div>
-            <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 truncate hidden lg:inline">
+            <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 truncate hidden md:inline">
               Received this month
             </p>
           </div>
 
           {/* 2. Ready to Allocate */}
-          <div className="pt-3 md:pt-0 border-t border-zinc-100 md:border-t-0 md:px-4 lg:px-6 xl:px-8 min-w-0 flex flex-col justify-between">
-            <h2 className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-500" />
+          <div className="pt-3 md:pt-0 border-t border-zinc-100 2xs:border-t-0 md:px-4 lg:px-6 xl:px-8 min-w-0 flex flex-col justify-between">
+            <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-zinc-400" />
               <span className="truncate hidden lg:inline">Ready to Allocated</span>
-              <span className="truncate inline lg:hidden">Unallocate</span>
+              <span className="truncate inline lg:hidden">Unallocated</span>
             </h2>
             <div className="my-0.5 min-w-0">
               <h1
-                suppressHydrationWarning
-                className="text-2xl  md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words"
+                className="text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word"
               >
                 {formatSmartCurrency(unallocatedFunds, symbol || "$")}
               </h1>
             </div>
-            <span className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden lg:inline">
+            <span className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden md:inline">
               Assign these funds
             </span>
           </div>
 
           {/* 3. Allocated Budget */}
-          <div className="pt-3 md:pt-0 border-t border-zinc-100 md:border-t-0 md:pl-4 lg:pl-6 xl:pl-8 min-w-0 flex flex-col justify-between">
-            <h2 className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
-              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-500" />
+          <div className="pt-3 md:pt-0 border-t border-zinc-100 2xs:border-t-0 md:pl-4 lg:pl-6 xl:pl-8 min-w-0 flex flex-col justify-between">
+            <h2 className="flex items-center gap-1.5 text-[10px]  md:text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-1.5 truncate">
+              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-zinc-400" />
               <span className="truncate hidden lg:inline">Allocated Budget</span>
               <span className="truncate inline lg:hidden">Allocated</span>
             </h2>
             <div className="my-0.5 min-w-0">
               <h1
-                suppressHydrationWarning
-                className="text-2xl  md:text-xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums break-words"
+                className="text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold text-zinc-800 tracking-tight leading-tight tabular-nums wrap-break-word"
               >
                 {formatSmartCurrency(allocatedFunds, symbol || "$")}
               </h1>
             </div>
-            <p className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden lg:inline">
+            <p className="text-[11px] sm:text-xs font-medium text-zinc-400 truncate hidden md:inline">
               Across all envelopes
             </p>
           </div>

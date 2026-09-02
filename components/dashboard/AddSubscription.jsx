@@ -24,6 +24,7 @@ import DataLoader from "../DataLoader";
 import { Feedback } from "../comp/Feedback";
 import { format, addYears } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
+import { syncAndProcessSubscriptions } from "../DataLoader";
 import {
     Popover,
     PopoverContent,
@@ -104,15 +105,16 @@ export default function AddSubscription({ trigger }) {
             const data = await res.json();
 
             if (!res.ok) {
-                setError(data.message || "Failed to save subscription");
-                throw new Error(data.message || "Failed to save subscription");
-            }
+      setError(data.message || "Failed to save subscription");
+      return; // Return early instead of throwing
+    }
 
             // Success cleanup
             setForm({ name: "", amount: "", walletId: "", frequency: "monthly", nextDueDate: null });
             setError("");
 
             addSubscription(data.subscription);
+            await syncAndProcessSubscriptions();
             setIsOpen(false);
 
         } catch (err) {

@@ -35,7 +35,7 @@ import { Feedback } from "../comp/Feedback";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { useFilteredFinance } from "@/hooks/useFilteredFinance";
 import { CURRENCY_SYMBOLS } from "../setting/options";
-
+import { syncAndProcessSubscriptions } from "../DataLoader";
 export default function EditSubscriptionModal({ source, onClose }) {
     const { activeWallets } = useFilteredFinance();
 
@@ -137,10 +137,13 @@ export default function EditSubscriptionModal({ source, onClose }) {
 
             const data = await res.json();
             if (!res.ok) {
-                throw new Error(data.message || "Failed to save subscription");
+                 setError(data.message || "Failed to edit subscription");
+      return; // Return early instead of throwing
             }
 
             updateSubscription(data.subscription);
+                        await syncAndProcessSubscriptions();
+            
             onClose();
 
         } catch (error) {

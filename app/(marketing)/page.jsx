@@ -1,3 +1,34 @@
+
+export const metadata = {
+  title: "PocketCap — Master Your Cashflow, Subscriptions & Savings",
+  description:
+    "Take control of your wealth with PocketCap. Track recurring subscriptions, visualize cash flow trends, and allocate savings with clarity—all in one place.",
+  openGraph: {
+    title: "PocketCap — Master Your Cashflow, Subscriptions & Savings",
+    description:
+      "Take control of your wealth with PocketCap. Track recurring subscriptions, visualize cash flow trends, and allocate savings with clarity.",
+    url: "https://pocketcap.app", // Replace with your production URL
+    siteName: "PocketCap",
+    images: [
+      {
+        url: "/og-image.png", // Recommended: 1200x630px preview image
+        width: 1200,
+        height: 630,
+        alt: "PocketCap Finance Dashboard Preview",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PocketCap — Master Your Cashflow, Subscriptions & Savings",
+    description:
+      "Effortless personal finance tracking with wallet allocations and automated subscription management.",
+    images: ["/og-image.png"],
+  },
+};
+
 import { Button } from "@/components/ui/button"
 import { Utensils, Sparkles, FileX } from "lucide-react";
 import { ArrowRight, Play } from "lucide-react";
@@ -7,7 +38,6 @@ import { StatsBanner } from "@/components/comp/StatisticsBanner";
 import { FeaturesGrid } from "@/components/comp/FeatureCards";
 import { BsArrowRight } from "react-icons/bs";
 import { MdOutlineArrowRightAlt } from "react-icons/md";
-import { TestimonialsSection } from "@/components/comp/Reviews";
 import PaymentCard from "@/components/comp/PaymentCard";
 import { Footer } from "@/components/comp/Footer";
 import { FAQsection } from "@/components/comp/FAQsection"

@@ -109,7 +109,7 @@ export default function SavingsCards() {
         return (
           <Card
             key={goal._id}
-            className="border-zinc-200/80 shadow-xs hover:shadow-md transition-all duration-200 rounded-2xl overflow-hidden bg-white flex flex-col justify-between"
+            className="border-zinc-200/80 shadow-xs transition-all duration-200 rounded-2xl overflow-hidden bg-white flex flex-col justify-between group"
           >
             <CardContent className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
               <div>

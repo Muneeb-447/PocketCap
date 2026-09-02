@@ -11,7 +11,7 @@ export default function DataLoader() {
   const setTransactions = useFinanceStore((state) => state.setTransactions);
   const setSubscriptions = useFinanceStore((state) => state.setSubscriptions);
   const setSavingsCards = useFinanceStore((state) => state.setSavingsCards);
-  const setSavingsTransactions = useFinanceStore(state=>state.setSavingsTransactions)
+  const setSavingsTransactions = useFinanceStore((state) => state.setSavingsTransactions);
   const setUser = useFinanceStore((state) => state.setUser);
 
   useEffect(() => {
@@ -23,8 +23,8 @@ export default function DataLoader() {
         const todayStr = new Date().toISOString().split("T")[0];
         const lastRun = localStorage.getItem("last_subscription_process_date");
 
-        // 1. Process subscriptions FIRST (Only once per day)
-        // if (lastRun !== todayStr) {
+        // 1. Process subscriptions ONCE per day on boot
+        if (lastRun !== todayStr) {
           try {
             const processRes = await fetch("/api/subscriptions/process", {
               method: "POST",
@@ -34,11 +34,11 @@ export default function DataLoader() {
             }
           } catch (err) {
             console.error("Subscription process error:", err);
-          // }
+          }
         }
 
-        // 2. Fetch fresh, synchronized data AFTER processing completes
-        const [walletsRes, incomeRes, txRes, subsRes, savRes, userRes , savTxRes] =
+        // 2. Fetch all fresh synced data
+        const [walletsRes, incomeRes, txRes, subsRes, savRes, userRes, savTxRes] =
           await Promise.all([
             fetch("/api/wallet"),
             fetch("/api/income"),
@@ -75,7 +75,7 @@ export default function DataLoader() {
         }
         if (savTxRes.ok) {
           const savTxData = await savTxRes.json();
-          setSavingsTransactions(savTxData.savingsTransactions || null);
+          setSavingsTransactions(savTxData.savingsTransactions || []);
         }
       } catch (error) {
         console.error("DataLoader error:", error);
@@ -94,4 +94,29 @@ export default function DataLoader() {
   ]);
 
   return null;
+}
+
+export async function syncAndProcessSubscriptions() {
+  try {
+    // 1. Process pending subscriptions
+    await fetch("/api/subscriptions/process", { method: "POST" });
+
+    // 2. Fetch fresh wallets and transactions to reflect balance adjustments
+    const [walletsRes, txRes] = await Promise.all([
+      fetch("/api/wallet"),
+      fetch("/api/transaction?limit=50&page=1"),
+    ]);
+
+    if (walletsRes.ok) {
+      const wData = await walletsRes.json();
+      useFinanceStore.getState().setWallets(wData.wallets || []);
+    }
+
+    if (txRes.ok) {
+      const txData = await txRes.json();
+      useFinanceStore.getState().setTransactions(txData.transactions || []);
+    }
+  } catch (error) {
+    console.error("Failed to sync and process subscriptions:", error);
+  }
 }

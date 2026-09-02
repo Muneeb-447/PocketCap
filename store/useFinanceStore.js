@@ -76,10 +76,14 @@ const useFinanceStore = create(
           ),
         })),
 
-      // removeWallet: (walletId) =>
-      //   set((state) => ({
-      //     wallets: state.wallets.filter((w) => w._id !== walletId),
-      //   })),
+      archiveWallet: (walletId) =>
+        set((state) => ({
+          wallets: state.wallets.map((w) =>
+            String(w._id) === String(walletId)
+              ? { ...w, isArchive: true }
+              : w
+          ),
+        })),
 
       // ==========================================
       // 4. INCOME ACTIONS
@@ -119,6 +123,7 @@ const useFinanceStore = create(
             (tx) => String(tx._id) !== String(transactionId)
           ),
         })),
+
       // ==========================================
       // 6. SUBSCRIPTION ACTIONS
       // ==========================================
@@ -176,45 +181,8 @@ const useFinanceStore = create(
         })),
 
       // ==========================================
-      // 8. DYNAMIC CALCULATORS & GETTERS
+      // 8. DYNAMIC CALCULATORS & GETTERS (Unique)
       // ==========================================
-      getActiveWallets: () => {
-        return (get().wallets || []).filter((wallet) => wallet && wallet.isArchive === false);
-      },
-
-      getTotalAllocated: () => {
-        const activeWallets = get().getActiveWallets();
-        return activeWallets.reduce((acc, wallet) => acc + (wallet.balance || 0), 0);
-      },
-
-      getTotalIncome: () => {
-        const sources = get().incomeSources || [];
-        return sources.reduce((acc, source) => acc + (source.amount || 0), 0);
-      },
-
-      getTotalSpendings: () => {
-        const transactions = get().transactions || [];
-        return transactions.reduce((acc, transaction) => acc + (Number(transaction.amount) || 0), 0);
-      },
-
-      getUnallocatedFunds: () => {
-        const totalIncome = get().getTotalIncome();
-        const totalAllocated = get().getTotalAllocated();
-        const totalSavings = get().totalSavings || 0;
-        return totalIncome - totalAllocated - totalSavings;
-      },
-
-      getAllocatedSavings: () => {
-        return (get().savingsCards || []).reduce(
-          (acc, card) => acc + (card.savedAmount || 0),
-          0
-        );
-      },
-
-      getUnallocatedSavings: () => {
-        return (get().totalSavings || 0) - get().getAllocatedSavings();
-      },
-
       getTotalSavingsTarget: () => {
         return (get().savingsCards || []).reduce(
           (acc, card) => acc + (card.targetAmount || 0),
@@ -237,61 +205,6 @@ const useFinanceStore = create(
           }
           return acc + normalizedMonthlyAmount;
         }, 0);
-      },
-
-      getTotalSavingsBalance: () => {
-        const transactions = get().savingsTransactions || [];
-        return transactions.reduce((acc, t) => {
-          const amount = Number(t.amount) || 0;
-          return t.type === "addition" ? acc + amount : acc - amount;
-        }, 0);
-      },
-
-      // --- FILTERED SELECTORS FOR DASHBOARD ---
-
-      // Returns transactions matching the selected month, year, and category
-      getFilteredTransactions: () => {
-        const { transactions = [], selectedMonth, selectedYear, selectedCategory } = get();
-
-        return transactions.filter((transaction) => {
-          const tDate = new Date(transaction.date || transaction.createdAt);
-          const matchesMonth =
-            selectedMonth === "all" || tDate.getMonth() === Number(selectedMonth);
-          const matchesYear =
-            selectedYear === "all" || tDate.getFullYear() === Number(selectedYear);
-          const matchesCategory =
-            selectedCategory === "all" ||
-            (transaction.category || "").toLowerCase() === selectedCategory.toLowerCase();
-
-          return matchesMonth && matchesYear && matchesCategory;
-        });
-      },
-
-      // Monthly/Filtered Spendings computed from transactions
-      getMonthlySpendings: () => {
-        const filtered = get().getFilteredTransactions();
-        return filtered
-          .filter((tx) => (tx.type ? tx.type === "expense" : true))
-          .reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
-      },
-
-      // Monthly/Filtered Savings computed from the savingsTransactions ledger
-      getMonthlySavings: () => {
-        const { savingsTransactions = [], selectedMonth, selectedYear } = get();
-
-        return savingsTransactions
-          .filter((t) => {
-            const tDate = new Date(t.date || t.createdAt);
-            const matchesMonth =
-              selectedMonth === "all" || tDate.getMonth() === Number(selectedMonth);
-            const matchesYear =
-              selectedYear === "all" || tDate.getFullYear() === Number(selectedYear);
-            return matchesMonth && matchesYear;
-          })
-          .reduce((acc, t) => {
-            const amount = Number(t.amount) || 0;
-            return t.type === "addition" ? acc + amount : acc - amount;
-          }, 0);
       },
     }),
     {

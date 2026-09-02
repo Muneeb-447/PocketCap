@@ -31,7 +31,6 @@ import DataLoader from "@/components/DataLoader";
 import EditSubscriptionModal from "@/components/dashboard/EditSubscriptionModal";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "@/components/setting/options";
-
 export default function TransactionsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -64,22 +63,22 @@ export default function TransactionsPage() {
     (sub.name || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Initial fetch for transaction history
-  useEffect(() => {
-    const fetchAllTransactions = async () => {
-      try {
-        const res = await fetch("/api/transaction?limit=50&page=1");
-        if (res.ok) {
-          const data = await res.json();
-          setTransactions(data.transactions || []);
-        }
-      } catch (error) {
-        console.error("Failed to fetch full transactions list:", error);
-      }
-    };
+  // // Initial fetch for transaction history
+  // useEffect(() => {
+  //   const fetchAllTransactions = async () => {
+  //     try {
+  //       const res = await fetch("/api/transaction?limit=50&page=1");
+  //       if (res.ok) {
+  //         const data = await res.json();
+  //         setTransactions(data.transactions || []);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to fetch full transactions list:", error);
+  //     }
+  //   };
 
-    fetchAllTransactions();
-  }, [setTransactions]);
+  //   fetchAllTransactions();
+  // }, [setTransactions]);
 
   // Pagination loader
   const loadMoreTransactions = async () => {
@@ -171,7 +170,6 @@ export default function TransactionsPage() {
     params.set("tab", val);
     router.replace(`?${params.toString()}`, { scroll: false });
   };
-
   return (
     <div className="flex flex-col px-3 sm:px-4 md:px-6 py-4 sm:py-6 gap-4 sm:gap-6 md:gap-8 max-w-7xl mx-auto w-full min-w-0">
       <DataLoader />
@@ -239,9 +237,10 @@ export default function TransactionsPage() {
                 ) : (
                   filteredRecent.map((tx) => {
                     const walletId = tx.wallet?._id || tx.wallet;
-                    const walletName =
-                      wallets.find((w) => String(w._id) === String(walletId))?.cardName ||
-                      tx.wallet?.cardName || "Unknown Wallet";
+
+                    const wallet = wallets.find((w) => String(w._id) === String(walletId));
+                    const walletName = wallet?.cardName || tx.wallet?.cardName || "Unknown Wallet";
+
                     return (
                       <TableRow key={tx._id} className="border-zinc-100 group">
 
@@ -364,11 +363,10 @@ export default function TransactionsPage() {
                   </TableRow>
                 ) : (
                   filteredSubscriptions.map((sub) => {
-                    const subWalletId = sub.wallet?._id || sub.wallet;
-                    const walletName =
-                      wallets.find((w) => String(w._id) === String(subWalletId))?.cardName ||
-                      sub.wallet?.cardName ||
-                      "Unknown Wallet";
+                    const walletId = sub.wallet?._id || sub.wallet;
+                    const wallet = wallets.find((w) => String(w._id) === String(walletId));
+                    const walletName = wallet?.cardName || sub.wallet?.cardName || "Unknown Wallet";
+
                     return (
                       <TableRow key={sub._id} className="border-zinc-100 group">
                         <TableCell className="font-medium py-2.5 sm:py-3 md:py-4 px-2.5 sm:px-4">
@@ -382,13 +380,15 @@ export default function TransactionsPage() {
                                 {sub.name}
                               </span>
                               <div className="flex items-center gap-1.5">
+                                {sub.status !== "cancelled" &&
                                 <Badge
                                   variant="secondary"
                                   className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider px-1.5 py-0 w-fit shrink-0 ${sub.dueIn <= 3 ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
                                     }`}
                                 >
-                                  {sub.dueIn <= 1 ? "Due Soon" : `In ${sub.dueIn}d`}
+                                  {`In ${sub.dueIn}d`}
                                 </Badge>
+                  }
                                 {/* Mobile-only frequency tag */}
                                 <span className="text-[10px] text-zinc-400 md:hidden capitalize truncate">
                                   • {sub.frequency}

@@ -36,9 +36,6 @@ const chartConfig = {
   },
 }
 
-const formatCompactCurrency = (value , symbol) => {
-  return formatCurrency(value, symbol)
-}
 
 const BarChart = () => {
   const transactions = useFinanceStore((state) => state.transactions) || []
@@ -58,9 +55,12 @@ const BarChart = () => {
 
       const targetMonth = d.getMonth()
       const targetYear = d.getFullYear()
-      const monthLabel = d.toLocaleDateString("en-US", { month: "short" }) // "Mar", "Apr", etc.
+      const monthLabel = d.toLocaleDateString("en-US", { month: "short" })
 
-      // 1. Calculate Monthly Expenses
+      // End of this target month (used for the recurring cutoff)
+      const targetMonthEnd = new Date(targetYear, targetMonth + 1, 0, 23, 59, 59, 999)
+
+      // 1. Calculate Monthly Expenses (Strictly events that happened in this month)
       const monthlyExpenses = transactions
         .filter((t) => {
           const rawDate = t.date || t.createdAt
@@ -74,20 +74,17 @@ const BarChart = () => {
         })
         .reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
 
-      // 2. Calculate Monthly Income
+      // 2. Calculate Monthly Income (Active recurring sources created on or before this month)
       const monthlyIncome = incomeSources
         .filter((inc) => {
           const rawDate = inc.date || inc.createdAt
-          if (!rawDate) return false
+          if (!rawDate) return true // Legacy items without date persist across all periods
           const incDate = new Date(rawDate)
-          return (
-            incDate.getMonth() === targetMonth &&
-            incDate.getFullYear() === targetYear
-          )
+          return incDate <= targetMonthEnd
         })
         .reduce((sum, inc) => sum + (Number(inc.amount) || 0), 0)
 
-      // 3. Calculate Net Monthly Savings (Additions - Deductions)
+      // 3. Calculate Net Monthly Savings (Strictly events that happened in this month)
       const monthlySavings = savingsTransactions
         .filter((s) => {
           const rawDate = s.date || s.createdAt
@@ -107,7 +104,7 @@ const BarChart = () => {
         month: monthLabel,
         income: monthlyIncome,
         expenses: monthlyExpenses,
-        savings: Math.max(0, monthlySavings), // Prevent negative bar rendering
+        savings: Math.max(0, monthlySavings),
       })
     }
 

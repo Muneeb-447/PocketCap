@@ -16,7 +16,6 @@ import useFinanceStore from "@/store/useFinanceStore";
 import { Target, Minus } from "lucide-react";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 import { formatCurrency } from "@/hooks/formatSmartCurrency";
-
 export default function RemoveFundsModal({ goalName, amountSaved, goalId }) {
     const [amount, setAmount] = useState("");
     const [isOpen, setIsOpen] = useState(false);
@@ -24,20 +23,33 @@ export default function RemoveFundsModal({ goalName, amountSaved, goalId }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const user = useFinanceStore((state) => state.user);
-  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
+    const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
-    const handleRemoveFunds = async (id, amount) => {
-        const amountToRemove = Number(amount);
+    const handleRemoveFunds = async (e) => {
+        e?.preventDefault();
+        const amountToRemove = parseFloat(amount);
 
-        if (!amount || !Number.isFinite(amountToRemove) || amountToRemove <= 0) {
-            setError("Please enter a valid amount.");
+        // 1. Basic positive number validation
+        if (!amount || isNaN(amountToRemove) || amountToRemove <= 0) {
+            setError("Please enter a valid amount greater than zero.");
+            return;
+        }
+
+        // 2. Upper-bound check: prevent withdrawing more than currently saved in this goal
+        if (amountToRemove > (amountSaved ?? 0)) {
+            setError(
+                `Cannot remove more than the saved balance of ${formatCurrency(
+                    amountSaved ?? 0,
+                    symbol
+                )}.`
+            );
             return;
         }
 
         try {
             setError("");
             setIsSubmitting(true);
-            const res = await fetch(`/api/savings/removefunds?id=${id}`, {
+            const res = await fetch(`/api/savings/removefunds?id=${goalId}`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json"
@@ -91,33 +103,36 @@ export default function RemoveFundsModal({ goalName, amountSaved, goalId }) {
                 </DialogHeader>
 
                 <Feedback feedback={error} />
-
-                <div className="grid gap-2">
-                    <Label className="text-zinc-700 font-medium">
-                        Amount <span className="text-xs text-zinc-500">({formatCurrency(amountSaved ?? 0, symbol)} saved)</span>
-                    </Label>
-                    <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
-                        <Input
-                            type="number"
-                            placeholder="0.00"
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
-                            className="pl-8 py-5 border-zinc-300 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold w-full"
-                        />
+                <form onSubmit={handleRemoveFunds}>
+                    <div className="grid gap-2">
+                        <Label className="text-zinc-700 font-medium">
+                            Amount <span className="text-xs text-zinc-500">({formatCurrency(amountSaved ?? 0, symbol)} saved)</span>
+                        </Label>
+                        <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
+                            <Input
+                                type="number"
+                                placeholder="0.00"
+                                value={amount}
+                                onChange={(e) => {
+                                    setAmount(e.target.value);
+                                    if (error) setError("");
+                                }}
+                                className="pl-8 py-5 border-zinc-300 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold w-full"
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <DialogFooter>
-                    <Button
-                        type="button"
-                        disabled={isSubmitting}
-                        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl py-6 text-base font-medium"
-                        onClick={() => handleRemoveFunds(goalId, amount)}
-                    >
-                        {isSubmitting ? "Removing..." : "Confirm Transfer"}
-                    </Button>
-                </DialogFooter>
+                    <DialogFooter>
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="w-full bg-red-600 hover:bg-red-700 text-white rounded-xl h-11 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                        >
+                            {isSubmitting ? "Removing..." : "Confirm Removal"}
+                        </Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     );

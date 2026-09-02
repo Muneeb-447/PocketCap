@@ -40,36 +40,42 @@ export default function AddGoalModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-const user = useFinanceStore((state) => state.user);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
-  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "PiggyBank", targetDate: null })
+  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "piggybank", targetDate: null })
 
   const handleSubmit = async (e) => {
-    e.preventDefault() 
+    e.preventDefault()
     setError("")
 
     if (!form.name || !form.targetAmount || !form.targetDate) {
       setError("Please fill in all required fields.");
-      setIsSubmitting(false);
       return;
     }
-    if (Number(form.targetAmount) <= 0) {
+    const amountNumber = parseFloat(form.targetAmount);
+
+    if (isNaN(amountNumber) || amountNumber <= 0) {
       setError("Target amount must be greater than zero.");
-      setIsSubmitting(false);
       return;
     }
+
 
     try {
       setIsSubmitting(true)
       const res = await fetch("/api/savings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          name: form.name.trim(),
+          targetAmount: amountNumber,
+          targetDate: form.targetDate.toISOString(),
+        }),
       });
 
       const data = await res.json();
-      console.log(data)
 
       if (!res.ok) {
         throw new Error(data.message || "Failed to create savings goal");
@@ -83,7 +89,7 @@ const user = useFinanceStore((state) => state.user);
         name: "",
         targetAmount: "",
         targetDate: null,
-        categoryIcon: "PiggyBank"
+        categoryIcon: "piggybank"
       });
       setIsOpen(false);
 
@@ -220,7 +226,7 @@ const user = useFinanceStore((state) => state.user);
 
             <div className="grid gap-2 ">
               <Label className="text-zinc-700 font-medium">Target Date</Label>
-              <Popover>
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger
                   className={cn(
                     "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
@@ -234,7 +240,16 @@ const user = useFinanceStore((state) => state.user);
                   <Calendar
                     mode="single"
                     selected={form.targetDate}
-                    onSelect={(newDate) => setForm(prev => ({ ...prev, targetDate: newDate }))}
+                    onSelect={(newDate) => {
+                      setForm((prev) => ({ ...prev, targetDate: newDate || null }));
+                      setIsCalendarOpen(false);
+                      if (error) setError("");
+                    }}
+                    disabled={(date) => {
+                      const yesterday = new Date();
+                      yesterday.setHours(0, 0, 0, 0);
+                      return date < yesterday;
+                    }}
                     initialFocus
                     className="rounded-xl"
                   />

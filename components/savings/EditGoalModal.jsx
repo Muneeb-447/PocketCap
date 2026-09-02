@@ -36,44 +36,65 @@ import { CURRENCY_SYMBOLS } from "../setting/options";
 export default function EditGoalModal({ source, onClose }) {
     // 2. Pull the update function from Zustand instead of add
     const updateSavingsCard = useFinanceStore((state) => state.updateSavingsCard);
-
+    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const user = useFinanceStore((state) => state.user);
-  const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
+    const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
     const [form, setForm] = useState({
         name: "",
         targetAmount: "",
-        categoryIcon: "PiggyBank",
+        categoryIcon: "piggybank",
         targetDate: null
     });
 
     useEffect(() => {
-        if (source) {
-            setForm({
-                name: source.name || "",
-                targetAmount: source.targetAmount || "",
-                categoryIcon: source.categoryIcon || "PiggyBank",
-                targetDate: source.targetDate ? new Date(source.targetDate) : null,
-            });
-        }
-    }, [source]);
+  if (source) {
+    setForm({
+      name: source.name || "",
+      targetAmount: source.targetAmount !== undefined ? String(source.targetAmount) : "",
+      categoryIcon: source.categoryIcon?.toLowerCase() || "piggybank",
+      targetDate: source.targetDate ? new Date(source.targetDate) : null,
+    });
+    // Clear any previous submission errors
+    setError("");
+  }
+}, [source]);
 
     const handleEdit = async (e) => {
         e.preventDefault();
         setError("");
 
-        const trimmedName = form.name.trim();
-    const numericTargetAmount = Number(form.targetAmount);
-        if (!form.name || !form.targetAmount || !form.targetDate) {
-            setError("Please fill in all required fields.");
-            return;
-        }
-        if (isNaN(numericTargetAmount) || numericTargetAmount <= 0) {
-        setError("Target amount must be greater than zero.");
-        return;
-    }
+       // 1. Sanitize values
+  const trimmedName = form.name.trim();
+  const numericTargetAmount = parseFloat(form.targetAmount);
+
+  // 2. Validate required fields with trimmed name
+  if (!trimmedName || !form.targetAmount || !form.targetDate) {
+    setError("Please fill in all required fields.");
+    return;
+  }
+
+  // 3. Numeric validation
+  if (isNaN(numericTargetAmount) || numericTargetAmount <= 0) {
+    setError("Target amount must be greater than zero.");
+    return;
+  }
+
+  // 4. No-Op Check: Prevent unnecessary API requests if nothing was changed
+  const originalDate = source?.targetDate ? new Date(source.targetDate).toISOString() : null;
+  const newDate = form.targetDate ? form.targetDate.toISOString() : null;
+  if (
+    source &&
+    trimmedName === source.name &&
+    numericTargetAmount === Number(source.targetAmount) &&
+    form.categoryIcon === (source.categoryIcon?.toLowerCase() || "piggybank") &&
+    originalDate === newDate
+  ) {
+    onClose();
+    return;
+  }
 
         try {
             setIsSubmitting(true);
@@ -81,7 +102,12 @@ export default function EditGoalModal({ source, onClose }) {
             const res = await fetch(`/api/savings?id=${source._id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
+               body: JSON.stringify({
+        name: trimmedName,
+        targetAmount: numericTargetAmount,
+        categoryIcon: form.categoryIcon,
+        targetDate: newDate,
+      }),
             });
 
             const data = await res.json();
@@ -151,7 +177,7 @@ export default function EditGoalModal({ source, onClose }) {
                                     <SelectTrigger className="w-full py-5 rounded-xl border-zinc-200 focus:ring-emerald-600">
                                         <SelectValue placeholder="Select icon" />
                                     </SelectTrigger>
-                                    <SelectContent className="rounded-xl border-zinc-200 shadow-md max-h-60">
+                                    <SelectContent position="popper" sideOffset={4} className="rounded-xl border-zinc-200 shadow-md max-h-60">
                                         <SelectGroup>
                                             <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">Major Goals</SelectLabel>
                                             <SelectItem value="home">🏠 Real Estate</SelectItem>
@@ -187,7 +213,7 @@ export default function EditGoalModal({ source, onClose }) {
 
                         <div className="grid gap-2 ">
                             <Label className="text-zinc-700 font-medium">Target Date</Label>
-                            <Popover>
+                            <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                                 <PopoverTrigger
                                     className={cn(
                                         "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
@@ -201,7 +227,16 @@ export default function EditGoalModal({ source, onClose }) {
                                     <Calendar
                                         mode="single"
                                         selected={form.targetDate}
-                                        onSelect={(newDate) => setForm(prev => ({ ...prev, targetDate: newDate }))}
+                                        onSelect={(newDate) => {
+                                            setForm((prev) => ({ ...prev, targetDate: newDate || null }));
+                                            setIsCalendarOpen(false);
+                                            if (error) setError("");
+                                        }}
+                                        disabled={(date) => {
+                                            const yesterday = new Date();
+                                            yesterday.setHours(0, 0, 0, 0);
+                                            return date < yesterday;
+                                        }}
                                         initialFocus
                                         className="rounded-xl"
                                     />

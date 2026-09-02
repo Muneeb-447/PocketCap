@@ -18,8 +18,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "FinTrack | Expense Manager",
-  description: "Track your budget, mess dues, and daily expenses.",
+  title: "PocketCap | Expense Manager",
+  description: "Track cashflow, subscriptions, and savings in one unified dashboard.",
+  icons: {
+    icon: '/favicon.ico', // Points to public/my-custom-icon.png
+    
+    // You can also define other icon types (optional)
+    shortcut: '/shortcut-icon.png',
+    apple: '/apple-icon.png', // For iOS devices
+  },
 };
 
 export default function RootLayout({ children }) {

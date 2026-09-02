@@ -58,7 +58,7 @@ export async function GET(request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
-        const wallets = await Wallet.find({ user: dbUser._id, isArchive: { $ne: true } }).sort({ createdAt: -1 });
+        const wallets = await Wallet.find({ user: dbUser._id }).sort({ createdAt: -1 });
 
         return NextResponse.json({ wallets }, { status: 200 });
     } catch (error) {

@@ -4,6 +4,22 @@ import { SessionProvider } from "next-auth/react";
 import Navbar from '@/components/dashboard/DashboardTobBar'
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar"
 
+// app/dashboard/page.js
+export const metadata = {
+  title: "Dashboard",
+  description:
+    "Real-time overview of your total balance, active wallets, monthly cashflow, and upcoming bill obligations.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    title: "Dashboard | PocketCap",
+    description:
+      "Real-time overview of your total balance, active wallets, monthly cashflow, and upcoming bill obligations.",
+  },
+};
+
 export default function DashboardLayout({ children }) {
   return <>
 

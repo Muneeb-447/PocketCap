@@ -103,7 +103,7 @@ export function Navbar() {
 
             {/* Right Section: Notifications & User Profile */}
             <div className="flex gap-3 sm:gap-5 items-center justify-center shrink-0">
-                <div>
+                {/* <div>
                     <button
                         type="button"
                         aria-label="Notifications"
@@ -112,7 +112,7 @@ export function Navbar() {
                         <Bell className="h-5 w-5" />
                         <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
                     </button>
-                </div>
+                </div> */}
 
                 {/* User Profile Dropdown or Session Loading Skeleton */}
                 {status === "loading" ? (
