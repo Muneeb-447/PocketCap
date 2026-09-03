@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -31,7 +31,8 @@ import DataLoader from "@/components/DataLoader";
 import EditSubscriptionModal from "@/components/dashboard/EditSubscriptionModal";
 import { formatSmartCurrency } from "@/hooks/formatSmartCurrency";
 import { CURRENCY_SYMBOLS } from "@/components/setting/options";
-export default function TransactionsPage() {
+
+function TransactionsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "recent";
@@ -63,22 +64,6 @@ export default function TransactionsPage() {
     (sub.name || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // // Initial fetch for transaction history
-  // useEffect(() => {
-  //   const fetchAllTransactions = async () => {
-  //     try {
-  //       const res = await fetch("/api/transaction?limit=50&page=1");
-  //       if (res.ok) {
-  //         const data = await res.json();
-  //         setTransactions(data.transactions || []);
-  //       }
-  //     } catch (error) {
-  //       console.error("Failed to fetch full transactions list:", error);
-  //     }
-  //   };
-
-  //   fetchAllTransactions();
-  // }, [setTransactions]);
 
   // Pagination loader
   const loadMoreTransactions = async () => {
@@ -450,5 +435,13 @@ export default function TransactionsPage() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function TransactionsPage() {
+  return (
+    <Suspense fallback={<div className="p-6 max-w-7xl mx-auto text-zinc-400 text-sm">Loading transactions...</div>}>
+      <TransactionsContent />
+    </Suspense>
   );
 }
