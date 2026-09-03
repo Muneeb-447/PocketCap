@@ -198,7 +198,7 @@ export function EditeCategoryModal({ source, onClose }) {
                   name="balance"
                   value={form.balance}
                   onChange={handleChange}
-                  className="pl-7 sm:pl-8 py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl font-semibold text-xs sm:text-sm lg:text-[15px]"
+                  className="pl-12 py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl font-semibold text-xs sm:text-sm lg:text-[15px]"
                 />
               </div>
             </div>

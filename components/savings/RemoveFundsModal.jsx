@@ -121,7 +121,7 @@ export default function RemoveFundsModal({ goalName, amountSaved, goalId }) {
                     setAmount(e.target.value);
                     if (error) setError("");
                   }}
-                  className="pl-6 sm:pl-8 h-9 sm:h-11 border-zinc-300 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold :text-xs md:text-sm  placeholder:text-xs w-full"
+                  className="pl-12 h-9 sm:h-11 border-zinc-300 focus-visible:ring-red-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold :text-xs md:text-sm  placeholder:text-xs w-full"
                 />
               </div>
             </div>

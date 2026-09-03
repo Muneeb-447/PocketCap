@@ -174,7 +174,7 @@ export default function AddSubscription({ trigger }) {
                   <Input
                     type="number"
                     placeholder="0.00"
-                    className="pl-7 sm:pl-8 py-4 sm:py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2 text-xs sm:text-sm lg:text-[15px][appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
+                    className="pl-12 py-4 sm:py-5 border-zinc-200 rounded-xl focus-visible:ring-emerald-500 focus-visible:ring-2 text-xs sm:text-sm lg:text-[15px][appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
                     value={form.amount}
                     onChange={(e) => setForm({ ...form, amount: e.target.value })}
                   />

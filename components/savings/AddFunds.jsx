@@ -131,7 +131,7 @@ export default function AddFundsModal({ goalName, amountRemaining, goalId }) {
                     setAmount(e.target.value);
                     if (error) setError("");
                   }}
-                  className="pl-6 sm:pl-8 h-9 sm:h-11 border-zinc-300 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold text-xs md:text-sm placeholder:text-[12px] placeholder:sm:text-sm w-full"
+                  className="pl-12 h-9 sm:h-11 border-zinc-300 focus-visible:ring-emerald-600 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold text-xs md:text-sm placeholder:text-[12px] placeholder:sm:text-sm w-full"
                 />
               </div>
             </div>

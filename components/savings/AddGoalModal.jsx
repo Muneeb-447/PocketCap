@@ -144,7 +144,7 @@ export default function AddGoalModal() {
                     placeholder="0.00"
                     value={form.targetAmount}
                     onChange={(e) => setForm((prev) => ({ ...prev, targetAmount: e.target.value }))}
-                    className="pl-6 sm:pl-8 h-9 sm:h-11 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold text-[11px] sm:text-xs md:text-sm placeholder:text-[11px] placeholder:sm:text-xs"
+                    className="pl-12 h-9 sm:h-11 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold text-[11px] sm:text-xs md:text-sm placeholder:text-[11px] placeholder:sm:text-xs"
                   />
                 </div>
               </div>

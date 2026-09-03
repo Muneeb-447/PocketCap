@@ -128,7 +128,7 @@ export function AddIncomeModal() {
                   placeholder="0.00"
                   value={form.amount}
                   onChange={handleChange}
-                  className="pl-7 sm:pl-8 py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-xs sm:text-sm lg:text-[15px] font-semibold"
+                  className="pl-12 py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-xs sm:text-sm lg:text-[15px] font-semibold"
                 />
               </div>
             </div>
