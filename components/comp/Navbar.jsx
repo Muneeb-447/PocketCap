@@ -20,7 +20,7 @@ const Navbar = () => {
                     href="/"
                     className="font-bold text-xl text-emerald-600 tracking-tight shrink-0"
                 >
-                    FinTrack
+                    PocketCap
                 </Link>
 
                 {/* 2. Desktop Navigation (Hidden on mobile) */}
