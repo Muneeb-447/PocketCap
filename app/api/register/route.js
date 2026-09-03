@@ -78,10 +78,10 @@ export async function POST(request) {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
-      subject: "FinTrack - Verify Your Email",
+      subject: "PocketCap - Verify Your Email",
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; text-align: center;">
-          <h2>Welcome to FinTrack!</h2>
+          <h2>Welcome to PocketCap!</h2>
           <p>Please use the verification code below to activate your account.</p>
           <h1 style="font-size: 40px; letter-spacing: 5px; color: #059669;">${verifyCode}</h1>
           <p>This code will expire in 5 minutes.</p>

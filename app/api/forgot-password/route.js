@@ -44,14 +44,14 @@ export async function POST(request) {
 
     // 4. Draft Email
     const mailOptions = {
-      from: `"FinTrack Support" <${process.env.EMAIL_USER}>`,
+      from: `"PocketCap Support" <${process.env.EMAIL_USER}>`,
       to: user.email,
-      subject: "FinTrack - Password Reset Code",
+      subject: "PocketCap - Password Reset Code",
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e4e4e7; rounded: 16px;">
           <h2 style="color: #18181b; margin-bottom: 8px;">Reset Your Password</h2>
           <p style="color: #71717a; font-size: 14px; line-height: 1.5;">
-            We received a request to reset the password for your FinTrack account. Enter the 6-digit code below to proceed:
+            We received a request to reset the password for your PocketCap account. Enter the 6-digit code below to proceed:
           </p>
           <div style="margin: 24px 0; padding: 16px; background-color: #f4f4f5; text-align: center; border-radius: 12px;">
             <span style="font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #059669;">
