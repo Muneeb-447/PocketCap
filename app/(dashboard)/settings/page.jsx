@@ -58,7 +58,7 @@ function SettingsContent() {
         </div>
 
         {/* Content Area */}
-        <div className="bg-white p-4 sm:p-6 w-full min-h-[400px] rounded-2xl border border-zinc-200/80 shadow-xs">
+        <div className="bg-white p-4 sm:p-6 w-full min-h-100 rounded-2xl border border-zinc-200/80 shadow-xs">
           {activeTab === "profile" && (
             <div>
               <ProfileForm />
@@ -84,7 +84,7 @@ function SettingsContent() {
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<div className="w-full max-w-5xl mx-auto px-4 py-6 min-h-[400px]" />}>
+    <Suspense fallback={<div className="w-full max-w-5xl mx-auto px-4 py-6 min-h-100" />}>
       <SettingsContent />
     </Suspense>
   );

@@ -29,13 +29,12 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Target, Calendar as CalendarIcon, Plus, Plane, Laptop, Home, Car, PiggyBank } from "lucide-react";
+import { Target, Calendar as CalendarIcon, Plus } from "lucide-react";
 import useFinanceStore from "@/store/useFinanceStore";
 import { Feedback } from "../comp/Feedback";
 import { CURRENCY_SYMBOLS } from "../setting/options";
 
 export default function AddGoalModal() {
-
   const addSavingsCard = useFinanceStore((state) => state.addSavingsCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -44,11 +43,11 @@ export default function AddGoalModal() {
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
-  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "piggybank", targetDate: null })
+  const [form, setForm] = useState({ name: "", targetAmount: "", categoryIcon: "piggybank", targetDate: null });
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError("")
+    e.preventDefault();
+    setError("");
 
     if (!form.name || !form.targetAmount || !form.targetDate) {
       setError("Please fill in all required fields.");
@@ -61,9 +60,8 @@ export default function AddGoalModal() {
       return;
     }
 
-
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
       const res = await fetch("/api/savings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -81,10 +79,8 @@ export default function AddGoalModal() {
         throw new Error(data.message || "Failed to create savings goal");
       }
 
-      // Instantly inject the new card into your UI via Zustand!
       addSavingsCard(data.savingsCard);
 
-      // Reset the form and close the modal
       setForm({
         name: "",
         targetAmount: "",
@@ -98,143 +94,142 @@ export default function AddGoalModal() {
     } finally {
       setIsSubmitting(false);
     }
-
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => {
       setIsOpen(open);
       if (!open) setError("");
     }}>
-      {/* 1. The Trigger Button - Now Emerald */}
-      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-        <Plus className="w-4 h-4" />
+      {/* 1. The Trigger Button */}
+      <DialogTrigger className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-500 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+        <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         <span>New Goal</span>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
-        <DialogHeader>
-          {/* Target Icon - Now Emerald */}
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <Target className="w-5 h-5 text-emerald-500" />
-            Create Savings Goal
+      <DialogContent className="w-[calc(100%-2rem)] sm:max-w-106.25 p-4 sm:p-6 rounded-2xl border-zinc-200 shadow-xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-sm sm:text-base md:text-xl font-bold flex items-center gap-2">
+            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 shrink-0" />
+            <span>Create Savings Goal</span>
           </DialogTitle>
         </DialogHeader>
 
         <Feedback feedback={error} />
 
         <form onSubmit={handleSubmit}>
-
-          <div className="grid gap-5 py-4">
-
-            <div className="grid gap-2">
-              <Label htmlFor="goal-name" className="text-zinc-700 font-medium">
+          <div className="grid gap-2.5 sm:gap-4 py-2 sm:py-3">
+            <div className="grid gap-1 sm:gap-1.5">
+              <Label htmlFor="goal-name" className="text-[11px] sm:text-xs text-zinc-700 font-medium">
                 What are you saving for?
               </Label>
-              {/* Focus Ring - Now Emerald */}
               <Input
                 id="goal-name"
                 placeholder="e.g., MacBook Pro, Bali Vacation"
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-
-                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
+                className="h-9 sm:h-11 px-3 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl text-[11px] sm:text-xs md:text-sm placeholder:text-[11px] placeholder:sm:text-xs"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label className="text-zinc-700 font-medium">Target Amount</Label>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid gap-1 sm:gap-1.5">
+                <Label className="text-[11px] sm:text-xs text-zinc-700 font-medium">Target Amount</Label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
+                  <span className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 font-medium text-[11px] sm:text-xs">
+                    {symbol}
+                  </span>
                   <Input
                     type="number"
                     placeholder="0.00"
                     value={form.targetAmount}
                     onChange={(e) => setForm((prev) => ({ ...prev, targetAmount: e.target.value }))}
-                    className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold"
+                    className="pl-6 sm:pl-8 h-9 sm:h-11 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none font-semibold text-[11px] sm:text-xs md:text-sm placeholder:text-[11px] placeholder:sm:text-xs"
                   />
                 </div>
               </div>
 
-              <div className="grid gap-2">
-                <Label className="text-zinc-700 font-medium">Category Icon</Label>
+              <div className="grid gap-1 sm:gap-1.5">
+                <Label className="text-[11px] sm:text-xs text-zinc-700 font-medium">Category Icon</Label>
                 <Select
                   value={form.categoryIcon}
                   onValueChange={(val) =>
                     setForm((prev) => ({ ...prev, categoryIcon: val }))
                   }
                 >
-                  <SelectTrigger className="w-full h-11 rounded-xl border-zinc-200 focus:ring-emerald-600">
+                  <SelectTrigger className="w-full h-9 sm:h-11 px-2.5 sm:px-3 rounded-xl border-zinc-200 focus:ring-emerald-600 text-[11px] sm:text-xs md:text-sm">
                     <SelectValue placeholder="Select icon" />
                   </SelectTrigger>
 
                   <SelectContent
                     position="popper"
+                    sideOffset={4}
                     className="rounded-xl border-zinc-200 shadow-md max-h-60 z-50"
                   >
                     {/* Category 1: Major Goals */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                      <SelectLabel className="text-zinc-500 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
                         Major Goals
                       </SelectLabel>
-                      <SelectItem value="home">🏠 Real Estate</SelectItem>
-                      <SelectItem value="car">🚗 Vehicle</SelectItem>
-                      <SelectItem value="education">🎓 Education</SelectItem>
-                      <SelectItem value="wedding">💍 Wedding / Events</SelectItem>
-                      <SelectItem value="baby">🍼 Baby / Kids</SelectItem>
+                      <SelectItem value="home" className="text-[11px] sm:text-xs">🏠 Real Estate</SelectItem>
+                      <SelectItem value="car" className="text-[11px] sm:text-xs">🚗 Vehicle</SelectItem>
+                      <SelectItem value="education" className="text-[11px] sm:text-xs">🎓 Education</SelectItem>
+                      <SelectItem value="wedding" className="text-[11px] sm:text-xs">💍 Wedding / Events</SelectItem>
+                      <SelectItem value="baby" className="text-[11px] sm:text-xs">🍼 Baby / Kids</SelectItem>
                     </SelectGroup>
 
                     <SelectSeparator className="bg-zinc-100" />
 
                     {/* Category 2: Tech & Hobbies */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                      <SelectLabel className="text-zinc-500 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
                         Tech & Hobbies
                       </SelectLabel>
-                      <SelectItem value="laptop">💻 Tech / Gadgets</SelectItem>
-                      <SelectItem value="camera">📷 Photography</SelectItem>
-                      <SelectItem value="gamepad">🎮 Gaming</SelectItem>
+                      <SelectItem value="laptop" className="text-[11px] sm:text-xs">💻 Tech / Gadgets</SelectItem>
+                      <SelectItem value="camera" className="text-[11px] sm:text-xs">📷 Photography</SelectItem>
+                      <SelectItem value="gamepad" className="text-[11px] sm:text-xs">🎮 Gaming</SelectItem>
                     </SelectGroup>
 
                     <SelectSeparator className="bg-zinc-100" />
 
                     {/* Category 3: Essentials & Funds */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                      <SelectLabel className="text-zinc-500 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
                         Essentials & Funds
                       </SelectLabel>
-                      <SelectItem value="emergency">🚨 Emergency Fund</SelectItem>
-                      <SelectItem value="health">🏥 Medical / Health</SelectItem>
-                      <SelectItem value="piggybank">🐖 General Savings</SelectItem>
+                      <SelectItem value="emergency" className="text-[11px] sm:text-xs">🚨 Emergency Fund</SelectItem>
+                      <SelectItem value="health" className="text-[11px] sm:text-xs">🏥 Medical / Health</SelectItem>
+                      <SelectItem value="piggybank" className="text-[11px] sm:text-xs">🐖 General Savings</SelectItem>
                     </SelectGroup>
 
                     <SelectSeparator className="bg-zinc-100" />
 
                     {/* Category 4: Lifestyle */}
                     <SelectGroup>
-                      <SelectLabel className="text-zinc-500 font-bold text-xs uppercase tracking-wider">
+                      <SelectLabel className="text-zinc-500 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
                         Lifestyle
                       </SelectLabel>
-                      <SelectItem value="plane">✈️ Travel</SelectItem>
-                      <SelectItem value="gift">🎁 Gifts</SelectItem>
+                      <SelectItem value="plane" className="text-[11px] sm:text-xs">✈️ Travel</SelectItem>
+                      <SelectItem value="gift" className="text-[11px] sm:text-xs">🎁 Gifts</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
-            <div className="grid gap-2 ">
-              <Label className="text-zinc-700 font-medium">Target Date</Label>
+            <div className="grid gap-1 sm:gap-1.5">
+              <Label className="text-[11px] sm:text-xs text-zinc-700 font-medium">Target Date</Label>
               <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger
                   className={cn(
-                    "flex items-center w-full px-4 py-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
+                    "flex items-center w-full h-9 sm:h-11 px-2.5 sm:px-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors justify-start text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-[11px] sm:text-xs md:text-sm",
                     !form.targetDate ? "text-zinc-500" : "text-zinc-900"
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {form.targetDate ? format(form.targetDate, "PPP") : <span>Pick a deadline</span>}
+                  <CalendarIcon className="mr-1.5 h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                  <span className="truncate">
+                    {form.targetDate ? format(form.targetDate, "MMM d, yyyy") : <span>Pick a deadline</span>}
+                  </span>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0 rounded-xl border-zinc-100 shadow-lg" align="start">
                   <Calendar
@@ -251,16 +246,19 @@ export default function AddGoalModal() {
                       return date < yesterday;
                     }}
                     initialFocus
-                    className="rounded-xl"
+                    className="rounded-xl text-xs"
                   />
                 </PopoverContent>
               </Popover>
             </div>
-
           </div>
 
-          <DialogFooter>
-            <Button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium" >
+          <DialogFooter className="mt-3">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-10 sm:h-12 text-xs sm:text-sm font-medium transition-all"
+            >
               {isSubmitting ? "Creating..." : "Start Saving"}
             </Button>
           </DialogFooter>

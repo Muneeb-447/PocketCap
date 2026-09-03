@@ -15,12 +15,13 @@ import {
 } from "@/components/ui/table";
 
 export default function ScheduledPayments() {
-  const subscriptions = useFinanceStore((state) => state.subscriptions) || [];
+  
+  const subscriptions = (useFinanceStore((state) => state.subscriptions) || []).slice(0, 5);
   const user = useFinanceStore((state) => state.user);
   const symbol = CURRENCY_SYMBOLS[user?.currency] || "$";
 
   return (
-    <div className="w-full h-full border border-zinc-200 shadow-xs rounded-2xl bg-white flex flex-col min-w-0 overflow-hidden">
+    <div className="w-full h-full border border-zinc-200 shadow-sm rounded-2xl bg-white flex flex-col min-w-0 overflow-hidden">
       {/* Header */}
       <div className="p-4 sm:p-5 pb-3 sm:pb-4 border-b border-zinc-100 flex flex-row items-center justify-between gap-2 shrink-0">
         <div className="text-base sm:text-lg font-bold flex items-center gap-2 text-zinc-900 truncate">

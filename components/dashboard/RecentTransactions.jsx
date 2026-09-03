@@ -4,10 +4,11 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import useFinanceStore from '@/store/useFinanceStore';
-import { PiggyBank } from "lucide-react";
+import { PiggyBank , ArrowDownRight } from "lucide-react";
 import { useFilteredFinance } from '@/hooks/useFilteredFinance';
 import { formatSmartCurrency } from '@/hooks/formatSmartCurrency';
 import { CURRENCY_SYMBOLS } from '../setting/options';
+
 
 export default function RecentTransactions() {
   const allTransactions = useFinanceStore((state) => state.transactions) || [];
@@ -52,11 +53,15 @@ export default function RecentTransactions() {
             >
               {/* Left Side: Icon and Name */}
               <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                <Avatar className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center border border-zinc-100 shrink-0">
-                  <AvatarFallback className="bg-emerald-50 text-emerald-700">
-                    <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </AvatarFallback>
-                </Avatar>
+               <div
+                              className={`p-1.5 sm:p-2 rounded-lg shrink-0
+                                bg-red-50 "
+                                `}
+                            >
+                          
+                                <ArrowDownRight className="w-3.5 text-red-600 h-3.5 sm:w-4 sm:h-4" />
+                             
+                            </div>
 
                 <div className="min-w-0 flex-1">
                   <p className="text-xs sm:text-sm font-medium text-zinc-900 truncate leading-snug">
@@ -74,7 +79,7 @@ export default function RecentTransactions() {
 
               {/* Right Side: Price */}
               <div className="text-xs sm:text-sm font-bold text-zinc-900 shrink-0 tabular-nums text-right">
-                {formatSmartCurrency(transaction.amount || 0, symbol)}
+                - {formatSmartCurrency(transaction.amount || 0, symbol)}
               </div>
             </div>
           ))

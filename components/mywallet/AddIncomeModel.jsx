@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { ArrowUpCircle, WalletCards } from "lucide-react";
 import { useState } from "react";
 import {
@@ -96,29 +96,31 @@ export function AddIncomeModal() {
         }
       }}
     >
-      <DialogTrigger className="inline-flex items-center gap-2 px-4 py-2.25 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
-        <ArrowUpCircle className="w-4 h-4" />
+      <DialogTrigger className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.25 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer">
+        <ArrowUpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         <span>Add Income</span>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
+      <DialogContent className="w-[calc(100%-2rem)] sm:max-w-106.25 rounded-2xl border-zinc-200 shadow-xl">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <WalletCards className="w-5 h-5 text-emerald-500" />
-            Log Monthly Income
+          <DialogTitle className="text-base sm:text-lg md:text-xl font-bold flex items-center gap-2">
+            <WalletCards className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 shrink-0" />
+            <span>Log Monthly Income</span>
           </DialogTitle>
         </DialogHeader>
 
         <Feedback feedback={error} />
 
         <form onSubmit={handleSubmit}>
-          <div className="grid gap-5 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="income-amount" className="text-zinc-700 font-medium">
-                Amount <span className="text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
+          <div className="grid gap-3 sm:gap-5 py-2 sm:py-4">
+            <div className="grid gap-1.5 sm:gap-2">
+              <Label htmlFor="income-amount" className="text-xs sm:text-sm text-zinc-700 font-medium">
+                Amount <span className="text-[10px] sm:text-xs text-zinc-500 font-normal">(Goes to Unallocated Pool)</span>
               </Label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">{symbol}</span>
+                <span className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium text-xs sm:text-sm">
+                  {symbol}
+                </span>
                 <Input
                   id="income-amount"
                   type="number"
@@ -126,13 +128,15 @@ export function AddIncomeModal() {
                   placeholder="0.00"
                   value={form.amount}
                   onChange={handleChange}
-                  className="pl-8 py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-lg font-semibold"
+                  className="pl-7 sm:pl-8 py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-xs sm:text-sm lg:text-[15px] font-semibold"
                 />
               </div>
             </div>
 
-            <div className="grid gap-2">
-              <Label htmlFor="income-source" className="text-zinc-700 font-medium">Source</Label>
+            <div className="grid gap-1.5 sm:gap-2">
+              <Label htmlFor="income-source" className="text-xs sm:text-sm text-zinc-700 font-medium">
+                Source
+              </Label>
               <Input
                 id="income-source"
                 type="text"
@@ -140,16 +144,16 @@ export function AddIncomeModal() {
                 placeholder="e.g., Salary, Freelance Client"
                 value={form.name}
                 onChange={handleChange}
-                className="py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl"
+                className="py-4 sm:py-5 border-zinc-200 focus-visible:ring-emerald-500 focus-visible:ring-2 rounded-xl text-xs sm:text-sm"
               />
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="mt-3 sm:mt-4">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-6 text-base font-medium"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-4 sm:py-6 text-xs sm:text-sm md:text-base font-medium transition-colors"
             >
               {isSubmitting ? "Adding..." : "Add to Monthly Pool"}
             </Button>
